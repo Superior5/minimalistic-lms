@@ -1,0 +1,34 @@
+import { DataSourceOptions } from 'typeorm';
+import { entities } from '../users/entities';
+
+function required(name: string): string {
+  const value = process.env[name]?.trim();
+  if (!value) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+  return value;
+}
+
+function databasePort(): number {
+  const rawPort = process.env.DB_PORT?.trim() || '5432';
+  const port = Number(rawPort);
+  if (!Number.isInteger(port) || port <= 0 || port > 65535) {
+    throw new Error('DB_PORT must be a valid TCP port');
+  }
+  return port;
+}
+
+export function getDatabaseOptions(): DataSourceOptions {
+  return {
+    type: 'postgres',
+    host: required('DB_HOST'),
+    port: databasePort(),
+    username: required('DB_USERNAME'),
+    password: required('DB_PASSWORD'),
+    database: required('DB_DATABASE'),
+    entities,
+    migrations: [__dirname + '/migrations/*{.ts,.js}'],
+    synchronize: false,
+    migrationsRun: false,
+  };
+}

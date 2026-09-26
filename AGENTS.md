@@ -1,0 +1,9 @@
+# LMS agent guide
+
+This monorepo contains an LMS with a NestJS/PostgreSQL backend in `backend/` and a separate frontend in `frontend/`.
+
+Before implementing a task, read `docs/PROJECT.md`, `docs/CURRENT_STATE.md`, and `docs/ARCHITECTURE.md`, plus the relevant files under `docs/modules/` and `docs/decisions/`. Update those documents when behavior or architecture changes.
+
+Keep one shared `User` model, database-backed roles through explicit `UserRole` entities, UUID identifiers, PostgreSQL `TIMESTAMPTZ`, and TypeORM migrations with `synchronize: false`. Do not change frontend or deployment infrastructure for backend-only work.
+
+Documentation provides architectural context; code remains the implementation source of truth. TypeORM entities and migrations are the source of truth for database structure. A feature described only in documentation is not implemented.
