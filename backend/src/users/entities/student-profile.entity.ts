@@ -35,10 +35,16 @@ export class StudentProfile {
   updatedAt: Date;
 
   @OneToOne(() => User, (user) => user.studentProfile, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'user_id' })
+  @JoinColumn({
+    name: 'user_id',
+    foreignKeyConstraintName: 'fk_student_profiles_user',
+  })
   user: User;
 
   @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'created_by_user_id' })
+  @JoinColumn({
+    name: 'created_by_user_id',
+    foreignKeyConstraintName: 'fk_student_profiles_created_by',
+  })
   createdByUser: User | null;
 }

@@ -1,6 +1,6 @@
 # Current State
 
-Last updated: 2026-09-22
+Last updated: 2026-12-16
 
 ## Implemented
 
@@ -29,6 +29,10 @@ Last updated: 2026-09-22
 - ADMIN-only teacher creation, listing, detail, editing, activation/blocking, and password reset.
 - Teacher creation is atomic across User, profile, and role assignment.
 
+### Verification
+
+- HTTP tests cover login, current identity, password changes, ADMIN-only teacher operations and denial of access after blocking or soft deletion. They require a separate seeded PostgreSQL database ending in `_test`. See [backend setup](../backend/README.md).
+
 ## Partially implemented
 
 - StudentProfile exists as schema foundation, but student management and registration do not exist.
@@ -49,4 +53,4 @@ Last updated: 2026-09-22
 
 ## Current development stage
 
-Stages 0 and 1 are implemented: Database/TypeORM/migrations and Users/Roles/Auth. The next planned block is academic years, terms, groups, yearly group records, and student memberships.
+Stages 0 and 1 are implemented: Database/TypeORM/migrations and Users/Roles/Auth. The next planned block is `AcademicYear`, `AcademicTerm`, `Group`, `GroupAcademicYear`, and `StudentGroupMembership`.

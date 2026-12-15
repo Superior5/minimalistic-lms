@@ -99,10 +99,11 @@ export class TeachersService {
       )
       .leftJoinAndSelect('user.userRoles', 'userRole')
       .leftJoinAndSelect('userRole.role', 'role')
-      .leftJoinAndSelect('user.teacherProfile', 'teacherProfile')
+      .innerJoinAndSelect('user.teacherProfile', 'teacherProfile')
       .distinct(true)
       .orderBy('user.lastName', 'ASC')
       .addOrderBy('user.firstName', 'ASC')
+      .addOrderBy('user.id', 'ASC')
       .skip((query.page - 1) * query.limit)
       .take(query.limit);
 

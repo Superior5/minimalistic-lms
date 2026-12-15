@@ -28,10 +28,16 @@ export class UserRole {
   createdAt: Date;
 
   @ManyToOne(() => User, (user) => user.userRoles, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'user_id' })
+  @JoinColumn({
+    name: 'user_id',
+    foreignKeyConstraintName: 'fk_user_roles_user',
+  })
   user: User;
 
   @ManyToOne(() => Role, (role) => role.userRoles, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'role_id' })
+  @JoinColumn({
+    name: 'role_id',
+    foreignKeyConstraintName: 'fk_user_roles_role',
+  })
   role: Role;
 }

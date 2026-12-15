@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { isEmail, length } from 'class-validator';
 import dataSource from '../data-source';
 import { PasswordService } from '../../auth/password.service';
 import { normalizeEmail } from '../../common/utils/email.util';
@@ -36,8 +37,9 @@ async function seedAdmin(): Promise<void> {
   }
 
   const email = normalizeEmail(process.env.ADMIN_EMAIL!);
-  if (process.env.ADMIN_PASSWORD!.length < 8) {
-    throw new Error('ADMIN_PASSWORD must contain at least 8 characters');
+  if (!isEmail(email)) throw new Error('Invalid ADMIN_EMAIL');
+  if (!length(process.env.ADMIN_PASSWORD!, 8, 200)) {
+    throw new Error('ADMIN_PASSWORD must contain 8 to 200 characters');
   }
   const passwordService = new PasswordService();
 

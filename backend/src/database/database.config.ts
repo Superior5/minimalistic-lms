@@ -1,3 +1,4 @@
+import { extname } from 'node:path';
 import { DataSourceOptions } from 'typeorm';
 import { entities } from '../users/entities';
 
@@ -27,7 +28,7 @@ export function getDatabaseOptions(): DataSourceOptions {
     password: required('DB_PASSWORD'),
     database: required('DB_DATABASE'),
     entities,
-    migrations: [__dirname + '/migrations/*{.ts,.js}'],
+    migrations: [__dirname + '/migrations/*' + extname(__filename)],
     synchronize: false,
     migrationsRun: false,
   };

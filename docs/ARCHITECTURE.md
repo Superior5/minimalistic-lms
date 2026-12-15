@@ -12,6 +12,10 @@ PostgreSQL is accessed through TypeORM. Application properties are camelCase and
 
 Domain-significant many-to-many relations use explicit junction entities. `UserRole` is the first example; future `CourseTeacher` and `CourseGroup` relations should follow the same rule where the association has domain meaning.
 
+Keep explicit foreign key names in entity join columns aligned with migrations. Otherwise TypeORM can generate unnecessary constraint replacements. Check for schema differences against a freshly migrated database before adding new features.
+
+Global DTO validation is registered through `APP_PIPE` in AppModule so the HTTP application and integration tests use the same validation rules.
+
 ## Historical data
 
 The LMS must preserve the context in which teaching occurred. Future academic-period, group, course, submission, and review models should append or close historical records rather than rewrite past state. Detailed rules will be decided with those stages.

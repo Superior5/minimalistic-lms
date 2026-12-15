@@ -4,7 +4,7 @@ The LMS supports administration of a structured educational process, delivery of
 
 ## Technology and structure
 
-The monorepo separates a NestJS/TypeScript REST backend in `backend/` from the frontend in `frontend/`. PostgreSQL is accessed through TypeORM. Authentication starts with bearer access JWTs; authorization uses database-backed roles.
+The monorepo separates a NestJS/TypeScript REST backend in `backend/` from the Vue 3 frontend scaffold in `frontend/`. PostgreSQL is accessed through TypeORM. Authentication starts with bearer access JWTs; authorization uses database-backed roles.
 
 ## Domain and MVP boundary
 

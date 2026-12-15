@@ -1,6 +1,7 @@
 import { Transform } from 'class-transformer';
 import {
   IsEmail,
+  ValidateIf,
   IsOptional,
   IsString,
   MaxLength,
@@ -10,7 +11,7 @@ import {
 import { normalizeEmail } from '../../../common/utils/email.util';
 
 export class UpdateTeacherDto {
-  @IsOptional()
+  @ValidateIf((_, value: unknown) => value !== undefined)
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? normalizeEmail(value) : value,
   )
@@ -18,14 +19,14 @@ export class UpdateTeacherDto {
   @MaxLength(320)
   email?: string;
 
-  @IsOptional()
+  @ValidateIf((_, value: unknown) => value !== undefined)
   @IsString()
   @MinLength(1)
   @MaxLength(100)
   @Matches(/\S/, { message: 'firstName must not be blank' })
   firstName?: string;
 
-  @IsOptional()
+  @ValidateIf((_, value: unknown) => value !== undefined)
   @IsString()
   @MinLength(1)
   @MaxLength(100)

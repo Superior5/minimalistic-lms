@@ -8,4 +8,6 @@ An ADMIN can create a teacher. The service generates a cryptographically random 
 
 ADMIN operations also list and search teachers, return safe detail, transactionally edit common/profile fields, block or reactivate an account, and reset a temporary password. Duplicate normalized emails return conflict. Reset replaces the hash, sets `mustChangePassword`, and returns the new plaintext value once.
 
+Teacher lists and detail queries require both the TEACHER role and a profile. Lists sort by last name, first name and UUID to keep pagination deterministic for namesakes. Updates may clear middle name, department and position with null. Email, first name and last name may be omitted but cannot be null.
+
 StudentProfile is intentionally only a schema foundation in this stage; student management, academic groups, and membership are not implemented.

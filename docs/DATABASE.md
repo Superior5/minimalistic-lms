@@ -12,6 +12,8 @@ erDiagram
     USERS o|--o{ STUDENT_PROFILES : created_by
 ```
 
+The initial migration `InitialUsersAndAuth1727000000000` uses `uuid-ossp` for generated IDs. The extension must be available and either installed or installable by the migration role. Reverting drops the five domain tables with their data and leaves the shared extension in place. All audit timestamps use `TIMESTAMPTZ`.
+
 ## users
 
 Shared authentication record for every kind of user. Its UUID `id` is the primary key. Important fields are normalized unique `email`, `password_hash`, names, `is_active`, `must_change_password`, `last_login_at`, audit timestamps, and nullable `deleted_at`. Soft delete is enabled. The password hash is excluded from normal entity selects.
@@ -32,4 +34,4 @@ Optional teacher-specific data. `user_id` is both primary key and user foreign k
 
 ## student_profiles
 
-Optional student-specific foundation. `user_id` is both primary key and cascading user foreign key. It stores a nullable student number. Nullable indexed `created_by_user_id` uses `ON DELETE SET NULL`. Student lifecycle and group membership are not implemented yet.
+Optional student-specific foundation. `user_id` is both primary key and cascading user foreign key. It stores a nullable, non-unique student number. Nullable indexed `created_by_user_id` uses `ON DELETE SET NULL`. Student lifecycle and group membership are not implemented yet.

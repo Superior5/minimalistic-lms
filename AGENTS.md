@@ -7,3 +7,5 @@ Before implementing a task, read `docs/PROJECT.md`, `docs/CURRENT_STATE.md`, and
 Keep one shared `User` model, database-backed roles through explicit `UserRole` entities, UUID identifiers, PostgreSQL `TIMESTAMPTZ`, and TypeORM migrations with `synchronize: false`. Do not change frontend or deployment infrastructure for backend-only work.
 
 Documentation provides architectural context; code remains the implementation source of truth. TypeORM entities and migrations are the source of truth for database structure. A feature described only in documentation is not implemented.
+
+Preserve accepted ADRs. When a decision changes, document its replacement in a new ADR, link the previous decision, and mark the previous ADR Superseded with a link back.

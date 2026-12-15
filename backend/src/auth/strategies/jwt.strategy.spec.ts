@@ -28,8 +28,19 @@ describe('JwtStrategy', () => {
     ).resolves.toMatchObject({ roles: [RoleCode.TEACHER], isActive: true });
   });
 
+  it.each([undefined, null, 'invalid'])(
+    'rejects sub %p before lookup',
+    async (sub) => {
+      users.findActiveByIdWithRoles.mockClear();
+      await expect(strategy.validate({ sub })).rejects.toThrow('Unauthorized');
+      expect(users.findActiveByIdWithRoles).not.toHaveBeenCalled();
+    },
+  );
+
   it('rejects a token when its user is no longer active or present', async () => {
     users.findActiveByIdWithRoles.mockResolvedValue(null);
-    await expect(strategy.validate({ sub: 'missing' })).rejects.toThrow();
+    await expect(
+      strategy.validate({ sub: '5dd4a542-8570-451f-9dcc-8cc66e619a8a' }),
+    ).rejects.toThrow();
   });
 });
