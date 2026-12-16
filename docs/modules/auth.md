@@ -2,10 +2,14 @@
 
 AuthModule centralizes password handling, bearer JWT authentication, and role authorization. Passwords are hashed and verified with Argon2id through one PasswordService.
 
-Login normalizes the email, selects the otherwise-hidden password hash, rejects deleted or inactive users, verifies the password, updates `last_login_at`, and signs a token. Wrong email and wrong password produce the same `Invalid email or password` response. The JWT contains a minimal payload with user id: `{ sub: user.id }`; names, profiles, roles, and credentials are not embedded.
+Login normalizes the email, selects the otherwise-hidden password hash, rejects deleted or inactive users, verifies the password, updates `last_login_at`, and signs a token. Wrong email and wrong password produce the same `Invalid email or password` response. The JWT contains `{ sub: user.id, version: user.tokenVersion }` and standard issue and expiry times. Names, roles and credentials stay outside the token.
 
 For every protected request, JwtStrategy verifies the signature/expiry and requires a UUID in `sub` before any lookup and loads the non-deleted active user with current roles from PostgreSQL. This makes blocking and role changes effective without waiting for token expiry. `JwtAuthGuard` applies authentication, `RolesGuard` evaluates typed `@Roles(...)` metadata, and `@CurrentUser()` exposes the validated request identity.
 
 `GET /auth/me` returns the current safe identity. `POST /auth/change-password` verifies the current password, enforces a minimum eight-character new password, writes only its hash, and clears `mustChangePassword`.
 
-Main files are `auth.service.ts`, `auth.controller.ts`, `password.service.ts`, `strategies/jwt.strategy.ts`, and the guard/decorator folders. Current limitations are access-token-only authentication, password changes and resets do not revoke issued tokens, no refresh rotation, no email recovery, no OAuth, and no 2FA.
+After signature and expiry verification, a missing or mismatched integer version returns 401. All pre-upgrade tokens require a fresh login. Password changes condition the update on the authenticated version, active flag and absence of soft deletion. The hash, forced-change flag and incremented version are written together. Concurrent changes with one version cannot both succeed. Reset and blocking also increment the counter. Reactivation never rewinds it.
+
+While `mustChangePassword` is set, public login, authenticated `GET /auth/me` and `POST /auth/change-password` remain available. JwtAuthGuard denies business routes with 403 `PASSWORD_CHANGE_REQUIRED` before RBAC. Only the two authenticated exceptions use `@AllowTemporaryPassword()`. Public technical endpoints are unchanged. After a successful change discard the JWT and log in again. The response carries no replacement token.
+
+Main files are `auth.service.ts`, `auth.controller.ts`, `password.service.ts`, `strategies/jwt.strategy.ts`, and the guard/decorator folders. Current limitations are access-token-only authentication, no refresh rotation, no email recovery, no OAuth, and no 2FA.

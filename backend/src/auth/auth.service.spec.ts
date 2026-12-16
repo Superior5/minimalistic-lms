@@ -11,6 +11,7 @@ describe('AuthService', () => {
   const user = {
     id: '6bca6d07-e384-4655-afde-1fb180f62539',
     email: 'admin@example.com',
+    tokenVersion: 0,
     passwordHash: 'hash',
     firstName: 'Admin',
     lastName: 'User',
@@ -64,6 +65,10 @@ describe('AuthService', () => {
         roles: [RoleCode.ADMIN],
       },
     });
+    expect(jwtService.signAsync).toHaveBeenCalledWith(
+      { sub: user.id, version: 0 },
+      expect.anything(),
+    );
     expect(usersService.updateLastLogin).toHaveBeenCalledWith(user);
   });
 

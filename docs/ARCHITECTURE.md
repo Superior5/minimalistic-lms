@@ -18,11 +18,17 @@ Global DTO validation is registered through `APP_PIPE` in AppModule so the HTTP 
 
 ## Historical data
 
-The LMS must preserve the context in which teaching occurred. Future academic-period, group, course, submission, and review models should append or close historical records rather than rewrite past state. Detailed rules will be decided with those stages.
+A global AcademicYear contains AcademicTerms. Each Group belongs to one teacher. Its GroupAcademicYear records capture manually selected study years. Each StudentGroupMembership is one period for a global user who may also study with other teachers. Preserve records by appending or closing intervals. Never physically delete academic history or copy rosters automatically on rollover.
+
+Group operations require object ownership in addition to role checks. A nested ID is valid only under its actual parent. JwtAuthGuard enforces mustChangePassword after authentication. The database tokenVersion invalidates issued JWTs. Swagger/OpenAPI is the detailed contract for public response shapes and access requirements.
+
+Future Course references AcademicTerm. CourseGroup must reference GroupAcademicYear. Before implementing courses and gradebooks, decide how a mid-semester transfer affects individual course enrollment, historical rosters and retained grades.
 
 ## Module boundaries
 
 - `UsersModule` owns account entities and user lookup behavior.
 - `AuthModule` owns passwords, JWT authentication, current-user context, and RBAC guards.
 - `TeachersModule` owns ADMIN teacher-management use cases and transactions.
+- `AcademicModule` owns the global calendar and its transitions.
+- `GroupsModule` owns teacher groups, yearly states and roster reads.
 - `database/` owns shared connection configuration, CLI DataSource, migrations, and explicit seeds.

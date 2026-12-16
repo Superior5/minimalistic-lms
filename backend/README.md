@@ -7,15 +7,36 @@ NestJS 11 REST API using PostgreSQL, TypeORM migrations, bearer JWT authenticati
 ```bash
 npm install
 cp -n .env.example .env
-# Configure the environment below before running the next commands.
+# Configure the environment and provision the extensions below first.
 npm run migration:run
 npm run seed
 npm run start:dev
 ```
 
-Set `DB_HOST`, `DB_PORT` (default 5432), `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE`, a random private `JWT_SECRET` and `JWT_EXPIRES_IN` (default 1d). PostgreSQL must provide `uuid-ossp`.
+Set `DB_HOST`, `DB_PORT` (default 5432), `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE`, a random private `JWT_SECRET` and `JWT_EXPIRES_IN` (default 1d). PostgreSQL must provide `uuid-ossp` and `btree_gist`. Before migration, a database administrator must provision `btree_gist` separately in each target database. The initial migration creates `uuid-ossp` if permitted. TypeORM extension auto-installation is off.
+
+For an authorized local database owner, run `CREATE EXTENSION IF NOT EXISTS btree_gist;` in each development and test database. Verify the database name first. On an existing Stage 1 database run `npm run migration:show`, then `npm run migration:run`. AuthTokenVersion must precede AcademicStructure. Clients must log in again. See [database notes](../docs/DATABASE.md) before considering a rollback.
+
+Set `SWAGGER_ENABLED=true` locally for [Swagger UI](http://127.0.0.1:3100/api/docs) and [OpenAPI JSON](http://127.0.0.1:3100/api/docs-json). Production requires both explicit enablement and an access-controlled proxy as described in [API](../docs/API.md).
 
 `npm run seed` upserts ADMIN, TEACHER and STUDENT. Set `ADMIN_EMAIL`, `ADMIN_PASSWORD` (8–200 characters), `ADMIN_FIRST_NAME` and `ADMIN_LAST_NAME` to bootstrap an administrator. `ADMIN_MIDDLE_NAME` is optional. Missing required admin settings skip bootstrap. An existing account with that normalized email gains ADMIN without changing its password. Check the target email before running and remove bootstrap credentials after use.
+
+## Local development on macOS
+
+Run these commands from `backend/` with Node 24. Use `LMS_BIND_HOST=127.0.0.1` in `.env` to keep the API local. Leaving the variable unset preserves the default NestJS binding.
+
+- Use `.env` for the development database (`lms_dev`), its credentials and JWT secret. Keep development `ADMIN_*` values in `.env.local` and load them only for the initial seed with `node --env-file=.env.local -r ts-node/register src/database/seeds/seed.ts`.
+- Use `.env.test.local` for a separate database (`lms_test`), its own credentials, JWT secret and test `ADMIN_*` values. Keep all three files private and out of Git. Exported shell variables take precedence over Node environment files.
+- PostgreSQL can start at login via `brew services start postgresql@18`. Check with `brew services info postgresql@18`. Run `npm run start:dev` for the API on port 3100. In another terminal run `npm --prefix ../frontend run dev -- --host 127.0.0.1 --port 5174 --strictPort` for the Vue scaffold.
+
+After adding migrations, update both databases. The following assumes an existing seeded development account.
+
+```bash
+npm run migration:run
+node --env-file=.env.test.local -r ts-node/register node_modules/typeorm/cli.js migration:run -d src/database/data-source.ts
+node --env-file=.env.test.local -r ts-node/register src/database/seeds/seed.ts
+npm run test:e2e:local
+```
 
 ## Database commands
 
@@ -39,6 +60,6 @@ npm run lint
 npm test -- --runInBand
 ```
 
-For HTTP tests use a dedicated disposable PostgreSQL database with a name ending in `_test`, a test JWT secret and test admin credentials. With these settings exported, run `npm run migration:run`, `npm run seed`, then `npm run test:e2e -- --runInBand`. Tests update the admin login timestamp and create and remove a random teacher.
+For HTTP tests use an isolated local PostgreSQL database with no existing academic years, with a name ending in `_test`, a test JWT secret and test admin credentials. With these settings exported, run `npm run migration:run`, `npm run seed`, then `npm run test:e2e -- --runInBand`. Tests update the admin login timestamp and create and remove a random teacher.
 
 Repository-level architecture and API documentation lives in `../docs/`.

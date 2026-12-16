@@ -1,3 +1,4 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
@@ -13,6 +14,7 @@ export class ListTeachersQueryDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @ApiPropertyOptional({ type: 'integer', default: 1, minimum: 1 })
   page = 1;
 
   @IsOptional()
@@ -20,10 +22,17 @@ export class ListTeachersQueryDto {
   @IsInt()
   @Min(1)
   @Max(100)
+  @ApiPropertyOptional({
+    type: 'integer',
+    minimum: 1,
+    maximum: 100,
+    default: 20,
+  })
   limit = 20;
 
   @IsOptional()
   @IsString()
+  @ApiPropertyOptional({ type: String })
   search?: string;
 
   @IsOptional()
@@ -33,5 +42,6 @@ export class ListTeachersQueryDto {
     return value;
   })
   @IsBoolean()
+  @ApiPropertyOptional({ type: Boolean })
   isActive?: boolean;
 }

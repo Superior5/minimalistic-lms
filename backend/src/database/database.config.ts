@@ -1,3 +1,9 @@
+import { AcademicYear, AcademicTerm } from '../academic/academic.entity';
+import {
+  Group,
+  GroupAcademicYear,
+  StudentGroupMembership,
+} from '../groups/groups.entity';
 import { extname } from 'node:path';
 import { DataSourceOptions } from 'typeorm';
 import { entities } from '../users/entities';
@@ -27,7 +33,15 @@ export function getDatabaseOptions(): DataSourceOptions {
     username: required('DB_USERNAME'),
     password: required('DB_PASSWORD'),
     database: required('DB_DATABASE'),
-    entities,
+    entities: [
+      ...entities,
+      AcademicYear,
+      AcademicTerm,
+      Group,
+      GroupAcademicYear,
+      StudentGroupMembership,
+    ],
+    installExtensions: false,
     migrations: [__dirname + '/migrations/*' + extname(__filename)],
     synchronize: false,
     migrationsRun: false,

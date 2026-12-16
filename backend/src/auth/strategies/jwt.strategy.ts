@@ -5,10 +5,11 @@ import { isUUID } from 'class-validator';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { UsersService } from '../../users/users.service';
 import { toAuthenticatedUser } from '../auth.mapper';
-import { AuthenticatedUser } from '../interfaces/authenticated-user.interface';
+import { SessionUser } from '../interfaces/authenticated-user.interface';
 
 interface JwtPayload {
   sub?: unknown;
+  version?: unknown;
 }
 
 @Injectable()
@@ -24,12 +25,17 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: JwtPayload): Promise<AuthenticatedUser> {
-    if (typeof payload?.sub !== 'string' || !isUUID(payload.sub)) {
+  async validate(payload: JwtPayload): Promise<SessionUser> {
+    if (
+      typeof payload?.sub !== 'string' ||
+      !isUUID(payload.sub) ||
+      !Number.isInteger(payload.version)
+    ) {
       throw new UnauthorizedException();
     }
     const user = await this.usersService.findActiveByIdWithRoles(payload.sub);
-    if (!user) throw new UnauthorizedException();
-    return toAuthenticatedUser(user);
+    if (!user || payload.version !== user.tokenVersion)
+      throw new UnauthorizedException();
+    return { ...toAuthenticatedUser(user), tokenVersion: user.tokenVersion };
   }
 }

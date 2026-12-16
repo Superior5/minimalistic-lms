@@ -10,4 +10,4 @@ The monorepo separates a NestJS/TypeScript REST backend in `backend/` from the V
 
 The central domain concepts are users and profiles, academic years and terms, groups and memberships, subjects and courses, modules and lessons, assignments, submissions, and reviews. The intended learning lifecycle is: configure an academic period, place students in groups, assign teachers and groups to courses, publish structured lessons and assignments, collect submissions, and retain reviews and historical outcomes.
 
-The current MVP foundation covers the database layer, shared users, roles, authentication, RBAC, and administrator management of teacher accounts. Academic structure and learning workflows remain future stages; their presence in the domain model above does not mean they are implemented.
+The current MVP foundation covers the database layer, shared users, roles, authentication, RBAC, administrator management of teachers, a global calendar, personal teacher groups and read-only rosters. Student administration and course workflows remain future stages.

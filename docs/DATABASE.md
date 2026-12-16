@@ -2,8 +2,18 @@
 
 TypeORM entities and migrations are the physical-schema source of truth. This document explains the logical model.
 
+## Implemented schema
+
 ```mermaid
 erDiagram
+    ACADEMIC_YEARS ||--o{ ACADEMIC_TERMS : contains
+    USERS ||--o{ GROUPS : owns
+    USERS ||--o{ GROUPS : creates
+    GROUPS ||--o{ GROUP_ACADEMIC_YEARS : history
+    ACADEMIC_YEARS ||--o{ GROUP_ACADEMIC_YEARS : calendar
+    GROUP_ACADEMIC_YEARS ||--o{ STUDENT_GROUP_MEMBERSHIPS : roster
+    USERS ||--o{ STUDENT_GROUP_MEMBERSHIPS : studies
+    USERS ||--o{ STUDENT_GROUP_MEMBERSHIPS : registers
     USERS ||--o{ USER_ROLES : has
     ROLES ||--o{ USER_ROLES : assigns
     USERS ||--o| TEACHER_PROFILES : has
@@ -17,6 +27,8 @@ The initial migration `InitialUsersAndAuth1727000000000` uses `uuid-ossp` for ge
 ## users
 
 Shared authentication record for every kind of user. Its UUID `id` is the primary key. Important fields are normalized unique `email`, `password_hash`, names, `is_active`, `must_change_password`, `last_login_at`, audit timestamps, and nullable `deleted_at`. Soft delete is enabled. The password hash is excluded from normal entity selects.
+
+`token_version INTEGER NOT NULL DEFAULT 0` has a nonnegative check. The authentication layer compares it with the signed version to revoke all sessions for one account.
 
 The unique `uq_users_email` index prevents duplicate normalized addresses. A user has many UserRole rows and optionally one teacher and/or student profile.
 
@@ -34,4 +46,28 @@ Optional teacher-specific data. `user_id` is both primary key and user foreign k
 
 ## student_profiles
 
-Optional student-specific foundation. `user_id` is both primary key and cascading user foreign key. It stores a nullable, non-unique student number. Nullable indexed `created_by_user_id` uses `ON DELETE SET NULL`. Student lifecycle and group membership are not implemented yet.
+Optional student-specific foundation. `user_id` is both primary key and cascading user foreign key. It stores a nullable, non-unique student number. Nullable indexed `created_by_user_id` uses `ON DELETE SET NULL`. Student lifecycle operations remain pending. Memberships reference the shared user.
+
+## Academic tables
+
+All five tables have a generated UUID primary key `id`, plus `created_at` and `updated_at` (TIMESTAMPTZ, default now). Every field is NOT NULL unless marked nullable. Every foreign key below is a UUID with ON DELETE RESTRICT and references the target primary key. Foreign keys are many-to-one as shown above. Only audit fields, IDs and the statuses described below have defaults.
+
+| Table and purpose | Additional columns | PostgreSQL enforcement and indexes |
+|---|---|---|
+| `academic_years` global calendar | `name` varchar(20), `start_date` and `end_date` DATE, `status` academic_year_status (PLANNED by default, ACTIVE, CLOSED) | Unique name, end after start, unique status for ACTIVE only, GiST exclusion on inclusive daterange across all years |
+| `academic_terms` semester | `academic_year_id` → academic_years, `number` smallint, `name` varchar(100), `start_date` and `end_date` DATE | Positive number, unique (academic_year_id, number), end after start, inclusive daterange exclusion per year |
+| `groups` permanent teacher group | `owner_teacher_id` and `created_by_user_id` → users, `code` varchar(50), `name` varchar(255), `admission_year` smallint, nullable `description` text and `deleted_at` TIMESTAMPTZ, `status` group_status | Admission 1900–2200, unique (owner_teacher_id, code) across all statuses including soft deletion, indexes on (owner_teacher_id, status) and creator |
+| `group_academic_years` annual snapshot | `group_id` → groups, `academic_year_id` → academic_years, `study_year` smallint, `status` group_academic_year_status | Positive study year, unique (group_id, academic_year_id), index on academic_year_id |
+| `student_group_memberships` historical interval | `student_id` and `created_by_user_id` → users, `group_academic_year_id` → group_academic_years, `joined_at` and nullable `left_at` TIMESTAMPTZ, `status` student_group_membership_status | Indexes on student, creator and (group_academic_year_id, status). Unique (student_id, group_academic_year_id) where left_at is null. GiST excludes overlapping tstzrange values for the same pair |
+
+Both group enums have ACTIVE (default), ARCHIVED and GRADUATED. Membership status is ACTIVE (default), TRANSFERRED, EXPELLED, GRADUATED, ACADEMIC_LEAVE or COMPLETED. Checks require a null end exactly for ACTIVE and a strictly later end otherwise. Half-open intervals `[joined_at,left_at)` permit adjacent periods. A null upper bound extends indefinitely. No global limit applies to simultaneous memberships.
+
+The service enforces calendar containment, transitions, teacher ownership/profile, normalized group codes, admission compatibility and whether history permits editing. PostgreSQL protects uniqueness, FK references, range conflicts and local checks even for concurrent writes. Stage 3 must check STUDENT role and profile and lock the annual state before any enrollment. No public membership writes exist.
+
+## Migration prerequisites and rollback
+
+Apply `1797379200000-AuthTokenVersion` before `1797379300000-AcademicStructure`. Provision `btree_gist` explicitly before the latter for equality on UUIDs in composite GiST exclusions. Application and CLI disable implicit extension installation. The existing initial migration still handles uuid-ossp. The academic rollback drops all five new tables and four enum types, preserving extensions. Rolling back auth drops the counter and loses revocation history. Exercise rollback only on disposable databases. Restore a verified backup and rotate signing credentials if revocation history is lost.
+
+## Planned schema
+
+Stage 3 will add student workflows. Future Course will reference AcademicTerm and CourseGroup will reference GroupAcademicYear. Course enrollment history and grade retention during transfers remain open decisions.

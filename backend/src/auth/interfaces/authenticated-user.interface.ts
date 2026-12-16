@@ -10,3 +10,7 @@ export interface AuthenticatedUser {
   mustChangePassword: boolean;
   roles: RoleCode[];
 }
+
+export interface SessionUser extends AuthenticatedUser {
+  tokenVersion: number;
+}

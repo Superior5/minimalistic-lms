@@ -1,11 +1,14 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { JwtService } from '@nestjs/jwt';
+import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
 import { UsersService } from '../users/users.service';
 import { toAuthenticatedUser } from './auth.mapper';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { LoginDto } from './dto/login.dto';
-import { AuthenticatedUser } from './interfaces/authenticated-user.interface';
+import {
+  SessionUser,
+  AuthenticatedUser,
+} from './interfaces/authenticated-user.interface';
 import { PasswordService } from './password.service';
 
 @Injectable()
@@ -29,12 +32,12 @@ export class AuthService {
 
     await this.usersService.updateLastLogin(user);
     const accessToken = await this.jwtService.signAsync(
-      { sub: user.id },
+      { sub: user.id, version: user.tokenVersion },
       {
         expiresIn: this.configService.get<string>(
           'JWT_EXPIRES_IN',
           '1d',
-        ) as never,
+        ) as JwtSignOptions['expiresIn'],
       },
     );
 
@@ -53,12 +56,31 @@ export class AuthService {
     };
   }
 
-  getCurrentUser(user: AuthenticatedUser): AuthenticatedUser {
-    return user;
+  getCurrentUser(user: SessionUser): AuthenticatedUser {
+    const {
+      id,
+      email,
+      firstName,
+      lastName,
+      middleName,
+      isActive,
+      mustChangePassword,
+      roles,
+    } = user;
+    return {
+      id,
+      email,
+      firstName,
+      lastName,
+      middleName,
+      isActive,
+      mustChangePassword,
+      roles,
+    };
   }
 
   async changePassword(
-    authenticatedUser: AuthenticatedUser,
+    authenticatedUser: SessionUser,
     dto: ChangePasswordDto,
   ): Promise<{ message: string }> {
     const user = await this.usersService.findByIdForAuthentication(
@@ -75,7 +97,14 @@ export class AuthService {
     }
 
     const passwordHash = await this.passwordService.hash(dto.newPassword);
-    await this.usersService.updatePassword(user.id, passwordHash);
+    if (
+      !(await this.usersService.updatePassword(
+        user.id,
+        passwordHash,
+        authenticatedUser.tokenVersion,
+      ))
+    )
+      throw new UnauthorizedException();
     return { message: 'Password changed successfully' };
   }
 }

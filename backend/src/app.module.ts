@@ -1,3 +1,5 @@
+import { AcademicModule } from './academic/academic.module';
+import { GroupsModule } from './groups/groups.module';
 import { APP_PIPE } from '@nestjs/core';
 import { Module, ValidationPipe } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -16,6 +18,8 @@ import { UsersModule } from './users/users.module';
     UsersModule,
     AuthModule,
     TeachersModule,
+    AcademicModule,
+    GroupsModule,
   ],
   controllers: [AppController],
   providers: [

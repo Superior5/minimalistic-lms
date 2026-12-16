@@ -9,3 +9,5 @@ Keep one shared `User` model, database-backed roles through explicit `UserRole` 
 Documentation provides architectural context; code remains the implementation source of truth. TypeORM entities and migrations are the source of truth for database structure. A feature described only in documentation is not implemented.
 
 Preserve accepted ADRs. When a decision changes, document its replacement in a new ADR, link the previous decision, and mark the previous ADR Superseded with a link back.
+
+Read the academic and groups module notes and ADRs 002–005 before calendar or roster work. Protect business endpoints with JwtAuthGuard, RBAC and explicit group ownership checks. Preserve yearly states and membership intervals. Keep Swagger DTOs current. Provision btree_gist before the academic migration. Use the isolated local *_test database for E2E and rollback checks (see backend/README.md).

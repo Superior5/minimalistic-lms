@@ -173,7 +173,12 @@ export class TeachersService {
 
   async updateStatus(id: string, isActive: boolean) {
     await this.getTeacherEntity(id);
-    await this.usersRepository.update(id, { isActive });
+    await this.usersRepository.update(
+      id,
+      isActive
+        ? { isActive }
+        : { isActive, tokenVersion: () => 'token_version + 1' },
+    );
     return this.findOne(id);
   }
 
@@ -184,6 +189,7 @@ export class TeachersService {
       await this.getTeacherEntity(id, manager);
       await manager.update(User, id, {
         passwordHash,
+        tokenVersion: () => 'token_version + 1',
         mustChangePassword: true,
       });
     });

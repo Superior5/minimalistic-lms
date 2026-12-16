@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, IsNull } from 'typeorm';
 import { normalizeEmail } from '../common/utils/email.util';
 import { User } from './entities/user.entity';
 
@@ -43,10 +43,19 @@ export class UsersService {
     await this.usersRepository.update(user.id, { lastLoginAt: new Date() });
   }
 
-  async updatePassword(userId: string, passwordHash: string): Promise<void> {
-    await this.usersRepository.update(userId, {
-      passwordHash,
-      mustChangePassword: false,
-    });
+  async updatePassword(
+    userId: string,
+    passwordHash: string,
+    tokenVersion: number,
+  ) {
+    const result = await this.usersRepository.update(
+      { id: userId, tokenVersion, isActive: true, deletedAt: IsNull() },
+      {
+        tokenVersion: () => 'token_version + 1',
+        passwordHash,
+        mustChangePassword: false,
+      },
+    );
+    return result.affected === 1;
   }
 }

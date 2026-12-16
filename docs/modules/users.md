@@ -10,4 +10,6 @@ ADMIN operations also list and search teachers, return safe detail, transactiona
 
 Teacher lists and detail queries require both the TEACHER role and a profile. Lists sort by last name, first name and UUID to keep pagination deterministic for namesakes. Updates may clear middle name, department and position with null. Email, first name and last name may be omitted but cannot be null.
 
-StudentProfile is intentionally only a schema foundation in this stage; student management, academic groups, and membership are not implemented.
+User.tokenVersion starts at zero. Password changes, resets and blocks increment it atomically. An unblock never revives older sessions. Neither a block nor soft deletion removes group ownership or historical memberships. Temporary passwords restrict business access until change and reauthentication.
+
+StudentProfile remains a foundation for global student accounts. Teachers can read limited student identity fields only through their own [group rosters](groups.md). The roster grants no account-management permissions. Student registration and enrollment are pending.

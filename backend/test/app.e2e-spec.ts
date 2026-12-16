@@ -1,4 +1,6 @@
+import { checkTestDatabase } from './local-database';
 import { randomUUID } from 'node:crypto';
+import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -20,13 +22,14 @@ describe('LMS API (e2e)', () => {
       .send({ email, password })
       .expect(201);
     expect(response.text).not.toMatch(
-      /passwordHash|deletedAt|temporaryPassword/,
+      /tokenVersion|passwordHash|deletedAt|temporaryPassword/,
     );
     const { accessToken } = response.body as { accessToken: string };
     return 'Bearer ' + accessToken;
   }
 
   beforeAll(async () => {
+    checkTestDatabase();
     if (
       !process.env.DB_DATABASE?.endsWith('_test') ||
       !process.env.ADMIN_EMAIL ||
@@ -66,7 +69,7 @@ describe('LMS API (e2e)', () => {
       .expect(200);
     expect(me.body).toMatchObject({ isActive: true });
     expect((me.body as { roles: string[] }).roles).toContain('ADMIN');
-    expect(me.text).not.toMatch(/passwordHash|deletedAt/);
+    expect(me.text).not.toMatch(/tokenVersion|passwordHash|deletedAt/);
   });
 
   it('manages a teacher and rechecks access after blocking and soft deletion', async () => {
@@ -91,7 +94,7 @@ describe('LMS API (e2e)', () => {
         teacherProfile: { department: 'IT' },
       },
     });
-    expect(created.text).not.toMatch(/passwordHash|deletedAt/);
+    expect(created.text).not.toMatch(/tokenVersion|passwordHash|deletedAt/);
     const {
       user: { id },
       temporaryPassword,
@@ -103,7 +106,17 @@ describe('LMS API (e2e)', () => {
       .send({ ...dto, email: ' ' + email.toUpperCase() + ' ' })
       .expect(409);
     const token = await login(email, temporaryPassword);
-    await http.get(teachers).set('Authorization', token).expect(403);
+    const forbidden = await http
+      .get(teachers)
+      .set('Authorization', token)
+      .expect(403);
+    expect(forbidden.body).toMatchObject({ code: 'PASSWORD_CHANGE_REQUIRED' });
+    await http.get('/auth/me').set('Authorization', token).expect(200);
+    const legacy = app.get(JwtService).sign({ sub: id });
+    await http
+      .get('/auth/me')
+      .set('Authorization', 'Bearer ' + legacy)
+      .expect(401);
     const list = await http
       .get(teachers)
       .set('Authorization', admin)
@@ -120,7 +133,9 @@ describe('LMS API (e2e)', () => {
       total: 1,
       totalPages: 1,
     });
-    expect(active.text).not.toMatch(/passwordHash|deletedAt|temporaryPassword/);
+    expect(active.text).not.toMatch(
+      /tokenVersion|passwordHash|deletedAt|temporaryPassword/,
+    );
     for (const field of ['email', 'firstName', 'lastName']) {
       await http
         .patch(path)
@@ -138,16 +153,25 @@ describe('LMS API (e2e)', () => {
       firstName: 'Peter',
       teacherProfile: { department: null },
     });
-    expect(detail.text).not.toMatch(/passwordHash|deletedAt|temporaryPassword/);
+    expect(detail.text).not.toMatch(
+      /tokenVersion|passwordHash|deletedAt|temporaryPassword/,
+    );
     const newPassword = randomUUID();
-    await http
-      .post('/auth/change-password')
-      .set('Authorization', token)
-      .send({ currentPassword: temporaryPassword, newPassword })
-      .expect(201);
+    const attempts = await Promise.all(
+      [1, 2].map(() =>
+        http
+          .post('/auth/change-password')
+          .set('Authorization', token)
+          .send({ currentPassword: temporaryPassword, newPassword }),
+      ),
+    );
+    expect(attempts.map((r) => r.status).sort()).toEqual([201, 401]);
+    await http.get('/auth/me').set('Authorization', token).expect(401);
+    const normal = await login(email, newPassword);
+    await http.get(teachers).set('Authorization', normal).expect(403);
     const me = await http
       .get('/auth/me')
-      .set('Authorization', token)
+      .set('Authorization', normal)
       .expect(200);
     expect(me.body).toMatchObject({ mustChangePassword: false });
     const reset = await http
@@ -158,6 +182,7 @@ describe('LMS API (e2e)', () => {
       .post('/auth/login')
       .send({ email, password: newPassword })
       .expect(401);
+    await http.get('/auth/me').set('Authorization', normal).expect(401);
     const password = (reset.body as { temporaryPassword: string })
       .temporaryPassword;
     const fresh = await login(email, password);
@@ -172,8 +197,10 @@ describe('LMS API (e2e)', () => {
       .set('Authorization', admin)
       .send({ isActive: true })
       .expect(200);
-    await app.get(DataSource).getRepository(User).softDelete({ id });
     await http.get('/auth/me').set('Authorization', fresh).expect(401);
+    const unblocked = await login(email, password);
+    await app.get(DataSource).getRepository(User).softDelete({ id });
+    await http.get('/auth/me').set('Authorization', unblocked).expect(401);
     await http.post('/auth/login').send({ email, password }).expect(401);
   });
 });

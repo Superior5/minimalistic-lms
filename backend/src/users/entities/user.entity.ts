@@ -2,6 +2,7 @@ import {
   BeforeInsert,
   BeforeUpdate,
   Column,
+  Check,
   DeleteDateColumn,
   Entity,
   Index,
@@ -15,6 +16,7 @@ import { TeacherProfile } from './teacher-profile.entity';
 import { UserRole } from './user-role.entity';
 
 @Entity({ name: 'users' })
+@Check('ck_users_token_version', '"token_version" >= 0')
 export class User extends BaseEntity {
   @Index('uq_users_email', { unique: true })
   @Column({ type: 'varchar', length: 320 })
@@ -27,6 +29,9 @@ export class User extends BaseEntity {
     select: false,
   })
   passwordHash: string;
+
+  @Column({ name: 'token_version', type: 'integer', default: 0 })
+  tokenVersion: number;
 
   @Column({ name: 'last_name', type: 'varchar', length: 100 })
   lastName: string;

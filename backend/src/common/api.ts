@@ -1,0 +1,71 @@
+import { applyDecorators, Type } from '@nestjs/common';
+import {
+  ApiBody,
+  ApiOperation,
+  ApiResponse,
+  ApiParam,
+  ApiProperty,
+  ApiPropertyOptional,
+} from '@nestjs/swagger';
+// The global whitelist rejects fields even for actions that accept no input.
+export class EmptyActionDto {}
+export const EmptyAction = () =>
+  ApiBody({
+    required: false,
+    schema: { type: 'object', additionalProperties: false },
+  });
+
+class ApiError {
+  @ApiProperty({ type: 'integer' }) statusCode: number;
+  @ApiPropertyOptional() code?: string;
+  @ApiProperty({
+    oneOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }],
+  })
+  message: string | string[];
+  @ApiPropertyOptional() error?: string;
+}
+export class RecordView {
+  @ApiProperty({ format: 'uuid' }) id: string;
+  @ApiProperty({ type: String, format: 'date-time' }) createdAt: Date;
+  @ApiProperty({ type: String, format: 'date-time' }) updatedAt: Date;
+}
+export class PageView {
+  @ApiProperty({ type: 'integer' }) page: number;
+  @ApiProperty({ type: 'integer' }) limit: number;
+  @ApiProperty({ type: 'integer' }) total: number;
+  @ApiProperty({ type: 'integer' }) totalPages: number;
+}
+export function ApiRoute(
+  summary: string,
+  type: Type | [Type],
+  options: {
+    created?: boolean;
+    ids?: string[];
+    conflict?: string;
+    notFound?: boolean;
+    authOnly?: boolean;
+  } = {},
+) {
+  const { created, ids = [], conflict, notFound, authOnly } = options;
+  const error = (status: number, description: string) =>
+    ApiResponse({ status, description, type: ApiError });
+  return applyDecorators(
+    ApiOperation({ summary }),
+    ...ids.map((name) => ApiParam({ name, type: String, format: 'uuid' })),
+    ApiResponse({ status: created ? 201 : 200, type, description: 'Success' }),
+    error(400, 'Invalid fields, parameters or calendar bounds'),
+    error(401, 'Missing, expired or revoked JWT, or invalid credentials'),
+    ...(!authOnly
+      ? [
+          error(
+            403,
+            'Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED',
+          ),
+        ]
+      : []),
+    ...(ids.length || notFound
+      ? [error(404, 'Not found or outside the caller’s groups')]
+      : []),
+    ...(conflict ? [error(409, conflict)] : []),
+  );
+}
