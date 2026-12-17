@@ -1,0 +1,12 @@
+dist
+coverage
+package-lock.json
+test-results
+playwright-report
+blob-report
+playwright/.auth
+.playwright-cli
+.playwright
+screenshots
+traces
+.vscode/settings.json

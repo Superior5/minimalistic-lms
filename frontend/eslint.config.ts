@@ -1,12 +1,8 @@
+import { layerRule } from './tooling/layers.ts'
 import { globalIgnores } from 'eslint/config'
 import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript'
 import pluginVue from 'eslint-plugin-vue'
 import skipFormatting from 'eslint-config-prettier/flat'
-
-// To allow more languages other than `ts` in `.vue` files, uncomment the following lines:
-// import { configureVueProject } from '@vue/eslint-config-typescript'
-// configureVueProject({ scriptLangs: ['ts', 'tsx'] })
-// More info at https://github.com/vuejs/eslint-config-typescript/#advanced-setup
 
 export default defineConfigWithVueTs(
   {
@@ -14,11 +10,24 @@ export default defineConfigWithVueTs(
     files: ['**/*.{vue,ts,mts,tsx}'],
   },
 
-  globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**']),
+  globalIgnores([
+    '**/dist/**',
+    '**/dist-ssr/**',
+    '**/coverage/**',
+    'test-results/**',
+    'playwright-report/**',
+    'blob-report/**',
+    '.playwright-cli/**',
+    '.playwright/**',
+  ]),
 
   ...pluginVue.configs['flat/essential'],
   vueTsConfigs.recommended,
-
+  {
+    files: ['src/**/*.{ts,vue,tsx,mts}'],
+    plugins: { hikma: { rules: { layers: layerRule } } },
+    rules: { 'hikma/layers': 'error' },
+  },
 
   skipFormatting,
 )

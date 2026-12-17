@@ -1,48 +1,25 @@
-# .
+# Хикма LMS frontend
 
-This template should help get you started developing with Vue 3 in Vite.
-
-## Recommended IDE Setup
-
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
-
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+Use the independent npm application from the repository root. Node 24.24.0 bundles npm 11.21.3. Use a shell-local selection with NVM. Keep the system default unchanged.
 
 ```sh
-npm install
+cd frontend
+nvm install
+nvm use
+node --version
+npm --version
+npm ci
+npm run dev -- --host 127.0.0.1
 ```
 
-### Compile and Hot-Reload for Development
+Open the URL Vite prints. The Russian home page works without a backend. All `VITE_*` values are public. Leave `VITE_API_BASE_URL` unset or copy [.env.example](.env.example) to a private `.env.local` and restart Vite. Never put secrets there.
 
 ```sh
-npm run dev
+npm run check
+./node_modules/.bin/playwright install chromium --only-shell
+npm run test:e2e
 ```
 
-### Type-Check, Compile and Minify for Production
+The smoke test starts its own preview on port 4173 using the existing build. For manual inspection use `npm run build` then `npm run preview` separately.
 
-```sh
-npm run build
-```
-
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
-npm run lint
-```
+See [frontend documentation](../docs/frontend/README.md), [testing](../docs/frontend/TESTING.md) and [agent instructions](AGENTS.md).
