@@ -13,4 +13,10 @@ Updated 2026-12-18. F0 provides one Russian route at /, isolated Vue providers, 
 
 On macOS arm64, npm ci, npm ls --all, [checks](TESTING.md) (32 Vitest tests) and one Playwright smoke passed. Coverage includes configuration, application mounting, 22 virtual boundary examples, type checking, production CSS and a Chromium reload smoke. The isolated Chrome CLI session exposed a level-one heading “Хикма” and was closed. GitHub-hosted CI and automatic skill discovery in a new agent session remain unverified. Vue Test Utils pulls deprecated glob 13 through js-beautify. The local audit reports five moderate findings in this development chain and zero with --omit=dev. Recheck upstream fixes before upgrading.
 
-Next is F1 after the approved design specification. No product screens, design assets, API traffic or authentication yet. Before F2 confirm cross-origin policy, contract export and session requirements with the backend session.
+## Backend Stage 3.1
+
+Vite now binds to the agreed development origin `http://127.0.0.1:5174` with strict port selection. [Backend verification](../CURRENT_STATE.md#stage-31--frontend-integration-readiness) covers local CORS in Chromium, including rejected reads from a different port. Production reverse proxy behavior still needs separate verification. Assign CORS to one owner per environment.
+
+The backend owns the [OpenAPI snapshot](../api/openapi.json). Its offline deterministic exporter and [CI freshness check](../../.github/workflows/backend-openapi.yml) are implemented. The workflow runs `npm run openapi:check` twice in separate processes. Hosted execution remains unconfirmed.
+
+Next is F1 after the approved design specification. No product screens, design assets, API traffic or authentication yet. [F2 contract checks](TESTING.md#planned-f2-contract-checks) remain frontend work.

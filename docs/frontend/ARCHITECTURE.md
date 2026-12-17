@@ -14,4 +14,10 @@ For a future users module, a page may import from `@/modules/users` or `../../mo
 
 Keep client state in Pinia and remote data in Vue Query. Future workspace selection and list parameters belong in routes. The server determines roles, permissions, ownership and business constraints. Preserve multiple roles and historical records. Request missing contracts through the backend session.
 
-The only application setting is optional public VITE_API_BASE_URL. Startup validates an explicit HTTP(S) URL and rejects empty or malformed values without echoing input. Preserve the supplied path independently of BASE_URL. Swagger lives at /api/docs-json and implies no REST prefix. No HTTP client or session storage exists yet.
+The only application setting is optional public `VITE_API_BASE_URL`. Startup validates an explicit HTTP(S) URL and rejects empty or malformed values without echoing input. Keep it independent of Vite `BASE_URL`. The local API starts at `http://127.0.0.1:3100`, with business routes such as `/auth/login` at the root. Only Swagger uses `/api/docs` and `/api/docs-json`. No HTTP client or session storage exists yet.
+
+## F2 integration requirements
+
+Consume the [backend-owned snapshot](../api/openapi.json) from the same revision. Backend generates it offline with `npm run openapi:export` and checks it against the server contract. Frontend will generate TypeScript types with `openapi-typescript` and use them with `openapi-fetch`. Report contract gaps to the backend session and leave the snapshot untouched.
+
+Follow the [browser contract](../API.md#browser-integration-and-contract-ownership). The local backend allowlist must include exactly the Vite origin `http://127.0.0.1:5174`. Send an explicit Bearer token without cookies. If `mustChangePassword` is true, restrict authenticated calls to `GET /auth/me` and `POST /auth/change-password`. Handle `403 PASSWORD_CHANGE_REQUIRED` separately from role denial. After a successful change discard the revoked token and require a fresh login. The [auth response](../modules/auth.md) supplies no replacement token.

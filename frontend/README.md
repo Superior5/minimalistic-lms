@@ -9,10 +9,12 @@ nvm use
 node --version
 npm --version
 npm ci
-npm run dev -- --host 127.0.0.1
+npm run dev
 ```
 
-Open the URL Vite prints. The Russian home page works without a backend. All `VITE_*` values are public. Leave `VITE_API_BASE_URL` unset or copy [.env.example](.env.example) to a private `.env.local` and restart Vite. Never put secrets there.
+Open [the dev server](http://127.0.0.1:5174). Vite stops if port 5174 is busy. Using localhost or another port changes the browser origin and may fail the backend CORS check.
+
+The Russian home page works without a backend. Leave `VITE_API_BASE_URL` unset or copy [.env.example](.env.example) to a private `.env.local` and restart Vite. The local API base is `http://127.0.0.1:3100` without an `/api` prefix. All `VITE_*` values are public. Never put secrets there.
 
 ```sh
 npm run check

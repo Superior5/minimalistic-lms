@@ -19,3 +19,13 @@ Run `./node_modules/.bin/playwright install chromium --only-shell` after install
 [Frontend CI](../../.github/workflows/frontend-ci.yml) checks Node and bundled npm versions, installs from lock, runs check and reuses dist for Chromium. A local pass cannot verify GitHub runner behavior.
 
 Keep test-results, playwright-report, blob-report, .playwright-cli, .playwright, traces, screenshots, playwright/.auth, coverage, dist and tool caches local. Never commit browser state. Follow [AI development](AI_DEVELOPMENT.md) for interactive diagnostics and visual review.
+
+## Planned F2 contract checks
+
+These frontend scripts and triggers are pending. The existing port 4173 smoke is independent of the backend's Chromium CORS test.
+
+1. Add `npm run api:generate` to generate client types from `../docs/api/openapi.json` with pinned `openapi-typescript`. No running API or live Swagger endpoint should be needed.
+2. Add `npm run api:check` to regenerate in isolation and fail on missing or stale types without overwriting tracked output. Type-check the `openapi-fetch` client against those types.
+3. Add compile-time assertions for the required nullable `allOf` fields. Verify `GroupView.currentAcademicYear` accepts `StateView | null` and `Candidate.student` accepts `StudentIdentity | null`. Reject omitted fields and unrelated types.
+4. Include `docs/api/openapi.json` in both push and pull request path filters of frontend CI. Run the type freshness and compatibility checks even for snapshot-only changes.
+5. Test the [forced password flow](ARCHITECTURE.md#f2-integration-requirements), including revoked-token rejection and successful re-login.
