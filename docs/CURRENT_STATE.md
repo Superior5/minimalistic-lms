@@ -1,6 +1,6 @@
 # Current State
 
-Last updated: 2026-12-17
+Last updated: 2026-12-18
 
 ## Implemented
 
@@ -50,6 +50,13 @@ Last updated: 2026-12-17
 - [Global identity](modules/students.md) uses normalized email. Existing enrollment preserves credentials and profiles. [Group operations](modules/groups.md) preserve completed periods and allow simultaneous memberships. [Rollover](modules/academic-rollover.md) requires a closed source, the next registered year and explicit all-or-nothing selection of 1–500 periods.
 - Local build, type check and lint passed. 31 unit tests and 44 HTTP and integration tests passed on isolated PostgreSQL, including 18 regression tests and 26 student tests. Eleven student tests cover concurrent operations, including competing administrator blocks. OpenAPI 3.0.0 validated with 49 operations on 40 paths. All three migrations are applied and schema comparison found no drift.
 
+### Stage 3.1 — Frontend integration readiness
+
+- The [browser contract](API.md#browser-integration-and-contract-ownership) uses an explicit origin allowlist. Local preflights for GET, POST and PATCH returned 204 with permission for http://127.0.0.1:5174 only. Chromium verified Bearer login, identity, PATCH, forced password change and re-login, readable 400/401/403/409/429 responses and denial of cross-origin reads from another port.
+- The backend owns [openapi.json](api/openapi.json). The export and check commands run offline. Two exports matched byte-for-byte. The HTTP document matched the snapshot. Checks on a clean copy detected both route and DTO changes. The standalone workflow has been tested locally, pending a hosted run.
+- Build, TypeScript, lint and 42 unit tests passed. All 53 HTTP and integration tests passed on three consecutive uncached runs against isolated PostgreSQL. Two earlier individual failures in the teacher reset and invalid group UUID tests did not reproduce consistently. Monitor subsequent runs.
+- No changes to authentication rules, database structure or business routes. Before production rollout, verify the external proxy and assign one CORS owner. The planned production origin is https://lms.its-403.ru. Frontend F2 owns type generation and nullable reference verification.
+
 ## Remaining work
 
 - Email verification, student consent and independent registration are outside Stage 3. Enrollment attempts may reveal availability. The 60-attempt per minute quota is per actor and process.
@@ -70,4 +77,4 @@ Last updated: 2026-12-17
 
 ## Current development stage
 
-Stages 0, 1, 1.1, 2, 2.1 and 3 are implemented. Stage 4 — Subjects & Courses is next. Decide individual enrollment, historical rosters, grade retention and course and material access after a transfer or membership end before implementing those features.
+Stages 0, 1, 1.1, 2, 2.1, 3 and 3.1 are implemented. Stage 4 — Subjects & Courses is next. Decide individual enrollment, historical rosters, grade retention and course and material access after a transfer or membership end before implementing those features.

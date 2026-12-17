@@ -11,6 +11,14 @@ export function setupSwagger(
   if (!enabled) return;
   if (env.NODE_ENV === 'production' && env.SWAGGER_BEHIND_PROXY !== 'true')
     return;
+  const doc = createOpenApiDocument(app);
+  SwaggerModule.setup('api/docs', app, doc, {
+    raw: ['json'],
+    jsonDocumentUrl: 'api/docs-json',
+  });
+}
+
+export function createOpenApiDocument(app: INestApplication) {
   const config = new DocumentBuilder()
     .setTitle('LMS API')
     .setDescription('Learning Management System REST API')
@@ -27,8 +35,5 @@ export function setupSwagger(
     const schema = doc.components?.schemas?.[name];
     if (schema && !('$ref' in schema)) schema.additionalProperties = false;
   }
-  SwaggerModule.setup('api/docs', app, doc, {
-    raw: ['json'],
-    jsonDocumentUrl: 'api/docs-json',
-  });
+  return doc;
 }

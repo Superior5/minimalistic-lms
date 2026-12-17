@@ -10,12 +10,13 @@ import {
   Header,
   Query,
 } from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import {
-  ApiBearerAuth,
-  ApiTags,
-  ApiTooManyRequestsResponse,
-} from '@nestjs/swagger';
-import { ApiRoute, EmptyAction, EmptyActionDto } from '../common/api';
+  RegistrationLimit,
+  ApiRoute,
+  EmptyAction,
+  EmptyActionDto,
+} from '../common/api';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -53,7 +54,7 @@ export class AdminStudentsController {
   @ApiTags('Admin / Students')
   @Header('Cache-Control', 'no-store')
   @UseGuards(RegistrationGuard)
-  @ApiTooManyRequestsResponse({ description: 'Registration limit exceeded' })
+  @RegistrationLimit()
   @ApiRoute(
     'ADMIN — create a global student without enrollment. Password is returned once',
     CreatedStudent,

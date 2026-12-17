@@ -25,6 +25,18 @@ class ApiError {
   message: string | string[];
   @ApiPropertyOptional() error?: string;
 }
+export const RegistrationLimit = () =>
+  ApiResponse({
+    status: 429,
+    description: 'Registration limit exceeded',
+    type: ApiError,
+    example: {
+      statusCode: 429,
+      code: 'REGISTRATION_RATE_LIMIT',
+      message: 'registration rate limit',
+    },
+  });
+
 export class RecordView {
   @ApiProperty({ format: 'uuid' }) id: string;
   @ApiProperty({ type: String, format: 'date-time' }) createdAt: Date;
@@ -47,6 +59,7 @@ export function ApiRoute(
     conflict?: string;
     notFound?: boolean;
     authOnly?: boolean;
+    login?: boolean;
   } = {},
 ) {
   const { created, ids = [], conflict, notFound, authOnly } = options;
@@ -71,13 +84,44 @@ export function ApiRoute(
           description: 'Success',
         }),
     error(400, 'Invalid fields, parameters or calendar bounds'),
-    error(401, 'Missing, expired or revoked JWT, or invalid credentials'),
+    ApiResponse({
+      status: 401,
+      description: 'Missing, expired or revoked JWT, or invalid credentials',
+      type: ApiError,
+      example: options.login
+        ? {
+            statusCode: 401,
+            message: 'Invalid email or password',
+            error: 'Unauthorized',
+          }
+        : { statusCode: 401, message: 'Unauthorized' },
+    }),
     ...(!authOnly
       ? [
-          error(
-            403,
-            'Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED',
-          ),
+          ApiResponse({
+            status: 403,
+            description:
+              'Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED',
+            type: ApiError,
+            examples: {
+              role: {
+                summary: 'Insufficient role',
+                value: {
+                  statusCode: 403,
+                  message: 'Forbidden resource',
+                  error: 'Forbidden',
+                },
+              },
+              passwordChange: {
+                summary: 'Temporary password',
+                value: {
+                  statusCode: 403,
+                  code: 'PASSWORD_CHANGE_REQUIRED',
+                  message: 'Password change is required',
+                },
+              },
+            },
+          }),
         ]
       : []),
     ...(ids.length || notFound

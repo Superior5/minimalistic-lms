@@ -67,3 +67,29 @@ Repository-level architecture and API documentation lives in `../docs/`.
 ## Student management
 
 See [student workflows](../docs/modules/students.md), [membership rules](../docs/modules/groups.md) and [manual rollover](../docs/modules/academic-rollover.md). Stage 3 uses the existing migrations and environment settings. Run `npm run build`, `npm run lint -- --no-fix`, `npm test -- --runInBand` and `npm run test:e2e:local` after configuring the isolated test database. The last command includes parallel HTTP writes and transaction rollback tests.
+
+## Stage 3.1 — Browser access
+
+For local development set `CORS_ALLOWED_ORIGINS=http://127.0.0.1:5174` in the private backend `.env` and restart the API. Use the exact frontend origin, including the port. The API base URL is `http://127.0.0.1:3100`. Multiple canonical origins are comma-separated. A blank or missing setting leaves Nest CORS off. Invalid values, wildcards, credentials, paths and trailing slashes fail validation.
+
+The planned production origin is `https://lms.its-403.ru`. Verify the external proxy separately before configuring it. Use one policy owner. Leave the variable empty if the proxy handles CORS. Otherwise set only the production frontend origin and pass OPTIONS, Authorization and response headers through unchanged. Never copy the local origin into production.
+
+Run `npm run test:e2e:local` for preflight, error and HTTP Swagger checks. With an isolated, migrated and seeded local test database configured in `.env.test.local`, run the browser check from this directory.
+
+```sh
+npx playwright-core install chromium --only-shell
+npm run test:cors:browser
+```
+
+The check starts two test pages and the real Nest API on loopback with ephemeral ports, creates disposable accounts and removes them on exit. To exercise the agreed origin when port 5174 is free, run `CORS_TEST_PORT=5174 npm run test:cors:browser`. No Vite server, development credentials or public Swagger are required.
+
+## OpenAPI snapshot
+
+Use Node 24 and run `npm ci` in backend. After changing controllers, DTOs or Swagger metadata run both commands and include the reviewed snapshot in the same commit.
+
+```sh
+npm run openapi:export
+npm run openapi:check
+```
+
+Export writes [docs/api/openapi.json](../docs/api/openapi.json). Check validates the generated schema and compares exact bytes without writing. Both work from a clean checkout without env files, a database or a listening server. The [backend workflow](../.github/workflows/backend-openapi.yml) checks twice in separate processes. The PostgreSQL-backed Swagger test compares the HTTP document to the snapshot. Keep examples synthetic and review diffs for unintended credentials and personal information.

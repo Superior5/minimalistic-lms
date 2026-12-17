@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Test } from '@nestjs/testing';
 import { App } from 'supertest/types';
 import request from 'supertest';
@@ -26,6 +28,33 @@ describe('OpenAPI', () => {
       const json = await http.get('/api/docs-json').expect(enabled ? 200 : 404);
       if (!enabled) return;
       const doc = JSON.parse(json.text) as OpenAPIObject;
+      const snapshot = readFileSync(
+        resolve(__dirname, '../../docs/api/openapi.json'),
+        'utf8',
+      );
+      expect(doc).toEqual(JSON.parse(snapshot));
+      for (const path of [
+        '/admin/students',
+        '/teacher/groups/{groupId}/academic-years/{groupYearId}/students',
+      ]) {
+        expect(doc.paths[path].post?.responses[429]).toMatchObject({
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/ApiError' },
+              example: { code: 'REGISTRATION_RATE_LIMIT', statusCode: 429 },
+            },
+          },
+        });
+      }
+      expect(doc.paths['/admin/students'].get?.responses[403]).toMatchObject({
+        content: {
+          'application/json': {
+            examples: {
+              passwordChange: { value: { code: 'PASSWORD_CHANGE_REQUIRED' } },
+            },
+          },
+        },
+      });
       expect(doc.components?.securitySchemes?.bearer).toMatchObject({
         type: 'http',
         scheme: 'bearer',

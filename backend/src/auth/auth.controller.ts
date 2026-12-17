@@ -17,6 +17,7 @@ export class AuthController {
   @Post('login')
   @ApiRoute('Public — login, including with a temporary password', LoginView, {
     created: true,
+    login: true,
     authOnly: true,
   })
   login(@Body() dto: LoginDto) {

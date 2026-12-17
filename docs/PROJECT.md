@@ -11,3 +11,5 @@ The monorepo separates a NestJS/TypeScript REST backend in `backend/` from the V
 The central domain concepts are users and profiles, academic years and terms, groups and memberships, subjects and courses, modules and lessons, assignments, submissions, and reviews. The intended learning lifecycle is: configure an academic period, place students in groups, assign teachers and groups to courses, publish structured lessons and assignments, collect submissions, and retain reviews and historical outcomes.
 
 The backend covers shared accounts, roles, authentication, teacher and student administration, the global calendar, personal teacher groups, enrollment, historical membership changes and manual academic rollover. Subjects and courses are planned for Stage 4.
+
+Backend Stage 3.1 provides [browser integration and a versioned API contract](API.md#browser-integration-and-contract-ownership) for frontend F2. Frontend owns generated TypeScript types and client integration.

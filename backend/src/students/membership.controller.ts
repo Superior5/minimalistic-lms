@@ -13,11 +13,15 @@ import {
   ApiTags,
   ApiExtraModels,
   ApiBody,
-  ApiTooManyRequestsResponse,
   getSchemaPath,
 } from '@nestjs/swagger';
 import { IsUUID } from 'class-validator';
-import { ApiRoute, EmptyAction, EmptyActionDto } from '../common/api';
+import {
+  RegistrationLimit,
+  ApiRoute,
+  EmptyAction,
+  EmptyActionDto,
+} from '../common/api';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -92,7 +96,7 @@ export class MembershipController {
       },
     },
   })
-  @ApiTooManyRequestsResponse({ description: 'Registration limit exceeded' })
+  @RegistrationLimit()
   @ApiRoute(
     'TEACHER — enroll in own active state. CREATE_NEW issues a password once. EXISTING accepts email only and preserves credentials and profile',
     NewEnrollment,

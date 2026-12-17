@@ -98,3 +98,11 @@ Teacher and student creation and resets send no-store. Never log or persist temp
 | 429 | REGISTRATION_RATE_LIMIT |
 
 On a rollover conflict refresh the preview. Conflicts may include membershipId and reason for authorized periods only. An inaccessible selection returns a generic conflict.
+
+## Browser integration and contract ownership
+
+Use the [backend-owned OpenAPI snapshot](api/openapi.json) from the same revision. The base URL is `http://127.0.0.1:3100` locally and planned as `https://api.its-403.ru` in production. Business paths start at the root. Only documentation uses /api/docs and /api/docs-json. Frontend owns type generation, type checks, the HTTP client and query integration. The [backend instructions](../backend/README.md#openapi-snapshot) cover export and verification.
+
+The agreed development origin is `http://127.0.0.1:5174`. Production uses `https://lms.its-403.ru` subject to a separate proxy check. Nest accepts exact origins from CORS_ALLOWED_ORIGINS. The allowlist covers GET, POST, PATCH and OPTIONS with Authorization and Content-Type. Successful preflights return 204 with a 600-second lifetime. Browser requests use explicit Bearer tokens without cookies. A disallowed origin receives no Access-Control-Allow-Origin permission. A preflight status alone does not establish access.
+
+On 401, discard a revoked token. On 403, handle PASSWORD_CHANGE_REQUIRED separately from insufficient permissions. Follow [the forced-change flow](modules/auth.md) and log in again. ApiError.code stays optional and open-ended. Validation messages may be arrays. Both registration operations describe their 429 bodies and REGISTRATION_RATE_LIMIT. GroupView.currentAcademicYear and Candidate.student retain nullable allOf references. Frontend F2 should verify the generated types allow null.
