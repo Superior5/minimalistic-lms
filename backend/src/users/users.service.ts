@@ -1,3 +1,4 @@
+import { revokeSessions } from './account-operations';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull } from 'typeorm';
@@ -51,7 +52,7 @@ export class UsersService {
     const result = await this.usersRepository.update(
       { id: userId, tokenVersion, isActive: true, deletedAt: IsNull() },
       {
-        tokenVersion: () => 'token_version + 1',
+        tokenVersion: revokeSessions,
         passwordHash,
         mustChangePassword: false,
       },

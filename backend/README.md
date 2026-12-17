@@ -63,3 +63,7 @@ npm test -- --runInBand
 For HTTP tests use an isolated local PostgreSQL database with no existing academic years, with a name ending in `_test`, a test JWT secret and test admin credentials. With these settings exported, run `npm run migration:run`, `npm run seed`, then `npm run test:e2e -- --runInBand`. Tests update the admin login timestamp and create and remove a random teacher.
 
 Repository-level architecture and API documentation lives in `../docs/`.
+
+## Student management
+
+See [student workflows](../docs/modules/students.md), [membership rules](../docs/modules/groups.md) and [manual rollover](../docs/modules/academic-rollover.md). Stage 3 uses the existing migrations and environment settings. Run `npm run build`, `npm run lint -- --no-fix`, `npm test -- --runInBand` and `npm run test:e2e:local` after configuring the isolated test database. The last command includes parallel HTTP writes and transaction rollback tests.

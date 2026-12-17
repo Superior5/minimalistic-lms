@@ -1,3 +1,5 @@
+import { ownedGroup, groupState } from './group-access';
+import { studentIdentity } from '../students/student.mapper';
 import { Injectable } from '@nestjs/common';
 import { DataSource, EntityManager, In, IsNull } from 'typeorm';
 import { AcademicYear, AcademicYearStatus } from '../academic/academic.entity';
@@ -67,12 +69,7 @@ export class GroupsService {
   // Writers acquire locks in group, state, calendar order. Reads use the same
   // ownership predicates and never infer access from a child ID alone.
   private async owned(ownerTeacherId: string, id: string, m?: EntityManager) {
-    return (
-      (await (m ?? this.db.manager).findOne(Group, {
-        where: { ownerTeacherId, id },
-        lock: m ? { mode: 'pessimistic_write' } : undefined,
-      })) ?? fail(404, 'GROUP_NOT_FOUND')
-    );
+    return ownedGroup(m ?? this.db.manager, ownerTeacherId, id, !!m);
   }
   private async state(
     owner: string,
@@ -81,12 +78,7 @@ export class GroupsService {
     m?: EntityManager,
   ) {
     const group = await this.owned(owner, groupId, m);
-    const state =
-      (await (m ?? this.db.manager).findOne(State, {
-        where: { groupId, id },
-        relations: m ? {} : { academicYear: true },
-        lock: m ? { mode: 'pessimistic_write' } : undefined,
-      })) ?? fail(404, 'GROUP_ACADEMIC_YEAR_NOT_FOUND');
+    const state = await groupState(m ?? this.db.manager, group, id, !!m);
     return { group, state };
   }
   create(ownerTeacherId: string, dto: CreateGroupDto) {
@@ -297,6 +289,7 @@ export class GroupsService {
         'u.lastName',
         'u.middleName',
         'u.email',
+        'u.isActive',
       ])
       .where('m.groupAcademicYearId = :id AND m.status = :status', {
         id,
@@ -318,16 +311,9 @@ export class GroupsService {
     return result(
       q,
       rows.map(({ id, student, status, joinedAt, leftAt }) => {
-        const {
-          id: studentId,
-          firstName,
-          lastName,
-          middleName,
-          email,
-        } = student;
         return {
           membershipId: id,
-          student: { id: studentId, firstName, lastName, middleName, email },
+          student: studentIdentity(student),
           status,
           joinedAt,
           leftAt,

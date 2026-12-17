@@ -20,3 +20,5 @@ Calendar dates are strictly validated YYYY-MM-DD strings stored as DATE. Both en
 PostgreSQL excludes overlapping years and overlapping terms within each year. Unique indexes protect active status and term numbers. Term writes lock their parent before checking containment and closed status. A planned year edit locks the same row and rechecks every term and the admission years of linked groups. Group creation and rollover use shared calendar locks, so a close cannot race past the status check.
 
 See `academic.spec.ts` for date boundaries and `test/academic.e2e-spec.ts` for access, transition, overlap, concurrent activation and term tests.
+
+Annual state creation is independent of [student rollover](academic-rollover.md). Closing the calendar leaves periods open for explicit closure or manual rollover. Enrollment, restoration and same-year transfers require a PLANNED or ACTIVE calendar. Rollover confirmation requires a CLOSED source and the next registered year as destination.

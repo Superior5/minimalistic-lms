@@ -46,7 +46,7 @@ Optional teacher-specific data. `user_id` is both primary key and user foreign k
 
 ## student_profiles
 
-Optional student-specific foundation. `user_id` is both primary key and cascading user foreign key. It stores a nullable, non-unique student number. Nullable indexed `created_by_user_id` uses `ON DELETE SET NULL`. Student lifecycle operations remain pending. Memberships reference the shared user.
+One profile per student. `user_id` is the primary key and cascading user foreign key. The student number is nullable and non-unique. Nullable indexed `created_by_user_id` uses ON DELETE SET NULL. Memberships reference the shared user.
 
 ## Academic tables
 
@@ -62,7 +62,7 @@ All five tables have a generated UUID primary key `id`, plus `created_at` and `u
 
 Both group enums have ACTIVE (default), ARCHIVED and GRADUATED. Membership status is ACTIVE (default), TRANSFERRED, EXPELLED, GRADUATED, ACADEMIC_LEAVE or COMPLETED. Checks require a null end exactly for ACTIVE and a strictly later end otherwise. Half-open intervals `[joined_at,left_at)` permit adjacent periods. A null upper bound extends indefinitely. No global limit applies to simultaneous memberships.
 
-The service enforces calendar containment, transitions, teacher ownership/profile, normalized group codes, admission compatibility and whether history permits editing. PostgreSQL protects uniqueness, FK references, range conflicts and local checks even for concurrent writes. Stage 3 must check STUDENT role and profile and lock the annual state before any enrollment. No public membership writes exist.
+Stage 3 uses existing entities and migrations without schema, index or constraint changes. PostgreSQL enforces the keys, checks and exclusions above. Services normalize email, check the STUDENT role, profile and account state before opening periods, enforce ownership and calendar compatibility, and preserve completed history. They lock group and state before writes. joinedAt starts the period and leftAt is the exclusive end. Transfer and rollover share one timestamp across closing and opening. See [locking and rollover](modules/academic-rollover.md).
 
 ## Migration prerequisites and rollback
 
@@ -70,4 +70,4 @@ Apply `1797379200000-AuthTokenVersion` before `1797379300000-AcademicStructure`.
 
 ## Planned schema
 
-Stage 3 will add student workflows. Future Course will reference AcademicTerm and CourseGroup will reference GroupAcademicYear. Course enrollment history and grade retention during transfers remain open decisions.
+Future Course will reference AcademicTerm and CourseGroup will reference GroupAcademicYear. Course enrollment history and grade retention during transfers remain open decisions.

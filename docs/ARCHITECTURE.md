@@ -32,3 +32,11 @@ Future Course references AcademicTerm. CourseGroup must reference GroupAcademicY
 - `AcademicModule` owns the global calendar and its transitions.
 - `GroupsModule` owns teacher groups, yearly states and roster reads.
 - `database/` owns shared connection configuration, CLI DataSource, migrations, and explicit seeds.
+
+## Students and authorization
+
+StudentsModule separates three responsibilities. User holds global identity, login and account status across all roles. StudentProfile belongs to one user and stores a student number and creator. StudentGroupMembership records one time interval in one annual group state. A student can have simultaneous periods with one or several teachers.
+
+[Student registration](modules/students.md) uses normalized email. ADMIN can register without a group. TEACHER can register during enrollment in an owned group. Only ADMIN manages global student data. A teacher owns groups and has no ownership rights over accounts. Role guards establish permissions and membership queries restrict student reads to current or historical relationships under that teacher. Creator fields grant no authority.
+
+StudentsService handles directories and administration. StudentRegistrationService shares account creation with enrollment. MembershipService uses the same ownership checks as GroupsModule. Transfers and restores append periods. RolloverService previews then revalidates the selected set on manual confirmation. Account and membership writes use one transaction per operation, including the entire rollover batch. See [identity](decisions/ADR-006-global-student-identity.md), [access and history](decisions/ADR-007-membership-access-and-history.md) and [rollover](decisions/ADR-008-manual-academic-rollover.md).

@@ -9,3 +9,5 @@ Learning management system monorepo.
 See [docs/CURRENT_STATE.md](docs/CURRENT_STATE.md) for the implemented scope and `backend/.env.example` for backend configuration.
 
 [Backend setup and testing](backend/README.md) covers PostgreSQL extensions, local configuration and migrations. See [API conventions](docs/API.md), [calendar](docs/modules/academic.md) and [teacher groups](docs/modules/groups.md). When enabled, the local server exposes [Swagger UI](http://127.0.0.1:3100/api/docs) and [OpenAPI JSON](http://127.0.0.1:3100/api/docs-json).
+
+[Student administration and enrollment](docs/modules/students.md) use shared accounts. Teachers manage membership history and [manual rollover](docs/modules/academic-rollover.md) for their own groups.

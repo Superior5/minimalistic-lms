@@ -1,7 +1,15 @@
 import {
+  createAccount,
+  grantRole,
+  editIdentity,
+  lockedAccount,
+  setAccountStatus,
+  resetAccountPassword,
+} from '../../users/account-operations';
+import { write } from '../../common/domain';
+import {
   ConflictException,
   Injectable,
-  InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
@@ -14,7 +22,7 @@ import {
 import { PasswordService } from '../../auth/password.service';
 import { normalizeEmail } from '../../common/utils/email.util';
 import { RoleCode } from '../../users/constants/role-code.enum';
-import { Role, TeacherProfile, User, UserRole } from '../../users/entities';
+import { TeacherProfile, User } from '../../users/entities';
 import { CreateTeacherDto } from './dto/create-teacher.dto';
 import { ListTeachersQueryDto } from './dto/list-teachers-query.dto';
 import { UpdateTeacherDto } from './dto/update-teacher.dto';
@@ -31,49 +39,29 @@ export class TeachersService {
   ) {}
 
   async create(dto: CreateTeacherDto, adminUserId: string) {
-    const temporaryPassword = this.passwordService.generateTemporaryPassword();
-    const passwordHash = await this.passwordService.hash(temporaryPassword);
     const email = normalizeEmail(dto.email);
-
     try {
-      const userId = await this.dataSource.transaction(async (manager) => {
-        await this.ensureEmailAvailable(manager, email);
-        const role = await manager.findOne(Role, {
-          where: { code: RoleCode.TEACHER },
-        });
-        if (!role) {
-          throw new InternalServerErrorException(
-            'TEACHER role is not configured; run the roles seed',
+      const { userId, temporaryPassword } = await this.dataSource.transaction(
+        async (manager) => {
+          await this.ensureEmailAvailable(manager, email);
+          const { user, temporaryPassword } = await createAccount(
+            manager,
+            this.passwordService,
+            dto,
           );
-        }
-
-        const user = await manager.save(
-          User,
-          manager.create(User, {
-            email,
-            passwordHash,
-            firstName: dto.firstName.trim(),
-            lastName: dto.lastName.trim(),
-            middleName: dto.middleName?.trim() || null,
-            isActive: true,
-            mustChangePassword: true,
-          }),
-        );
-        await manager.save(
-          TeacherProfile,
-          manager.create(TeacherProfile, {
-            userId: user.id,
-            department: dto.department?.trim() || null,
-            position: dto.position?.trim() || null,
-            createdByUserId: adminUserId,
-          }),
-        );
-        await manager.save(
-          UserRole,
-          manager.create(UserRole, { userId: user.id, roleId: role.id }),
-        );
-        return user.id;
-      });
+          await manager.save(
+            TeacherProfile,
+            manager.create(TeacherProfile, {
+              userId: user.id,
+              department: dto.department?.trim() || null,
+              position: dto.position?.trim() || null,
+              createdByUserId: adminUserId,
+            }),
+          );
+          await grantRole(manager, user.id, RoleCode.TEACHER);
+          return { userId: user.id, temporaryPassword };
+        },
+      );
 
       return {
         user: toTeacherResponse(await this.getTeacherEntity(userId)),
@@ -138,23 +126,9 @@ export class TeachersService {
   async update(id: string, dto: UpdateTeacherDto) {
     try {
       await this.dataSource.transaction(async (manager) => {
+        const account = await lockedAccount(manager, id, 'TEACHER_NOT_FOUND');
         await this.getTeacherEntity(id, manager);
-        const userUpdates: Partial<User> = {};
-        if (dto.email !== undefined) {
-          const email = normalizeEmail(dto.email);
-          await this.ensureEmailAvailable(manager, email, id);
-          userUpdates.email = email;
-        }
-        if (dto.firstName !== undefined)
-          userUpdates.firstName = dto.firstName.trim();
-        if (dto.lastName !== undefined)
-          userUpdates.lastName = dto.lastName.trim();
-        if (dto.middleName !== undefined)
-          userUpdates.middleName = dto.middleName?.trim() || null;
-        if (Object.keys(userUpdates).length) {
-          await manager.update(User, id, userUpdates);
-        }
-
+        await editIdentity(manager, account, dto);
         const profileUpdates: Partial<TeacherProfile> = {};
         if (dto.department !== undefined)
           profileUpdates.department = dto.department?.trim() || null;
@@ -171,29 +145,25 @@ export class TeachersService {
     return this.findOne(id);
   }
 
-  async updateStatus(id: string, isActive: boolean) {
-    await this.getTeacherEntity(id);
-    await this.usersRepository.update(
-      id,
-      isActive
-        ? { isActive }
-        : { isActive, tokenVersion: () => 'token_version + 1' },
-    );
-    return this.findOne(id);
-  }
-
-  async resetPassword(id: string) {
-    const temporaryPassword = this.passwordService.generateTemporaryPassword();
-    const passwordHash = await this.passwordService.hash(temporaryPassword);
-    await this.dataSource.transaction(async (manager) => {
-      await this.getTeacherEntity(id, manager);
-      await manager.update(User, id, {
-        passwordHash,
-        tokenVersion: () => 'token_version + 1',
-        mustChangePassword: true,
-      });
+  async updateStatus(id: string, isActive: boolean, actorId: string) {
+    return write(this.dataSource, async (m) => {
+      await this.getTeacherEntity(id, m);
+      await setAccountStatus(m, actorId, id, isActive);
+      return toTeacherResponse(await this.getTeacherEntity(id, m));
     });
-    return { temporaryPassword };
+  }
+  async resetPassword(id: string) {
+    return write(this.dataSource, async (m) => {
+      await lockedAccount(m, id, 'TEACHER_NOT_FOUND');
+      await this.getTeacherEntity(id, m);
+      return {
+        temporaryPassword: await resetAccountPassword(
+          m,
+          this.passwordService,
+          id,
+        ),
+      };
+    });
   }
 
   private async getTeacherEntity(
@@ -220,13 +190,12 @@ export class TeachersService {
   private async ensureEmailAvailable(
     manager: EntityManager,
     email: string,
-    excludedUserId?: string,
   ): Promise<void> {
     const existing = await manager.getRepository(User).findOne({
       where: { email },
       withDeleted: true,
     });
-    if (existing && existing.id !== excludedUserId) {
+    if (existing) {
       throw new ConflictException('A user with this email already exists');
     }
   }

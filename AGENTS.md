@@ -11,3 +11,5 @@ Documentation provides architectural context; code remains the implementation so
 Preserve accepted ADRs. When a decision changes, document its replacement in a new ADR, link the previous decision, and mark the previous ADR Superseded with a link back.
 
 Read the academic and groups module notes and ADRs 002–005 before calendar or roster work. Protect business endpoints with JwtAuthGuard, RBAC and explicit group ownership checks. Preserve yearly states and membership intervals. Keep Swagger DTOs current. Provision btree_gist before the academic migration. Use the isolated local *_test database for E2E and rollback checks (see backend/README.md).
+
+Identify global student accounts by normalized email. Teachers own groups. Only ADMIN manages global profiles. Enrollment must preserve existing accounts. Permit simultaneous memberships, keep completed periods immutable and append new records on transfer or restoration. Rollover is manual and transactional. See [students](docs/modules/students.md), [groups](docs/modules/groups.md), [rollover](docs/modules/academic-rollover.md) and [ADRs 006–008](docs/decisions/).

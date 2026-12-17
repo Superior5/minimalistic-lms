@@ -12,4 +12,6 @@ Teacher lists and detail queries require both the TEACHER role and a profile. Li
 
 User.tokenVersion starts at zero. Password changes, resets and blocks increment it atomically. An unblock never revives older sessions. Neither a block nor soft deletion removes group ownership or historical memberships. Temporary passwords restrict business access until change and reauthentication.
 
-StudentProfile remains a foundation for global student accounts. Teachers can read limited student identity fields only through their own [group rosters](groups.md). The roster grants no account-management permissions. Student registration and enrollment are pending.
+ADMIN manages [global students](students.md), including status, profile edits and credential resets. An explicit grant can add STUDENT to an active user and fill a missing StudentProfile. Repeating it preserves the profile and every existing role. Blocking affects the whole account while preserving all memberships. Teachers receive limited student information through their own groups. Only the authenticated administrator can perform global management actions.
+
+Both teacher and student administration use shared account operations. Changing normalized email revokes sessions. Neither surface permits changing an ADMIN email or resetting an ADMIN password. Self-blocking is denied. Blocking locks both accounts in UUID order and rechecks the acting administrator to preserve an active ADMIN.

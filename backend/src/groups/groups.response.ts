@@ -1,3 +1,4 @@
+import { StudentIdentity } from '../students/student.response';
 import { ApiProperty } from '@nestjs/swagger';
 import { RecordView, PageView } from '../common/api';
 import { AcademicYearStatus } from '../academic/academic.entity';
@@ -35,16 +36,9 @@ export class GroupView extends GroupBase {
 export class GroupsPage extends PageView {
   @ApiProperty({ type: [GroupView] }) items: GroupView[];
 }
-class StudentView {
-  @ApiProperty({ format: 'uuid' }) id: string;
-  @ApiProperty() firstName: string;
-  @ApiProperty() lastName: string;
-  @ApiProperty({ nullable: true, type: String }) middleName: string | null;
-  @ApiProperty({ format: 'email' }) email: string;
-}
 class MembershipView {
   @ApiProperty({ format: 'uuid' }) membershipId: string;
-  @ApiProperty() student: StudentView;
+  @ApiProperty() student: StudentIdentity;
   @ApiProperty({ enum: StudentGroupMembershipStatus })
   status: StudentGroupMembershipStatus;
   @ApiProperty({ type: String, format: 'date-time' }) joinedAt: Date;

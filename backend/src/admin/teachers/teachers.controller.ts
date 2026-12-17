@@ -8,6 +8,7 @@ import {
 } from './teacher.response';
 import {
   Body,
+  Header,
   Controller,
   Get,
   Param,
@@ -38,6 +39,7 @@ export class TeachersController {
   constructor(private readonly teachersService: TeachersService) {}
 
   @Post()
+  @Header('Cache-Control', 'no-store')
   @ApiRoute(
     'ADMIN — Create teacher and return one-time password',
     CreatedTeacher,
@@ -63,10 +65,14 @@ export class TeachersController {
   }
 
   @Patch(':id')
-  @ApiRoute('ADMIN — Edit account and profile atomically', TeacherView, {
-    ids: ['id'],
-    conflict: 'Email already registered',
-  })
+  @ApiRoute(
+    'ADMIN — Edit account and profile. A login change revokes sessions. ADMIN email is protected',
+    TeacherView,
+    {
+      ids: ['id'],
+      conflict: 'Email already registered',
+    },
+  )
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateTeacherDto,
@@ -76,20 +82,22 @@ export class TeachersController {
 
   @Patch(':id/status')
   @ApiRoute(
-    'ADMIN — Block or unblock. Blocking revokes all tokens',
+    'ADMIN — Block or unblock. Blocking revokes all tokens. Self-blocking is forbidden',
     TeacherView,
     { ids: ['id'] },
   )
   updateStatus(
+    @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateTeacherStatusDto,
   ) {
-    return this.teachersService.updateStatus(id, dto.isActive);
+    return this.teachersService.updateStatus(id, dto.isActive, user.id);
   }
 
   @Post(':id/reset-password')
+  @Header('Cache-Control', 'no-store')
   @ApiRoute(
-    'ADMIN — Revoke tokens and issue one-time password',
+    'ADMIN — Revoke tokens and issue one-time password except for ADMIN accounts',
     TemporaryPassword,
     { ids: ['id'], created: true },
   )

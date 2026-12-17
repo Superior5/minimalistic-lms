@@ -33,7 +33,7 @@ describe('OpenAPI', () => {
       expect(json.text).not.toMatch(/passwordHash|tokenVersion/);
       expect(
         Object.values(doc.paths).flatMap((path) => Object.keys(path)),
-      ).toHaveLength(32);
+      ).toHaveLength(49);
       for (const url of [
         '/auth/login',
         '/auth/me',
@@ -59,6 +59,102 @@ describe('OpenAPI', () => {
       expect(doc.components?.schemas?.StudentsPage).toMatchObject({
         properties: {
           items: { items: { $ref: '#/components/schemas/MembershipView' } },
+        },
+      });
+      const root = '/teacher/groups/{groupId}/academic-years/';
+      const state = root + '{groupYearId}/';
+      const period = state + 'memberships/{membershipId}';
+      const source = root + '{sourceGroupYearId}/';
+      const student = '/admin/students/{studentId}';
+      const operations = [
+        doc.paths['/admin/students'].get,
+        doc.paths['/admin/students'].post,
+        doc.paths[student].get,
+        doc.paths[student].patch,
+        doc.paths[student + '/status'].patch,
+        doc.paths[student + '/reset-password'].post,
+        doc.paths['/admin/users/{userId}/student-role'].post,
+        doc.paths['/teacher/students'].get,
+        doc.paths['/teacher/students/{studentId}'].get,
+        doc.paths['/teacher/students/{studentId}/memberships'].get,
+        doc.paths[state + 'students'].post,
+        doc.paths[period].get,
+        ...['close', 'transfer', 'restore'].map(
+          (action) => doc.paths[period + '/' + action].post,
+        ),
+        doc.paths[source + 'rollover-preview'].get,
+        doc.paths[source + 'rollover'].post,
+      ];
+      for (const operation of operations) {
+        expect(operation?.security).toEqual([{ bearer: [] }]);
+        expect(operation?.responses).toHaveProperty('403');
+      }
+      const enrollment = doc.paths[state + 'students'].post;
+      expect(enrollment?.requestBody).toMatchObject({
+        content: {
+          'application/json': {
+            schema: {
+              discriminator: { propertyName: 'mode' },
+              oneOf: [
+                { $ref: '#/components/schemas/CreateNewStudentEnrollmentDto' },
+                { $ref: '#/components/schemas/ExistingStudentEnrollmentDto' },
+              ],
+            },
+          },
+        },
+      });
+      expect(enrollment?.responses[429]).toBeDefined();
+      expect(
+        doc.components?.schemas?.ExistingStudentEnrollmentDto,
+      ).toMatchObject({
+        additionalProperties: false,
+        properties: {
+          mode: { enum: ['EXISTING'] },
+          email: { format: 'email' },
+        },
+      });
+      expect(doc.components?.schemas?.ExecuteRolloverDto).toMatchObject({
+        properties: {
+          confirm: { type: 'boolean', enum: [true] },
+          membershipIds: { minItems: 1, maxItems: 500, uniqueItems: true },
+        },
+      });
+      expect(doc.paths[source + 'rollover'].post?.responses[409]).toBeDefined();
+      expect(
+        Object.entries(doc.components?.schemas ?? {})
+          .filter(
+            ([, schema]) =>
+              'properties' in schema && schema.properties?.temporaryPassword,
+          )
+          .map(([name]) => name)
+          .sort(),
+      ).toEqual([
+        'CreatedStudent',
+        'CreatedTeacher',
+        'NewEnrollment',
+        'ResetStudentPassword',
+        'TemporaryPassword',
+      ]);
+      expect(doc.components?.schemas?.TeacherStudentsPage).toMatchObject({
+        properties: {
+          total: { type: 'integer' },
+          items: { items: { $ref: '#/components/schemas/TeacherStudent' } },
+        },
+      });
+      expect(doc.components?.schemas?.MembershipRecord).toMatchObject({
+        properties: { leftAt: { nullable: true, format: 'date-time' } },
+      });
+      expect(doc.components?.schemas?.RolloverResult).toMatchObject({
+        properties: {
+          transferredCount: { type: 'integer' },
+          items: { items: { $ref: '#/components/schemas/RolloverItem' } },
+        },
+      });
+      expect(doc.components?.schemas?.CloseMembershipDto).toMatchObject({
+        properties: {
+          status: {
+            enum: ['EXPELLED', 'ACADEMIC_LEAVE', 'GRADUATED', 'COMPLETED'],
+          },
         },
       });
       expect(doc.components?.schemas?.CreateGroupDto).toMatchObject({

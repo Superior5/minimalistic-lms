@@ -1,10 +1,10 @@
 # Current State
 
-Last updated: 2026-12-16
+Last updated: 2026-12-17
 
 ## Implemented
 
-### Infrastructure
+### Stage 0 — Infrastructure
 
 - NestJS 11 backend with environment-based configuration.
 - Optional `LMS_BIND_HOST` for local-only API access. The [local setup](../backend/README.md#local-development-on-macos) uses separate PostgreSQL databases for development and HTTP tests.
@@ -17,7 +17,7 @@ Last updated: 2026-12-16
 - Reversible initial migration for `users`, `roles`, `user_roles`, `teacher_profiles`, and `student_profiles`.
 - Idempotent seed for base roles and optional initial admin bootstrap.
 
-### Authentication and authorization
+### Stages 1 and 1.1 — Authentication and authorization
 
 - Password hashing with Argon2id.
 - JWT login, current-user endpoint, and authenticated password change.
@@ -42,11 +42,19 @@ Last updated: 2026-12-16
 - Local PostgreSQL 18 verification covered migration rollback and reapplication, schema comparison, concurrent writes, access controls, membership history and Swagger configuration. All 24 unit and 18 integration and HTTP tests passed. OpenAPI 3.0.0 validation covered 32 operations on 26 paths. Production was not tested.
 - HTTP tests cover login, current identity, password changes, ADMIN-only teacher operations and denial of access after blocking or soft deletion. They require a separate seeded PostgreSQL database ending in `_test`. See [backend setup](../backend/README.md).
 
-## Partially implemented
+### Stage 3 — Students Management
 
-- StudentProfile exists as schema foundation, but student management and registration do not exist.
+- StudentsModule uses StudentsService for administration and scoped directories, StudentRegistrationService for new identities and explicit grants, MembershipService for enrollment and history changes, and RolloverService for preview and confirmation. No changed entities, migrations or configuration keys.
+- [API inventory](API.md#student-management) lists the 17 new operations. ADMIN creates, lists, reads, edits, blocks and resets students and grants STUDENT. TEACHER lists students and reads detail and history through owned groups, enrolls, inspects, closes, transfers, restores and rolls over selected periods. The existing roster GET includes isActive.
+- Teacher creation and reset now send no-store. Teacher and student email edits revoke sessions. Both management surfaces protect ADMIN email and password, prevent self-blocking and serialize competing blocks. A block preserves group history.
+- [Global identity](modules/students.md) uses normalized email. Existing enrollment preserves credentials and profiles. [Group operations](modules/groups.md) preserve completed periods and allow simultaneous memberships. [Rollover](modules/academic-rollover.md) requires a closed source, the next registered year and explicit all-or-nothing selection of 1–500 periods.
+- Local build, type check and lint passed. 31 unit tests and 44 HTTP and integration tests passed on isolated PostgreSQL, including 18 regression tests and 26 student tests. Eleven student tests cover concurrent operations, including competing administrator blocks. OpenAPI 3.0.0 validated with 49 operations on 40 paths. All three migrations are applied and schema comparison found no drift.
+
+## Remaining work
+
+- Email verification, student consent and independent registration are outside Stage 3. Enrollment attempts may reveal availability. The 60-attempt per minute quota is per actor and process.
 - Access JWT is implemented; refresh tokens, password recovery, 2FA, and external identity providers are not.
-- Membership storage and read-only roster queries are implemented. Enrollment, transfers, reinstatement and graduation are pending.
+- Rollover previews load the open roster. A shared table lock delays calendar writes during execution. After a conflict refresh the preview.
 
 ## Not implemented yet
 
@@ -57,9 +65,9 @@ Last updated: 2026-12-16
 
 - The TypeORM schema comparison reports a pg deprecation warning about overlapping client queries. Review compatibility before upgrading to pg 9. The schema check itself passed.
 - There is no refresh-token flow or token revocation list. Database checks immediately invalidate access for inactive or deleted users.
-- A temporary password is returned once to an administrator; delivery by email is outside the current scope.
+- A temporary password is returned once to the registering teacher or administrator. Only ADMIN can reset credentials for eligible accounts. Secure delivery is external.
 - Database migration and seed require a configured PostgreSQL instance and are not run automatically on application startup.
 
 ## Current development stage
 
-Stages 0 (database), 1 (users, roles and auth), 1.1 (session security), 2 (academic structure) and 2.1 (OpenAPI and verification) are implemented. Stage 3 will add student management.
+Stages 0, 1, 1.1, 2, 2.1 and 3 are implemented. Stage 4 — Subjects & Courses is next. Decide individual enrollment, historical rosters, grade retention and course and material access after a transfer or membership end before implementing those features.

@@ -1,3 +1,5 @@
+import { validationOptions } from './common/validation';
+import { StudentsModule } from './students/students.module';
 import { AcademicModule } from './academic/academic.module';
 import { GroupsModule } from './groups/groups.module';
 import { APP_PIPE } from '@nestjs/core';
@@ -20,17 +22,14 @@ import { UsersModule } from './users/users.module';
     TeachersModule,
     AcademicModule,
     GroupsModule,
+    StudentsModule,
   ],
   controllers: [AppController],
   providers: [
     AppService,
     {
       provide: APP_PIPE,
-      useValue: new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-      }),
+      useValue: new ValidationPipe(validationOptions),
     },
   ],
 })

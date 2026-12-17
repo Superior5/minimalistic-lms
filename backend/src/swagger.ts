@@ -14,12 +14,19 @@ export function setupSwagger(
   const config = new DocumentBuilder()
     .setTitle('LMS API')
     .setDescription('Learning Management System REST API')
-    .setVersion('2.1')
+    .setVersion('3.0')
     .addBearerAuth()
     .build();
   const doc = SwaggerModule.createDocument(app, config, {
     autoTagControllers: false,
   });
+  for (const name of [
+    'CreateNewStudentEnrollmentDto',
+    'ExistingStudentEnrollmentDto',
+  ]) {
+    const schema = doc.components?.schemas?.[name];
+    if (schema && !('$ref' in schema)) schema.additionalProperties = false;
+  }
   SwaggerModule.setup('api/docs', app, doc, {
     raw: ['json'],
     jsonDocumentUrl: 'api/docs-json',

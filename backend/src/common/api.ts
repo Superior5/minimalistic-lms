@@ -1,6 +1,7 @@
 import { applyDecorators, Type } from '@nestjs/common';
 import {
   ApiBody,
+  getSchemaPath,
   ApiOperation,
   ApiResponse,
   ApiParam,
@@ -40,6 +41,8 @@ export function ApiRoute(
   type: Type | [Type],
   options: {
     created?: boolean;
+    alternatives?: Type[];
+    conflictType?: Type;
     ids?: string[];
     conflict?: string;
     notFound?: boolean;
@@ -52,7 +55,21 @@ export function ApiRoute(
   return applyDecorators(
     ApiOperation({ summary }),
     ...ids.map((name) => ApiParam({ name, type: String, format: 'uuid' })),
-    ApiResponse({ status: created ? 201 : 200, type, description: 'Success' }),
+    options.alternatives
+      ? ApiResponse({
+          status: 201,
+          description: 'Created membership',
+          schema: {
+            oneOf: options.alternatives.map((t) => ({
+              $ref: getSchemaPath(t),
+            })),
+          },
+        })
+      : ApiResponse({
+          status: created ? 201 : 200,
+          type,
+          description: 'Success',
+        }),
     error(400, 'Invalid fields, parameters or calendar bounds'),
     error(401, 'Missing, expired or revoked JWT, or invalid credentials'),
     ...(!authOnly
@@ -66,6 +83,14 @@ export function ApiRoute(
     ...(ids.length || notFound
       ? [error(404, 'Not found or outside the caller’s groups')]
       : []),
-    ...(conflict ? [error(409, conflict)] : []),
+    ...(conflict
+      ? [
+          ApiResponse({
+            status: 409,
+            description: conflict,
+            type: options.conflictType ?? ApiError,
+          }),
+        ]
+      : []),
   );
 }

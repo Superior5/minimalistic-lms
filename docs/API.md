@@ -55,3 +55,46 @@ Domain errors include `statusCode`, `message` and a stable `code`. Handle DTO va
 | 404 | ACADEMIC_YEAR_NOT_FOUND, ACADEMIC_TERM_NOT_FOUND, GROUP_NOT_FOUND, GROUP_ACADEMIC_YEAR_NOT_FOUND |
 | 409 | ACADEMIC_YEAR_ALREADY_EXISTS, ACADEMIC_YEAR_DATE_OVERLAP, ACTIVE_ACADEMIC_YEAR_EXISTS, INVALID_ACADEMIC_YEAR_STATUS_TRANSITION, ACADEMIC_YEAR_CLOSED, ACADEMIC_YEAR_DATES_LOCKED, ACADEMIC_TERM_NUMBER_EXISTS, ACADEMIC_TERM_DATE_OVERLAP |
 | 409 | GROUP_CODE_ALREADY_EXISTS, GROUP_NOT_ACTIVE, GROUP_ADMISSION_CONFLICT (calendar edit), GROUP_ACADEMIC_YEAR_ALREADY_EXISTS, GROUP_ACADEMIC_YEAR_NOT_ACTIVE, GROUP_ACADEMIC_YEAR_HAS_MEMBERSHIPS, GROUP_ACADEMIC_YEAR_HAS_OPEN_MEMBERSHIPS, REFERENCE_CONFLICT, CONCURRENT_MODIFICATION |
+
+## Student management
+
+All routes require bearer authentication. ADMIN operations are global. TEACHER access requires an owned group relationship, including historical periods for detail and history. Student lists use the pagination envelope above, search names, email or student number and accept isActive. Teacher lists also accept groupId, academicYearId, groupAcademicYearId and membershipStatus (default ACTIVE) on the same period. History accepts groupId, academicYearId and status with no status default.
+
+| Role | Method and path | Behavior |
+|---|---|---|
+| ADMIN | POST /admin/students | Create without membership and issue a temporary password |
+| ADMIN | GET /admin/students | List students |
+| ADMIN | GET or PATCH /admin/students/:studentId | Read or edit global identity and profile |
+| ADMIN | PATCH /admin/students/:studentId/status | Block or reactivate across roles |
+| ADMIN | POST /admin/students/:studentId/reset-password | Rotate temporary credential and revoke JWTs |
+| ADMIN | POST /admin/users/:userId/student-role | Add STUDENT or supply a missing profile |
+| TEACHER | GET /teacher/students | Distinct students in owned groups |
+| TEACHER | GET /teacher/students/:studentId | Limited identity |
+| TEACHER | GET /teacher/students/:studentId/memberships | Owned periods only |
+
+The following TEACHER paths are relative to `/teacher/groups/:groupId/academic-years/:groupYearId`. For rollover the last parameter is named sourceGroupYearId.
+
+| Method and suffix | Behavior |
+|---|---|
+| GET /students | Roster includes account isActive |
+| POST /students | CREATE_NEW takes identity fields and issues a temporary password once. EXISTING takes only mode and email |
+| GET /memberships/:membershipId | Read one owned period |
+| POST /memberships/:membershipId/close | End an open period |
+| POST /memberships/:membershipId/transfer | Move between owned groups in the same year |
+| POST /memberships/:membershipId/restore | Append a new interval |
+| GET /rollover-preview | Inspect targetGroupAcademicYearId without writes |
+| POST /rollover | Submit targetGroupAcademicYearId, confirm true and 1–500 unique membershipIds. All or nothing |
+
+Teacher and student creation and resets send no-store. Never log or persist temporary credentials. A normalized email change revokes sessions. See [students](modules/students.md), [groups](modules/groups.md), [privileged account rules](modules/users.md) and [rollover](modules/academic-rollover.md).
+
+| Status | Domain codes |
+|---|---|
+| 403 | ADMIN_ACCOUNT_PROTECTED |
+| 404 | USER_NOT_FOUND, STUDENT_NOT_FOUND, MEMBERSHIP_NOT_FOUND or a parent path error |
+| 409 | STUDENT_EMAIL_ALREADY_EXISTS, STUDENT_ACCOUNT_UNAVAILABLE, STUDENT_PROFILE_INVALID |
+| 409 | MEMBERSHIP_ALREADY_EXISTS, MEMBERSHIP_ALREADY_OPEN, MEMBERSHIP_PERIOD_OVERLAP, MEMBERSHIP_TIME_CONFLICT, MEMBERSHIP_ALREADY_CLOSED, MEMBERSHIP_NOT_CLOSED |
+| 409 | INVALID_TRANSFER_TARGET, TRANSFER_ACADEMIC_YEAR_MISMATCH, TRANSFER_TARGET_MEMBERSHIP_EXISTS |
+| 409 | SOURCE_ACADEMIC_YEAR_NOT_CLOSED, INVALID_ROLLOVER_TARGET, ROLLOVER_TARGET_NOT_AVAILABLE, ROLLOVER_MEMBERSHIP_CONFLICT |
+| 429 | REGISTRATION_RATE_LIMIT |
+
+On a rollover conflict refresh the preview. Conflicts may include membershipId and reason for authorized periods only. An inaccessible selection returns a generic conflict.
