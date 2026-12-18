@@ -50,3 +50,4 @@ __screenshots__/
 /screenshots/
 /traces/
 .vite/
+storybook-static

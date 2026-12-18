@@ -5,5 +5,5 @@
 3. Import down app → pages → modules → shared. Compose modules on pages via public index.ts files. Use relative imports internally. Avoid sibling module dependencies and self-index imports.
 4. Keep local state in Pinia, server state in Vue Query and workspace/list parameters in routes. Respect server roles and ownership. If a contract is missing, file a separate request for the backend session with the use case and expected behavior. Never invent endpoints.
 5. Never include JWTs, temporary passwords or real student data in logs, test data, screenshots or reports. Treat VITE_* as public.
-6. Reuse Hikma UI when available. Follow approved design materials and [review gates](../docs/frontend/AI_DEVELOPMENT.md). Wait for the F1 specification before introducing tokens or artwork.
+6. Reuse Hikma UI when available. Follow approved design materials and [review gates](../docs/frontend/AI_DEVELOPMENT.md). Use [F1 foundations](../docs/frontend/design-system/README.md) for tokens, artwork and Storybook.
 7. Run [checks](../docs/frontend/TESTING.md) in frontend. Use npm run check for code changes and npm run test:e2e for runtime changes after building. Update relevant docs and report scope, actual commands, results, limitations and pending contract requests.

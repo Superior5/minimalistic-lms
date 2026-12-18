@@ -1,6 +1,6 @@
 # Frontend architecture
 
-The ESM entry `src/main.ts` mounts the app built in `src/app/index.ts`. Each factory call creates its own router, Pinia and QueryClient with default cache policies. Tests supply memory history to the same factory. The browser uses HTML5 history under Vite BASE_URL. A host must serve index.html on client route reloads. Global CSS imports Tailwind 4 via the Vite plugin.
+The ESM entry `src/main.ts` mounts the app built in `src/app/index.ts`. Each factory call creates its own router, Pinia and QueryClient with default cache policies. Tests supply memory history to the same factory. The browser uses HTML5 history under Vite BASE_URL. A host must serve index.html on client route reloads. Global CSS imports Tailwind 4 via the Vite plugin. The [F1 style entry](design-system/README.md) combines shared tokens, local fonts and type classes. Brand SFCs import leaf motion on demand. The local Storybook preview imports global CSS via stories/catalog.css and extends source discovery to story files. Stories and their fixtures stay outside src. Vue DevTools stays available in application development and is omitted from npm run storybook.
 
 ## Imports
 

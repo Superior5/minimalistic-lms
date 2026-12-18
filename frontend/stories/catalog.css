@@ -1,0 +1,40 @@
+@import '../src/app/global.css';
+@source './';
+@source '../.storybook/preview.ts';
+
+@layer components {
+  .catalog {
+    padding-block: var(--hk-gutter);
+    padding-inline: max(var(--hk-gutter), (100% - var(--hk-content-max)) / 2);
+    overflow-wrap: anywhere;
+  }
+  .catalog > * + * {
+    margin-top: var(--hk-space-6);
+  }
+  .catalog :where(.action) {
+    min-height: var(--hk-control-md);
+    padding-inline: var(--hk-space-4);
+    border-radius: var(--hk-radius-control);
+    background: var(--hk-action-primary);
+    color: var(--hk-action-foreground);
+    cursor: pointer;
+    transition: background-color var(--hk-time-fast) var(--hk-ease-out);
+  }
+  .catalog :where(.action):hover {
+    background: var(--hk-action-hover);
+  }
+  .catalog :where(.action):active {
+    background: var(--hk-action-pressed);
+  }
+  .catalog :where(.action):disabled {
+    background: var(--hk-bg-disabled);
+    color: var(--hk-text-disabled);
+    cursor: default;
+  }
+  @media (any-pointer: coarse) {
+    .catalog :where(.action) {
+      min-height: var(--hk-hit-target);
+      min-width: var(--hk-hit-target);
+    }
+  }
+}

@@ -5,8 +5,8 @@
     "vite.config.*",
     "vitest.config.*",
     "tooling/**/*.ts",
-    "e2e/**/*.ts",
-    "playwright.config.*",
+    "playwright*.config.*",
+    ".storybook/main.ts",
     "eslint.config.*"
   ],
   "compilerOptions": {

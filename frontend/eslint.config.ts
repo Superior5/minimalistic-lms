@@ -12,6 +12,7 @@ export default defineConfigWithVueTs(
 
   globalIgnores([
     '**/dist/**',
+    'storybook-static/**',
     '**/dist-ssr/**',
     '**/coverage/**',
     'test-results/**',

@@ -1,0 +1,48 @@
+/* Import after tailwindcss and the two foundation stylesheets. */
+@theme inline {
+  --font-sans: var(--hk-font-ui);
+  --font-serif: var(--hk-font-editorial);
+  --font-mono: var(--hk-font-code);
+
+  --color-page: var(--hk-bg-page);
+  --color-surface: var(--hk-bg-surface);
+  --color-subtle: var(--hk-bg-subtle);
+  --color-selected: var(--hk-bg-selected);
+  --color-note: var(--hk-bg-note);
+  --color-line: var(--hk-border-subtle);
+  --color-control: var(--hk-border-control);
+  --color-ink: var(--hk-text-primary);
+  --color-heading: var(--hk-text-heading);
+  --color-muted-ink: var(--hk-text-secondary);
+  --color-editorial: var(--hk-text-editorial);
+  --color-link: var(--hk-text-link);
+  --color-brand: var(--hk-brand-ink);
+  --color-leaf: var(--hk-brand-leaf);
+  --color-primary: var(--hk-action-primary);
+  --color-primary-hover: var(--hk-action-hover);
+  --color-primary-pressed: var(--hk-action-pressed);
+  --color-primary-foreground: var(--hk-action-foreground);
+  --color-focus: var(--hk-focus-ring);
+  --color-disabled: var(--hk-bg-disabled);
+  --color-disabled-ink: var(--hk-text-disabled);
+  --color-success-ink: var(--hk-success-ink);
+  --color-success-bg: var(--hk-success-bg);
+  --color-info-ink: var(--hk-info-ink);
+  --color-info-bg: var(--hk-info-bg);
+  --color-warning-ink: var(--hk-warning-ink);
+  --color-warning-bg: var(--hk-warning-bg);
+  --color-danger-ink: var(--hk-danger-ink);
+  --color-danger-bg: var(--hk-danger-bg);
+  --color-code-bg: var(--hk-code-bg);
+  --color-code-text: var(--hk-code-text);
+  --color-code-keyword: var(--hk-code-keyword);
+  --color-code-function: var(--hk-code-function);
+  --color-code-number: var(--hk-code-number);
+  --color-code-string: var(--hk-code-string);
+  --color-code-comment: var(--hk-code-comment);
+  --color-code-selection: var(--hk-code-selection);
+
+  --radius-control: var(--hk-radius-control);
+  --radius-panel: var(--hk-radius-panel);
+  --shadow-flyout: var(--hk-shadow-flyout);
+}

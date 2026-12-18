@@ -1,6 +1,6 @@
 # AI development in Хикма
 
-Follow [agent instructions](../../frontend/AGENTS.md). Keep repository rules, lockfile, scripts, checks and skills shared. Keep permissions, credentials, private browser profiles, tool caches and MCP tokens local. Storybook MCP is planned alongside Storybook. No global installation is required for the project skills.
+Follow [agent instructions](../../frontend/AGENTS.md). Keep repository rules, lockfile, scripts, checks and skills shared. Keep permissions, credentials, private browser profiles, tool caches and MCP tokens local. No local Storybook MCP is configured. Use the local toolbar, Accessibility panel and Playwright checks. No global installation is required for the project skills.
 
 ## Verify the environment
 
@@ -8,9 +8,9 @@ Follow [agent instructions](../../frontend/AGENTS.md). Keep repository rules, lo
 2. For interactive inspection use [hikma-testing](../../.agents/skills/hikma-testing/SKILL.md) with local Chrome. Confirm the named session, level-one heading and closure. Snapshot YAML belongs under frontend/.playwright-cli and is ignored. CLI and Playwright Test are separate tools.
 3. In a fresh Codex session opened at the repository root, inspect the available skill list before requesting any skill by path. Confirm all four hikma names and descriptions. Ask for a read-only test plan for a Хикма routing change without naming a skill and check which skill loads. Repeat with an explicit $hikma-testing mention to distinguish automatic selection from discovery. If unavailable, check workspace trust and skills configuration locally and use the linked instructions directly. File validation alone cannot confirm discovery.
 
-## Future design work
+## Design work
 
-Use [hikma-design](../../.agents/skills/hikma-design/SKILL.md) and [hikma-component](../../.agents/skills/hikma-component/SKILL.md). The approved direction is «Библиотека и Эссе», with the «Бумага» light theme, Lora for editorial titles, Golos Text for UI and JetBrains Mono for code. Exact tokens, graphics, font assets and reference layouts await approved inputs.
+Use [hikma-design](../../.agents/skills/hikma-design/SKILL.md) and [hikma-component](../../.agents/skills/hikma-component/SKILL.md). The approved direction is «Библиотека и Эссе», with the «Бумага» light theme, Lora for editorial titles, Golos Text for UI and JetBrains Mono for code. Use the [F1 sources and Storybook](design-system/README.md). Check both themes and reduced motion. Keep fictional examples in stories and tests. The initial sizing and spacing await design review.
 
 Plan horizontal navigation with a contextual panel hidden during reading. Users select route-backed workspaces through the profile. Reuse an editorial cover collection and custom animated SVG navigation icons. These are future principles only.
 

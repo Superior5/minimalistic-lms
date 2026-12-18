@@ -1,0 +1,83 @@
+.hk .hk-leaf {
+  transform-origin: 0 0;
+  transform-box: view-box;
+}
+.hk .hk-l0 {
+  --hk-wind: 6deg;
+  --hk-delay: 0ms;
+  --hk-offset: 0ms;
+}
+.hk .hk-l1 {
+  --hk-wind: 7deg;
+  --hk-delay: 40ms;
+  --hk-offset: -1680ms;
+}
+.hk .hk-l2 {
+  --hk-wind: 5deg;
+  --hk-delay: 70ms;
+  --hk-offset: -1400ms;
+}
+.hk .hk-l3 {
+  --hk-wind: 7deg;
+  --hk-delay: 100ms;
+  --hk-offset: -1120ms;
+}
+.hk .hk-l4 {
+  --hk-wind: 9deg;
+  --hk-delay: 130ms;
+  --hk-offset: -840ms;
+}
+.hk .hk-l5 {
+  --hk-wind: 5deg;
+  --hk-delay: 160ms;
+  --hk-offset: -560ms;
+}
+.hk .hk-l6 {
+  --hk-wind: 6deg;
+  --hk-delay: 190ms;
+  --hk-offset: -280ms;
+}
+@keyframes hk-breeze {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  32% {
+    transform: rotate(var(--hk-wind));
+  }
+  67% {
+    transform: rotate(calc(var(--hk-wind) * -0.38));
+  }
+}
+@keyframes hk-wave {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  13% {
+    transform: scale(0.97);
+    opacity: 0.92;
+  }
+  33%,
+  68% {
+    transform: scale(0.83);
+    opacity: 0.35;
+  }
+  86% {
+    transform: scale(0.93);
+    opacity: 0.8;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hk-trigger:is(:hover, :focus-visible) .hk-hover .hk-leaf,
+  .hk-hover:is(:hover, :focus-visible, .hk-playing) .hk-leaf {
+    animation: hk-breeze 720ms ease-in-out var(--hk-delay) 1;
+  }
+  .hk-loader .hk-leaf {
+    animation: hk-wave 1960ms ease-in-out var(--hk-offset) infinite;
+  }
+  .hk-loader.hk-paused .hk-leaf {
+    animation-play-state: paused;
+  }
+}

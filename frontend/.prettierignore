@@ -10,3 +10,4 @@ playwright/.auth
 screenshots
 traces
 .vscode/settings.json
+storybook-static

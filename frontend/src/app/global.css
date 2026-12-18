@@ -1,1 +1,31 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source('../');
+@source not '../**/*.test.ts';
+@import '../shared/styles/fonts.css';
+@import '../shared/styles/colors.css';
+@import '../shared/styles/foundations.css';
+@import '../shared/styles/tailwind.css';
+@import '../shared/styles/typography.css';
+
+@layer base {
+  body,
+  [data-theme] {
+    background-color: var(--hk-bg-page);
+    color: var(--hk-text-primary);
+  }
+  body {
+    font: var(--hk-type-ui);
+  }
+  :focus-visible {
+    outline: var(--hk-focus-width) solid var(--hk-focus-ring);
+    outline-offset: var(--hk-focus-gap);
+  }
+  ::selection {
+    background: var(--hk-bg-selected);
+    color: var(--hk-text-primary);
+  }
+  code::selection,
+  code *::selection {
+    background: var(--hk-code-selection);
+    color: var(--hk-code-text);
+  }
+}

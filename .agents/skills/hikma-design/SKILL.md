@@ -8,3 +8,5 @@ Read [frontend rules](../../../frontend/AGENTS.md) and [design direction](../../
 Check «Библиотека и Эссе» and the «Бумага» light theme against actual material. Inspect Lora editorial headings, Golos Text controls and JetBrains Mono code with Cyrillic, punctuation and mixed Latin identifiers. Check line wrapping, fallback glyphs and code legibility. Reuse approved illustrations and icon sources. Never invent token values, graphics or references.
 
 Return each mismatch with its location, reference and proposed correction. Separate unresolved design inputs from verified defects.
+
+Use the [F1 foundations and local stories](../../../docs/frontend/design-system/README.md) for the approved tokens, type and brand.

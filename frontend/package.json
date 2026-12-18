@@ -17,9 +17,15 @@
     "build": "run-p type-check build-only",
     "check": "run-s format:check lint type-check test build-only",
     "test:e2e": "playwright test",
-    "pw": "playwright-cli"
+    "pw": "playwright-cli",
+    "storybook": "storybook dev --host 127.0.0.1 --port 6006 --exact-port --disable-telemetry --no-version-updates",
+    "build-storybook": "storybook build --disable-telemetry",
+    "test:foundations": "playwright test --config playwright.foundations.config.ts"
   },
   "dependencies": {
+    "@fontsource-variable/golos-text": "5.3.1",
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@fontsource-variable/lora": "5.3.1",
     "@tanstack/vue-query": "5.108.8",
     "pinia": "^4.0.2",
     "vue": "3.5.47",
@@ -28,6 +34,8 @@
   "devDependencies": {
     "@playwright/cli": "0.1.26",
     "@playwright/test": "1.66.0",
+    "@storybook/addon-a11y": "11.0.7",
+    "@storybook/vue3-vite": "11.0.7",
     "@tailwindcss/vite": "4.3.5",
     "@tsconfig/node24": "^24.0.4",
     "@types/node": "^24.13.3",
@@ -42,6 +50,7 @@
     "jsdom": "31.3.0",
     "npm-run-all2": "^9.0.2",
     "prettier": "3.9.5",
+    "storybook": "11.0.7",
     "tailwindcss": "4.3.5",
     "typescript": "~6.0.0",
     "vite": "^8.1.5",

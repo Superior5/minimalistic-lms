@@ -7,4 +7,6 @@ Follow [frontend rules](../../../frontend/AGENTS.md). Search Hikma UI, existing 
 
 Derive the smallest typed props, emits and slots from actual callers. Keep domain state outside shared UI. Document applicable default, focus, disabled, busy and error states. Exercise keyboard operation, accessible name, focus entry and return, and controlled value changes.
 
-Add behavioral Vue tests and, once Storybook is configured, stories for supported states. Run [checks](../../../docs/frontend/TESTING.md) and report the reuse decision, supported API, keyboard results and any unverified states.
+Add behavioral Vue tests and Storybook stories for supported states. Run [checks](../../../docs/frontend/TESTING.md) and report the reuse decision, supported API, keyboard results and any unverified states.
+
+Use the [F1 foundations and local stories](../../../docs/frontend/design-system/README.md) for the approved tokens, type and brand.

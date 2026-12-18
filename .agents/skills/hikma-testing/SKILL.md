@@ -18,3 +18,5 @@ npm run pw -- -s="$session" close
 Read the snapshot file linked by the CLI and check the visible level-one heading before closing. Always close only that session, even on failure. Stop only your own server. Use installed Chrome in a temporary context. Never attach a private profile.
 
 On failure isolate build, server readiness, browser installation and application errors in that order. Reproduce the failing check after correction. Report versions, commands, test counts, observations and unverified scope.
+
+Use the [F1 foundations and local stories](../../../docs/frontend/design-system/README.md) for the approved tokens, type and brand.

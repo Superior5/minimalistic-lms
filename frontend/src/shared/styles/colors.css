@@ -1,0 +1,166 @@
+/* Hikma UI • F1 • base palette and semantic colors. Paper is the default. */
+:root {
+  --hk-ref-ivory: #fcfaf4;
+  --hk-ref-inkstone: #18211e;
+  --hk-ref-porcelain: #fffdf9;
+  --hk-ref-spruce: #1b2924;
+  --hk-ref-sage: #f1f2e9;
+  --hk-ref-pine: #212f2a;
+  --hk-ref-mint: #e3eddf;
+  --hk-ref-moss: #2a4339;
+  --hk-ref-apricot: #f8ebdd;
+  --hk-ref-walnut: #3b2f26;
+  --hk-ref-charcoal: #26332d;
+  --hk-ref-mist: #e4e9e3;
+  --hk-ref-evergreen: #173f33;
+  --hk-ref-parchment: #f9f6ed;
+  --hk-ref-slate: #58685e;
+  --hk-ref-lichen: #aec0b6;
+  --hk-ref-pebble: #dddfd3;
+  --hk-ref-granite: #34483f;
+  --hk-ref-olive: #7d897d;
+  --hk-ref-eucalyptus: #869f91;
+  --hk-ref-forest: #104b39;
+  --hk-ref-celadon: #a3d9bc;
+  --hk-ref-snow: #ffffff;
+  --hk-ref-fir: #12372b;
+  --hk-ref-cedar: #0c3b2e;
+  --hk-ref-seafoam: #bee9cf;
+  --hk-ref-cypress: #082d22;
+  --hk-ref-jade: #8dcca9;
+  --hk-ref-clay: #9a4020;
+  --hk-ref-peach: #f5ad87;
+  --hk-ref-copper: #c05727;
+  --hk-ref-coral: #ef956b;
+  --hk-ref-juniper: #11624c;
+  --hk-ref-fern: #276539;
+  --hk-ref-pistachio: #a8d9a5;
+  --hk-ref-dew: #e5efdf;
+  --hk-ref-conifer: #243d2e;
+  --hk-ref-azure: #315b89;
+  --hk-ref-sky: #a4cff1;
+  --hk-ref-ice: #e6eff6;
+  --hk-ref-navy: #243749;
+  --hk-ref-ochre: #805706;
+  --hk-ref-wheat: #ebd087;
+  --hk-ref-straw: #f7edd2;
+  --hk-ref-umber: #3b3320;
+  --hk-ref-crimson: #a02f39;
+  --hk-ref-blush: #ffaaa5;
+  --hk-ref-rose: #f8e8e4;
+  --hk-ref-mahogany: #452c2c;
+  --hk-ref-stone: #e7e7de;
+  --hk-ref-basalt: #313f39;
+  --hk-ref-graphite: #5b635d;
+  --hk-ref-haze: #b1bdb7;
+  --hk-ref-plum: #654d85;
+  --hk-ref-lilac: #d7bafc;
+  --hk-ref-teal: #2c5f50;
+  --hk-ref-rust: #8a451f;
+  --hk-ref-melon: #f3b295;
+  --hk-ref-ocean: #255b83;
+  --hk-ref-powder: #aed6f4;
+}
+
+:root,
+[data-theme='paper'] {
+  color-scheme: light;
+
+  /* Surfaces and structure */
+  --hk-bg-page: var(--hk-ref-ivory);
+  --hk-bg-surface: var(--hk-ref-porcelain);
+  --hk-bg-subtle: var(--hk-ref-sage);
+  --hk-bg-selected: var(--hk-ref-mint);
+  --hk-bg-note: var(--hk-ref-apricot);
+  --hk-border-subtle: var(--hk-ref-pebble);
+  --hk-border-control: var(--hk-ref-olive);
+
+  /* Content and brand */
+  --hk-text-primary: var(--hk-ref-charcoal);
+  --hk-text-heading: var(--hk-ref-evergreen);
+  --hk-text-secondary: var(--hk-ref-slate);
+  --hk-text-editorial: var(--hk-ref-clay);
+  --hk-text-link: var(--hk-ref-juniper);
+  --hk-brand-ink: var(--hk-ref-forest);
+  --hk-brand-leaf: var(--hk-ref-copper);
+
+  /* Interaction */
+  --hk-action-primary: var(--hk-ref-forest);
+  --hk-action-hover: var(--hk-ref-cedar);
+  --hk-action-pressed: var(--hk-ref-cypress);
+  --hk-action-foreground: var(--hk-ref-snow);
+  --hk-focus-ring: var(--hk-ref-clay);
+  --hk-bg-disabled: var(--hk-ref-stone);
+  --hk-text-disabled: var(--hk-ref-graphite);
+
+  /* Feedback */
+  --hk-success-ink: var(--hk-ref-fern);
+  --hk-success-bg: var(--hk-ref-dew);
+  --hk-info-ink: var(--hk-ref-azure);
+  --hk-info-bg: var(--hk-ref-ice);
+  --hk-warning-ink: var(--hk-ref-ochre);
+  --hk-warning-bg: var(--hk-ref-straw);
+  --hk-danger-ink: var(--hk-ref-crimson);
+  --hk-danger-bg: var(--hk-ref-rose);
+
+  /* Code */
+  --hk-code-bg: var(--hk-ref-sage);
+  --hk-code-text: var(--hk-ref-charcoal);
+  --hk-code-keyword: var(--hk-ref-plum);
+  --hk-code-function: var(--hk-ref-teal);
+  --hk-code-number: var(--hk-ref-ocean);
+  --hk-code-string: var(--hk-ref-rust);
+  --hk-code-comment: var(--hk-ref-slate);
+  --hk-code-selection: var(--hk-ref-mint);
+}
+
+[data-theme='night'] {
+  color-scheme: dark;
+
+  /* Surfaces and structure */
+  --hk-bg-page: var(--hk-ref-inkstone);
+  --hk-bg-surface: var(--hk-ref-spruce);
+  --hk-bg-subtle: var(--hk-ref-pine);
+  --hk-bg-selected: var(--hk-ref-moss);
+  --hk-bg-note: var(--hk-ref-walnut);
+  --hk-border-subtle: var(--hk-ref-granite);
+  --hk-border-control: var(--hk-ref-eucalyptus);
+
+  /* Content and brand */
+  --hk-text-primary: var(--hk-ref-mist);
+  --hk-text-heading: var(--hk-ref-parchment);
+  --hk-text-secondary: var(--hk-ref-lichen);
+  --hk-text-editorial: var(--hk-ref-peach);
+  --hk-text-link: var(--hk-ref-celadon);
+  --hk-brand-ink: var(--hk-ref-celadon);
+  --hk-brand-leaf: var(--hk-ref-coral);
+
+  /* Interaction */
+  --hk-action-primary: var(--hk-ref-celadon);
+  --hk-action-hover: var(--hk-ref-seafoam);
+  --hk-action-pressed: var(--hk-ref-jade);
+  --hk-action-foreground: var(--hk-ref-fir);
+  --hk-focus-ring: var(--hk-ref-peach);
+  --hk-bg-disabled: var(--hk-ref-basalt);
+  --hk-text-disabled: var(--hk-ref-haze);
+
+  /* Feedback */
+  --hk-success-ink: var(--hk-ref-pistachio);
+  --hk-success-bg: var(--hk-ref-conifer);
+  --hk-info-ink: var(--hk-ref-sky);
+  --hk-info-bg: var(--hk-ref-navy);
+  --hk-warning-ink: var(--hk-ref-wheat);
+  --hk-warning-bg: var(--hk-ref-umber);
+  --hk-danger-ink: var(--hk-ref-blush);
+  --hk-danger-bg: var(--hk-ref-mahogany);
+
+  /* Code */
+  --hk-code-bg: var(--hk-ref-pine);
+  --hk-code-text: var(--hk-ref-mist);
+  --hk-code-keyword: var(--hk-ref-lilac);
+  --hk-code-function: var(--hk-ref-celadon);
+  --hk-code-number: var(--hk-ref-powder);
+  --hk-code-string: var(--hk-ref-melon);
+  --hk-code-comment: var(--hk-ref-lichen);
+  --hk-code-selection: var(--hk-ref-moss);
+}

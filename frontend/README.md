@@ -25,3 +25,14 @@ npm run test:e2e
 The smoke test starts its own preview on port 4173 using the existing build. For manual inspection use `npm run build` then `npm run preview` separately.
 
 See [frontend documentation](../docs/frontend/README.md), [testing](../docs/frontend/TESTING.md) and [agent instructions](AGENTS.md).
+
+## Local Storybook
+
+After the same Node selection and `npm ci`, run `npm run storybook` and open
+[Foundations](http://127.0.0.1:6006/?path=/story/foundations--colors).
+Use the toolbar to switch between «Бумага» and «Ночь». Inspect the Accessibility panel
+and the [six examples](../docs/frontend/design-system/README.md). Stop the server with Ctrl+C.
+No application server, API, database or external font service is required.
+
+Run `npm run build-storybook` for a local static build in storybook-static, then
+`npm run test:foundations` with Chromium installed. This starts its own preview on 6007.

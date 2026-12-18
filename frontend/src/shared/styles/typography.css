@@ -1,0 +1,47 @@
+@layer components {
+  .hk-display {
+    font: var(--hk-type-display);
+  }
+  .hk-title {
+    font: var(--hk-type-title);
+  }
+  .hk-section {
+    font: var(--hk-type-section);
+  }
+  .hk-reading {
+    font: var(--hk-type-reading);
+  }
+  .hk-body {
+    font: var(--hk-type-body);
+  }
+  .hk-ui {
+    font: var(--hk-type-ui);
+  }
+  .hk-label {
+    font: var(--hk-type-label);
+  }
+  .hk-table {
+    font: var(--hk-type-table);
+  }
+  .hk-caption {
+    font: var(--hk-type-caption);
+  }
+  .hk-code {
+    font: var(--hk-type-code);
+  }
+
+  .hk-display,
+  .hk-title,
+  .hk-section {
+    letter-spacing: var(--hk-tracking-title);
+    overflow-wrap: anywhere;
+  }
+  .hk-label {
+    letter-spacing: var(--hk-tracking-label);
+  }
+  .hk-code {
+    font-variant-ligatures: none;
+    color: var(--hk-code-text);
+    background: var(--hk-code-bg);
+  }
+}
