@@ -1,10 +1,10 @@
 # Frontend roadmap
 
-F0 Project Foundation provides the runnable scaffold and checks. F0.1 AI Development Environment adds local agent workflows. F1 adds [Design Foundations](design-system/README.md), local Storybook and early accessibility checks. See [current state](CURRENT_STATE.md) for verification limits.
+F0 Project Foundation provides the runnable scaffold and checks. F0.1 AI Development Environment adds local agent workflows. F1 adds [Design Foundations](design-system/README.md), local Storybook and early accessibility checks. F1.1 provides [15 Hikma UI families](design-system/components.md) and keyboard, layout and accessibility tests. See [current state](CURRENT_STATE.md) for verification limits.
 
 ## Planned
 
-- Foundation — F1.1 UI Components, F1.2 Design System Verification. Reserve the combined demo and full visual acceptance for F1.2. Obtain approval before creating baselines. Reka UI, shadcn-vue, Lucide and the first 12–15 Hikma UI components belong to F1.1. Exclude PrimeVue.
+- Foundation — F1.2 Design System Verification. Reserve the combined demo and full visual acceptance for F1.2. Obtain approval before creating baselines. Exclude PrimeVue.
 - Application — F2 [API & Authentication](ARCHITECTURE.md#f2-integration-requirements) (openapi-typescript, openapi-fetch, MSW and [contract checks](TESTING.md#planned-f2-contract-checks)), F2.1 Authentication UI, F3 Application Shell, F3.1 Navigation & Workspaces.
 - Academic management — F4 Teachers Management, F5 Academic Structure, F6 Students Management, F6.1 Groups Management, F6.2 Memberships.
 - Learning — F7 Subjects & Courses, F8 Learning Content, F8.1 Reading Experience, F9 Assignments, F10 Submissions, F11 Reviews & Grades, F12 Gradebook & Progress.

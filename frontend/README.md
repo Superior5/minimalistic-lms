@@ -36,3 +36,10 @@ No application server, API, database or external font service is required.
 
 Run `npm run build-storybook` for a local static build in storybook-static, then
 `npm run test:foundations` with Chromium installed. This starts its own preview on 6007.
+
+## Hikma UI components
+
+Open [Components](http://127.0.0.1:6006/?path=/story/components--button) with the same
+Storybook command. See the [15 families and usage examples](../docs/frontend/design-system/components.md).
+After building the catalog once, run `npm run test:foundations` and `npm run test:components`
+sequentially. Both suites use an isolated loopback preview on port 6007.

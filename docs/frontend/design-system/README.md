@@ -76,13 +76,13 @@ success or failure. Keep navigation independent of animation and show known prog
 
 ## [Движение](http://127.0.0.1:6006/?path=/story/foundations--motion)
 
-Use named properties with fast/base/panel durations of 120/180/240ms and the supplied
-easing curves. [Leaf motion](../../../frontend/src/shared/brand/hikma-motion.css)
+Follow [Motion & Microinteractions](motion.md) for all components and acceptance checks.
+[Leaf motion](../../../frontend/src/shared/brand/hikma-motion.css)
 runs once for 720ms plus up to 190ms of stagger. Only the busy indicator loops at
 1960ms with 280ms offsets. Reduced motion keeps the artwork and status static and
 sets transition durations to zero. Random illustration motion remains a future option.
 
-F1.1 owns general UI components. F1.2 owns the combined demonstration, full visual review
+F1.1 provides [15 reusable families](components.md) and separate interactive examples. F1.2 owns the combined demonstration, full visual review
 and subsequent baseline approval. Future horizontal navigation uses custom SVG icons with
 restrained motion. Hide the contextual panel while reading and select covers from a shared
 editorial collection. F2 owns API integration and authentication.

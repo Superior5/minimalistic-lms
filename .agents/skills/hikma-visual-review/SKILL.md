@@ -10,3 +10,5 @@ Capture and inspect each required viewport. Compare composition, density, long R
 Report inspected combinations, fixes and remaining differences. Missing references limit visual conclusions. Create baselines only after user design approval and obtain separate approval for every baseline update. F0 and F0.1 need only technical smoke.
 
 Use the [F1 foundations and local stories](../../../docs/frontend/design-system/README.md) for the approved tokens, type and brand.
+
+Inspect rapid reversals, focus and reduced motion in both themes against [Motion & Microinteractions](../../../docs/frontend/design-system/motion.md).

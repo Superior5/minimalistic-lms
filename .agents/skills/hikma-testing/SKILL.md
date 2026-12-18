@@ -20,3 +20,5 @@ Read the snapshot file linked by the CLI and check the visible level-one heading
 On failure isolate build, server readiness, browser installation and application errors in that order. Reproduce the failing check after correction. Report versions, commands, test counts, observations and unverified scope.
 
 Use the [F1 foundations and local stories](../../../docs/frontend/design-system/README.md) for the approved tokens, type and brand.
+
+Test immediate effects, interruption, layout stability and reduced motion using [Motion & Microinteractions](../../../docs/frontend/design-system/motion.md).

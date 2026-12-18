@@ -7,3 +7,4 @@
 5. Never include JWTs, temporary passwords or real student data in logs, test data, screenshots or reports. Treat VITE_* as public.
 6. Reuse Hikma UI when available. Follow approved design materials and [review gates](../docs/frontend/AI_DEVELOPMENT.md). Use [F1 foundations](../docs/frontend/design-system/README.md) for tokens, artwork and Storybook.
 7. Run [checks](../docs/frontend/TESTING.md) in frontend. Use npm run check for code changes and npm run test:e2e for runtime changes after building. Update relevant docs and report scope, actual commands, results, limitations and pending contract requests.
+8. Apply [Motion & Microinteractions](../docs/frontend/design-system/motion.md) to every UI change. Actions must be immediate. Verify reversible visual feedback, keyboard focus and reduced motion before acceptance.

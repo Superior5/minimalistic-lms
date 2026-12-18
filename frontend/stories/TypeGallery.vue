@@ -35,7 +35,7 @@ const samples = {
       <li>Найдите индекс середины <code class="hk-code">mid</code>.</li>
       <li>Если значение меньше искомого, продолжайте поиск справа. Если больше — слева.</li>
     </ol>
-    <a class="text-link underline" href="#middle">Как вычислить середину</a>
+    <a class="block text-link underline mb-4" href="#middle">Как вычислить середину</a>
     <pre
       id="middle"
       tabindex="0"

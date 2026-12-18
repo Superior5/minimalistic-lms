@@ -1,0 +1,116 @@
+# Hikma UI · Components
+
+Run [Storybook](../../../frontend/README.md#local-storybook) and choose Components.
+The toolbar sets the preview theme. Overlay examples also have independent local theme
+controls. Fixtures and actions belong to the story and have no server effects.
+
+## Public API
+
+Import named exports from each [family index](../../../frontend/src/shared/ui).
+Keep internal CSS, injection keys and helpers private. Each link opens a live example.
+
+| Story and export | Import path | Contract |
+| --- | --- | --- |
+| [HkButton](http://127.0.0.1:6006/?path=/story/components--button) | `@/shared/ui/button` | Native button by default. Set type to submit or reset explicitly. Primary by default, also secondary, ghost and danger. Slots default, leading and trailing. Disabled and loading prevent activation. Loading preserves label width and sets aria-busy. |
+| [HkIconButton](http://127.0.0.1:6006/?path=/story/components--icon-button) | `@/shared/ui/icon-button` | Same size, variant and busy rules. Defaults to ghost. Supply a Russian action label and a decorative icon in the default slot. |
+| [HkInput](http://127.0.0.1:6006/?path=/story/components--input) | `@/shared/ui/input` | String v-model, text by default. Email, password, tel, search and url supported. Use inputmode for numeric keyboards. Empty values stay empty. |
+| [HkPasswordInput](http://127.0.0.1:6006/?path=/story/components--password-input) | `@/shared/ui/password-input` | String v-model. Initially masked. The visibility button preserves value and never submits. Pass appropriate autocomplete. Never log the value. |
+| [HkTextarea](http://127.0.0.1:6006/?path=/story/components--textarea) | `@/shared/ui/textarea` | String v-model, rows defaults to 4, native maxlength, Enter inserts a newline, vertical resize. |
+| [HkFormField](http://127.0.0.1:6006/?path=/story/components--form-field) | `@/shared/ui/form-field` | Required label, optional id, required flag, hint and error. One control per field. The default slot receives id. |
+| [HkCheckbox](http://127.0.0.1:6006/?path=/story/components--checkbox) | `@/shared/ui/checkbox` | Boolean v-model, optional v-model:indeterminate cleared on change, required label, disabled. |
+| [HkSwitch](http://127.0.0.1:6006/?path=/story/components--switch) | `@/shared/ui/switch` | Boolean v-model, required label, disabled. Callers handle persistence. |
+| [HkSelect](http://127.0.0.1:6006/?path=/story/components--select) | `@/shared/ui/select` | Single string v-model, options with unique nonempty value, label and optional disabled. Optional name, required, placeholder, invalid and disabled. An empty list disables the trigger. |
+| [HkBadge](http://127.0.0.1:6006/?path=/story/components--badge) | `@/shared/ui/badge` | Required text label. Tone defaults to neutral, also success, info, warning and danger. |
+| [HkSkeleton](http://127.0.0.1:6006/?path=/story/components--skeleton) | `@/shared/ui/skeleton` | Positive lines count, CSS width and height per row. Defaults to one 100% × 1em rectangle. Provide one status on the enclosing region. |
+| [HkDialog](http://127.0.0.1:6006/?path=/story/components--dialog) | `@/shared/ui/dialog` | v-model:open, title, optional description, trigger/default/actions slots. The caller manages draft and commit. |
+| [HkDropdownMenu](http://127.0.0.1:6006/?path=/story/components--dropdown-menu) | `@/shared/ui/dropdown-menu` | Default trigger slot. Each item has id, label and optional disabled, separatorBefore or danger. Emits select with the command id. |
+| [HkTooltip](http://127.0.0.1:6006/?path=/story/components--tooltip) | `@/shared/ui/tooltip` | Short supplementary text. Place one focusable, independently named control in the default slot. |
+| [HkToastProvider](http://127.0.0.1:6006/?path=/story/components--toast) | `@/shared/ui/toast` | Slot function notify(message) queues a short text. Duration defaults to 5000ms. Mount once per application or independent example. |
+
+## Forms and interaction
+
+Buttons and entries share sm, md (default) and lg minimum sizes of 32/40/48px.
+Coarse pointers get at least 44px. Keep labels in Golos Text with normal tracking.
+Use native name, readonly, disabled, placeholder, autocomplete, aria attributes and
+event listeners on the control. Model changes emit update:modelValue. Use an explicit
+unique id on HkFormField when a stable external reference is needed. Otherwise Vue
+generates it. The field supplies the id, required state and description links to
+Input, PasswordInput, Textarea and Select, retaining external aria-describedby ids.
+The consumer owns validation. Keep field errors short and persistent near their source.
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { HkButton } from '@/shared/ui/button'
+import { HkFormField } from '@/shared/ui/form-field'
+import { HkInput } from '@/shared/ui/input'
+
+defineProps<{ error?: string }>()
+const emit = defineEmits<{ submit: [value: string] }>()
+const title = ref('')
+</script>
+
+<template>
+  <form @submit.prevent="emit('submit', title)">
+    <HkFormField label="Название" hint="Короткий заголовок" :error="error" required>
+      <HkInput v-model="title" name="title" />
+    </HkFormField>
+    <HkButton type="submit">Сохранить</HkButton>
+  </form>
+</template>
+```
+
+Use Tab and Shift+Tab between controls and Space on switches and checkboxes.
+In Select and DropdownMenu, navigate with arrows, confirm with Enter or cancel with
+Escape. A menu executes commands. Select retains a value. Inside Dialog the first
+Escape dismisses an open list and the second closes the dialog. Provide one focusable
+trigger. Put the intended initial focus target first in the content. The modal traps
+focus and scrolls internally on short screens. Closing returns focus to the trigger.
+
+## Interaction states
+
+Follow [Motion & Microinteractions](motion.md) for implementation and acceptance.
+Input, PasswordInput, Textarea and Select transition border and ring together
+over 180 ms. PasswordInput changes type immediately. The same eye draws or
+retracts its diagonal over 240 ms. Its hover surface is inset by 4 px inside
+the full button target. FormField expands error text without moving the input.
+
+Select reserves bg-selected, brand-ink, medium weight and a trailing check
+for the selected option. Pointer hover uses bg-subtle on enabled, unselected
+options. Reka data-highlighted tracks focus independently of data-state.
+Keyboard navigation shows an inset ring and suppresses stale pointer hover.
+Disabled options stay muted. The same behavior applies inside Dialog.
+
+## Portals and feedback
+
+The shared portal helper mirrors the nearest data-theme from an in-place anchor onto
+the teleported surface. It observes ancestor theme changes and disconnects on unmount.
+Keep the document theme independent of examples. Layer order is veil (1), dialog (2),
+positioned list/menu/tooltip (3), notification viewport (4). Use the F1 flyout shadow
+and motion tokens. Tooltip appears on focus or hover and dismisses with Escape.
+Keep essential instructions visible. Preserve native focus in forced colors and
+functional states when motion is reduced.
+
+Use the Toast provider slot to call notify only after success. Each provider owns a
+FIFO queue. Use one provider for a shared viewport. The bottom-right stack
+fits up to four variable-height rows with an 8 px gap and 16 px outer margins.
+On narrow screens it spans the available width. A hidden measurement pass
+limits the count before mounting. Each visible row starts its own Reka timer
+(default 5 seconds). Waiting rows consume no time and make no announcement.
+Hover or focus pauses the viewport. F8 focuses it. Closing a row frees its
+slot after the fade. New rows enter below older ones. A row displaced into the
+queue by a resize gets a fresh timeout when remounted. Try the eight-message
+series in the [Toast story](http://127.0.0.1:6006/?path=/story/components--toast).
+Do not send sensitive data to notifications. Keep important errors by the originating control.
+
+## Ownership and sources
+
+These are locally authored Vue components following the shadcn-vue local ownership
+approach. No generator, copied shadcn source, second palette or global store is used.
+Native controls cover simple interactions. Reka UI 2.12.0 (MIT) provides Select,
+Dialog, DropdownMenu, Tooltip and Toast primitives. Named lucide-vue-next 1.0.0
+imports provide system artwork (ISC with Feather MIT portions). Preserve the
+[notices](../../../frontend/public/ui-licenses.txt) on redistribution. npm marks this
+Lucide package deprecated. Review the successor separately before a migration.
+The F1 artwork and tokens remain authoritative. F1.2 owns the combined demonstration,
+visual approval and any subsequent baseline decision.

@@ -10,6 +10,10 @@ For a future users module, a page may import from `@/modules/users` or `../../mo
 
 [ESLint](../../frontend/tooling/layers.ts) checks literal imports, re-exports and dynamic imports in application scripts. Keep paths static so ESLint can inspect them. The @ alias maps to src in both TypeScript and Vite.
 
+## Shared UI
+
+[Hikma UI](design-system/components.md) owns each family under src/shared/ui with a named index.ts export. Keep the public surface small and dependencies local. FormField uses instance-scoped injection. Portals mirror their nearest theme and Toast queues live inside providers. Storybook is the only composition surface for these examples. Business validation and persistence remain outside shared UI.
+
 ## State and integration
 
 Keep client state in Pinia and remote data in Vue Query. Future workspace selection and list parameters belong in routes. The server determines roles, permissions, ownership and business constraints. Preserve multiple roles and historical records. Request missing contracts through the backend session.

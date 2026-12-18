@@ -1,0 +1,88 @@
+@layer components {
+  .hk-control {
+    --height: var(--hk-control-md);
+    --pad: var(--hk-space-3);
+    min-height: var(--height);
+    min-width: 0;
+    max-width: 100%;
+    border: var(--hk-hairline) solid transparent;
+    border-radius: var(--hk-radius-control);
+    letter-spacing: normal;
+    outline: var(--hk-focus-width) solid transparent;
+    outline-offset: var(--hk-focus-gap);
+    transition:
+      outline-color var(--hk-time-base) var(--hk-ease-out),
+      background-color var(--hk-time-fast) var(--hk-ease-out),
+      border-color var(--hk-time-fast) var(--hk-ease-out),
+      color var(--hk-time-fast) var(--hk-ease-out);
+  }
+  .hk-control[data-size='sm'] {
+    --height: var(--hk-control-sm);
+    --pad: var(--hk-space-2);
+  }
+  .hk-control[data-size='lg'] {
+    --height: var(--hk-control-lg);
+    --pad: var(--hk-space-4);
+  }
+  .hk-button.hk-label {
+    letter-spacing: normal;
+  }
+  .hk-control:focus-visible,
+  .hk-entry:focus {
+    outline-color: var(--hk-focus-ring);
+  }
+  .hk-entry {
+    transition-duration: var(--hk-time-base);
+    display: block;
+    width: 100%;
+    padding: var(--hk-space-1) var(--pad);
+    background: var(--hk-bg-surface);
+    border-color: var(--hk-border-control);
+    color: var(--hk-text-primary);
+  }
+  .hk-entry::placeholder {
+    color: var(--hk-text-secondary);
+    opacity: 1;
+  }
+  .hk-entry[readonly] {
+    background: var(--hk-bg-subtle);
+  }
+  .hk-entry:enabled:is(:hover, :focus) {
+    border-color: var(--hk-action-primary);
+  }
+  .hk-entry[aria-invalid='true']:enabled {
+    border-color: var(--hk-danger-ink);
+  }
+  .hk-control:disabled:not([aria-busy='true']) {
+    background: var(--hk-bg-disabled);
+    color: var(--hk-text-disabled);
+    cursor: not-allowed;
+  }
+  @media (any-pointer: coarse) {
+    .hk-control[data-size] {
+      --height: max(var(--hk-control-md), var(--hk-hit-target));
+      min-width: var(--hk-hit-target);
+    }
+    .hk-control[data-size='lg'] {
+      --height: var(--hk-control-lg);
+    }
+    .hk-entry {
+      font-size: 1rem;
+    }
+  }
+  @media (forced-colors: active) {
+    .hk-control {
+      border-color: ButtonText;
+    }
+    .hk-control:disabled {
+      border-color: GrayText;
+    }
+    .hk-control:not(:focus) {
+      outline: none;
+    }
+    .hk-control:focus-visible,
+    .hk-entry:focus {
+      outline-color: Highlight;
+    }
+  }
+}

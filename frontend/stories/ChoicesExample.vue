@@ -1,0 +1,86 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { HkCheckbox } from '@/shared/ui/checkbox'
+import { HkSwitch } from '@/shared/ui/switch'
+import { HkSelect } from '@/shared/ui/select'
+import { HkFormField } from '@/shared/ui/form-field'
+import { HkBadge } from '@/shared/ui/badge'
+import { HkSkeleton } from '@/shared/ui/skeleton'
+import { HkButton } from '@/shared/ui/button'
+import { topics } from './choices'
+defineProps<{ kind: string }>()
+const checked = ref(true),
+  mixed = ref(true),
+  all = ref(false),
+  topic = ref(''),
+  busy = ref(true)
+const scores = [
+  ['Ася Ёлкина', 100, 'success', 'Зачтено'],
+  ['Марат Александровский-Вознесенский', 72, 'info', 'На проверке'],
+  ['Инна Майская', 7, 'warning', 'Доработка'],
+  ['Лев Ильин', 0, 'danger', 'Просрочено'],
+] as const
+</script>
+<template>
+  <div v-if="kind === 'Checkbox'" class="grid justify-items-start gap-2">
+    <HkCheckbox v-model="checked" label="Отмечать прочитанные главы" />
+    <HkCheckbox v-model="all" v-model:indeterminate="mixed" label="Все главы" />
+    <HkCheckbox label="Приложения" disabled />
+  </div>
+  <div v-else-if="kind === 'Switch'" class="grid justify-items-start gap-2">
+    <HkSwitch v-model="checked" label="Показывать номера строк" />
+    <HkSwitch label="Автоматическая проверка" disabled />
+  </div>
+  <div v-else-if="kind === 'Select'" class="max-w-md space-y-6">
+    <HkFormField label="Тема" hint="Один раздел на практикум" required
+      ><HkSelect v-model="topic" :options="topics" placeholder="Выберите тему"
+    /></HkFormField>
+    <HkFormField label="Следующий раздел"><HkSelect :options="[]" /></HkFormField>
+  </div>
+  <template v-else-if="kind === 'Badge'">
+    <HkBadge label="Черновик" />
+    <div
+      v-for="compact in [true, false]"
+      :key="String(compact)"
+      :class="compact ? 'max-w-md' : 'w-full'"
+    >
+      <table class="hk-table w-full max-w-2xl table-fixed text-left tabular-nums">
+        <caption class="hk-section text-heading text-left pb-4">
+          {{
+            compact ? 'Узкая колонка' : 'Рабочая область'
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th>Участник</th>
+            <th class="text-right w-16 pr-3">Баллы</th>
+            <th class="w-28">Статус</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="[name, score, tone, label] in scores"
+            :key="name"
+            class="h-(--hk-row-height) border-t border-line"
+          >
+            <td class="py-2">{{ name }}</td>
+            <td class="text-right pr-3">{{ score }}</td>
+            <td><HkBadge :tone :label /></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </template>
+  <div v-else class="max-w-md space-y-4">
+    <HkButton variant="secondary" @click="busy = !busy">{{
+      busy ? 'Завершить загрузку' : 'Повторить загрузку'
+    }}</HkButton>
+    <div role="status" class="space-y-4">
+      <span>{{ busy ? 'Загружаем главу…' : 'Глава доступна' }}</span>
+      <template v-if="busy"
+        ><HkSkeleton height="8rem" /><HkSkeleton :lines="3" height="1rem"
+      /></template>
+      <p v-else class="hk-section">Бинарный поиск</p>
+    </div>
+  </div>
+</template>

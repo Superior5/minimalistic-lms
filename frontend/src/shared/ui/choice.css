@@ -1,0 +1,67 @@
+.hk-choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hk-space-3);
+  min-height: var(--hk-hit-target);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.hk-choice > input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: inherit;
+}
+.hk-choice > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: 1px solid var(--hk-border-control);
+  color: var(--hk-text-secondary);
+  background: var(--hk-bg-surface);
+  outline: var(--hk-focus-width) solid transparent;
+  outline-offset: var(--hk-focus-gap);
+  transition:
+    background-color var(--hk-time-fast) var(--hk-ease-out),
+    color var(--hk-time-fast) var(--hk-ease-out),
+    border-color var(--hk-time-fast) var(--hk-ease-out),
+    outline-color var(--hk-time-base) var(--hk-ease-out);
+}
+.hk-choice:hover > input:enabled:not(:checked, :indeterminate) + span {
+  border-color: var(--hk-action-primary);
+  background: var(--hk-bg-subtle);
+}
+.hk-choice:hover > input:enabled:is(:checked, :indeterminate) + span {
+  background: var(--hk-action-hover);
+}
+.hk-choice > input:is(:checked, :indeterminate) + span {
+  background: var(--hk-action-primary);
+  color: var(--hk-action-foreground);
+  border-color: var(--hk-action-primary);
+}
+.hk-choice > input:focus-visible + span {
+  outline: var(--hk-focus-width) solid var(--hk-focus-ring);
+  outline-offset: var(--hk-focus-gap);
+}
+.hk-choice:has(:disabled) {
+  cursor: not-allowed;
+  color: var(--hk-text-disabled);
+}
+.hk-choice > input:disabled + span {
+  background: var(--hk-bg-disabled);
+  color: var(--hk-text-disabled);
+}
+@media (forced-colors: active) {
+  .hk-choice > input:not(:focus-visible) + span {
+    outline: none;
+  }
+  .hk-choice > span {
+    border-color: ButtonText;
+  }
+  .hk-choice > span::after {
+    border: 2px solid ButtonText;
+  }
+}

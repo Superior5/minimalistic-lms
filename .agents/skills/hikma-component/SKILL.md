@@ -10,3 +10,5 @@ Derive the smallest typed props, emits and slots from actual callers. Keep domai
 Add behavioral Vue tests and Storybook stories for supported states. Run [checks](../../../docs/frontend/TESTING.md) and report the reuse decision, supported API, keyboard results and any unverified states.
 
 Use the [F1 foundations and local stories](../../../docs/frontend/design-system/README.md) for the approved tokens, type and brand.
+
+Implement immediate actions and reversible visual feedback in the component according to [Motion & Microinteractions](../../../docs/frontend/design-system/motion.md).

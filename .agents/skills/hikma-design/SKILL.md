@@ -10,3 +10,5 @@ Check «Библиотека и Эссе» and the «Бумага» light theme 
 Return each mismatch with its location, reference and proposed correction. Separate unresolved design inputs from verified defects.
 
 Use the [F1 foundations and local stories](../../../docs/frontend/design-system/README.md) for the approved tokens, type and brand.
+
+Apply the approved timing and exceptions in [Motion & Microinteractions](../../../docs/frontend/design-system/motion.md).

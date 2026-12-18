@@ -1,0 +1,65 @@
+.hk-flyout {
+  z-index: 3;
+  color: var(--hk-text-primary);
+  background: var(--hk-bg-surface);
+  border: var(--hk-hairline) solid var(--hk-border-subtle);
+  border-radius: var(--hk-radius-panel);
+  padding: var(--hk-space-2);
+  box-shadow: var(--hk-shadow-flyout);
+  max-width: calc(100vw - var(--hk-space-6));
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hk-flyout:not(.hk-notice),
+  .hk-veil {
+    transition: opacity var(--hk-time-base) var(--hk-ease-out);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  .hk-flyout:not(.hk-notice)[data-state='closed'],
+  .hk-veil[data-state='closed'] {
+    opacity: 0;
+    pointer-events: none;
+    /* Reka Presence observes animation names. Let the reversible transition paint the fade. */
+    animation: hk-exit var(--hk-time-base) var(--hk-ease-out);
+  }
+  @keyframes hk-exit {
+    to {
+      opacity: 0;
+    }
+  }
+}
+.hk-option {
+  display: flex;
+  align-items: center;
+  gap: var(--hk-space-2);
+  min-height: var(--hk-control-md);
+  padding: var(--hk-space-2);
+  border-radius: var(--hk-radius-control);
+  cursor: pointer;
+  transition:
+    background-color var(--hk-time-fast) var(--hk-ease-out),
+    color var(--hk-time-fast) var(--hk-ease-out);
+}
+.menu .hk-option[data-highlighted] {
+  background: var(--hk-bg-selected);
+}
+.hk-option[data-disabled] {
+  color: var(--hk-text-disabled);
+  background: var(--hk-bg-disabled);
+  cursor: not-allowed;
+}
+.hk-option:focus-visible {
+  outline-offset: calc(-1 * (var(--hk-focus-width) + var(--hk-focus-gap)));
+}
+@media (any-pointer: coarse) {
+  .hk-option {
+    min-height: var(--hk-hit-target);
+  }
+}
+@media (forced-colors: active) {
+  .menu .hk-option[data-highlighted] {
+    outline: 2px solid Highlight;
+  }
+}
