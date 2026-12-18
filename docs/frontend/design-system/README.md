@@ -82,7 +82,28 @@ runs once for 720ms plus up to 190ms of stagger. Only the busy indicator loops a
 1960ms with 280ms offsets. Reduced motion keeps the artwork and status static and
 sets transition durations to zero. Random illustration motion remains a future option.
 
-F1.1 provides [15 reusable families](components.md) and separate interactive examples. F1.2 owns the combined demonstration, full visual review
-and subsequent baseline approval. Future horizontal navigation uses custom SVG icons with
-restrained motion. Hide the contextual panel while reading and select covers from a shared
-editorial collection. F2 owns API integration and authentication.
+F1.1 provides [15 reusable families](components.md) and separate interactive examples.
+
+## F1.2 screen review
+
+Run `npm run storybook` in frontend and choose Хикма / Экраны. Open the standalone
+[student overview](http://127.0.0.1:6006/iframe.html?id=screens--student&viewMode=story),
+[reading material](http://127.0.0.1:6006/iframe.html?id=screens--material&viewMode=story)
+or [teacher group](http://127.0.0.1:6006/iframe.html?id=screens--group&viewMode=story)
+at 100% zoom. Use the Storybook toolbar for Paper and Night.
+
+The [stories](../../../frontend/stories/screens/) own the header, layouts and fictional December 18 examples.
+Only these stories opt out of catalog spacing. Navigation, data and local actions are
+experimental and await visual acceptance. Reload to reset the examples.
+
+- Select a course to filter both lists. Follow Бинарный поиск to the lesson.
+  The supplied Hikma-F1.2 archive contains the three original 800 × 500 SVGs
+  and a Vue integration example. The local adapter namespaces each copy.
+  The motion control offers interactive feedback (default), static artwork for captures
+  and an opt-in ambient experiment with a visible pause switch. Reduced motion stops both effects.
+- Use the lesson contents to jump to the annotated TypeScript example.
+- Use the group row menu to edit a draft. The loading control shows skeletons.
+  Enable fieldError and open a work item to see a required comment error.
+  Saving updates only this story instance.
+
+F2 owns API integration and authentication.

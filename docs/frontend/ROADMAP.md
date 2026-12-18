@@ -4,7 +4,7 @@ F0 Project Foundation provides the runnable scaffold and checks. F0.1 AI Develop
 
 ## Planned
 
-- Foundation — F1.2 Design System Verification. Reserve the combined demo and full visual acceptance for F1.2. Obtain approval before creating baselines. Exclude PrimeVue.
+- Foundation — F1.2 Design System Verification. The [combined demo](design-system/README.md#f12-screen-review) awaits visual acceptance. Obtain approval before creating baselines. Exclude PrimeVue.
 - Application — F2 [API & Authentication](ARCHITECTURE.md#f2-integration-requirements) (openapi-typescript, openapi-fetch, MSW and [contract checks](TESTING.md#planned-f2-contract-checks)), F2.1 Authentication UI, F3 Application Shell, F3.1 Navigation & Workspaces.
 - Academic management — F4 Teachers Management, F5 Academic Structure, F6 Students Management, F6.1 Groups Management, F6.2 Memberships.
 - Learning — F7 Subjects & Courses, F8 Learning Content, F8.1 Reading Experience, F9 Assignments, F10 Submissions, F11 Reviews & Grades, F12 Gradebook & Progress.

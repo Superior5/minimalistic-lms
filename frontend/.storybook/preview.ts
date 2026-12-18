@@ -24,7 +24,9 @@ export default {
       document.documentElement.dataset.theme = context.globals.theme === 'night' ? 'night' : 'paper'
       return {
         components: { story },
-        template: '<main class="catalog min-h-screen bg-page text-ink font-sans"><story /></main>',
+        template: context.parameters.screen
+          ? '<div class="min-h-screen bg-page text-ink font-sans"><story /></div>'
+          : '<main class="catalog min-h-screen bg-page text-ink font-sans"><story /></main>',
       }
     },
   ],

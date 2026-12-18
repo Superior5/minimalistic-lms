@@ -10,7 +10,7 @@ Run commands in frontend after [setup](../../frontend/README.md). Use npm ci for
 | npm test | Vitest runs src and tooling *.test.ts once. Use npm run test:watch while iterating |
 | npm run build-storybook | Local static catalog in storybook-static |
 | npm run test:foundations | Chromium checks against the static catalog on 6007 |
-| npm run test:components | 15 interactive families against the same Storybook build on 6007 |
+| npm run test:components | 15 interactive families and three screens against the same Storybook build on 6007 |
 | npm run build-only | Vite production output under dist. npm run build also checks types |
 
 Only `npm run lint:fix` and `npm run format` intentionally rewrite sources. Review changes. The layer tests use ESLint on virtual files and require exact rule and message IDs. The component test mounts independent applications with real routing in jsdom.
@@ -40,6 +40,15 @@ Build the catalog once, then run `npm run test:foundations` and `npm run test:co
 Check all 15 examples in both themes at 390×844, 1366×768 and 1440×900. The short-screen dialog case uses 360×260. Additional checks exercise coarse touch targets, system colors, reduced motion and rendered contrast against the selected surface. The contrast test composites computed colors on a canvas before comparing luminance.
 
 Axe runs all rules on each initial preview. For open surfaces it runs WCAG A/AA tags on the document and all rules on the active flyout. As a separate diagnostic, full-document best-practice rules can report region on portalled lists, menus and tooltips outside main. While Select is open Reka hides the background main and h1 from assistive technology, which also triggers landmark-one-main and page-has-heading-one. Check the focused option, Escape and restoration after closing. Keep these diagnostics distinct from the widget results and review with assistive technology before visual sign-off.
+
+## F1.2 screens
+
+After building Storybook, run `npm run test:components -- screens.components.ts` for the
+screen subset. Chromium checks both themes at all seven [review sizes](AI_DEVELOPMENT.md),
+including full-document axe checks on the initial 1440 and 390 px views. Tests exercise
+course filtering, lesson anchors, cover motion, search, empty results, Controls, nested Escape,
+rapid dialog reopening and saving. Vitest mounts duplicate copies of all three SVGs.
+Review temporary screenshots separately. Baselines require design approval.
 
 ## Planned F2 contract checks
 
