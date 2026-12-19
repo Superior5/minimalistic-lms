@@ -55,16 +55,18 @@ for (const theme of ['paper', 'night']) {
   })
   test('Черновик, вложенный список и сохранение — ' + theme, async ({ page }) => {
     await open(page, 'group', theme)
-    const trigger = page.locator('#row-0')
+    const trigger = page.getByRole('button', { name: 'Действия — Абдуллина Лейла Ринатовна' })
     const dialog = page.getByRole('dialog')
     const select = dialog.getByRole('combobox')
+    const row = page.locator('main tbody tr').first()
     async function edit() {
       await trigger.press('Enter')
-      await page.getByRole('menuitem').press('Enter')
+      await page.getByRole('menuitem', { name: 'Открыть работу' }).press('Enter')
       await expect(select).toBeFocused()
       await expect(dialog).toHaveAttribute('data-theme', theme)
     }
     await edit()
+    await expect(row).toContainText('На проверке')
     await dialog.getByRole('textbox').fill('Отменённый текст')
     await select.press('Enter')
     await expect(page.getByRole('listbox')).toHaveAttribute('data-theme', theme)
@@ -72,12 +74,23 @@ for (const theme of ['paper', 'night']) {
       'data-state',
       'checked',
     )
+    await page.getByRole('option', { name: 'Зачтено' }).click()
+    await expect(select).toHaveText('Зачтено')
+    await select.press('Enter')
+    await expect(page.getByRole('option', { name: 'Зачтено' })).toHaveAttribute(
+      'data-state',
+      'checked',
+    )
     await page.keyboard.press('Escape')
     await expect(select).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(trigger).toBeFocused()
+    await expect(row).toContainText('На проверке')
+    await expect(row).not.toContainText('Зачтено')
+    await expect(page.getByText('Изменения сохранены')).toHaveCount(0)
     await edit()
     await expect(dialog.getByRole('textbox')).toHaveValue('')
+    await expect(select).toHaveText('На проверке')
     await select.click()
     const done = page.getByRole('option', { name: 'Зачтено' })
     await done.hover()
