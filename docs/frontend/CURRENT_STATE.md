@@ -1,34 +1,69 @@
 # Frontend state
 
-Updated 2026-12-18. F0 provides one Russian route at /, isolated Vue providers, Tailwind CSS compilation and optional validated public configuration. F0.1 provides [agent guidance](AI_DEVELOPMENT.md), four repository skills and a pinned local browser CLI.
+Updated 2026-12-19 for [M0 handoff](AI_ONBOARDING.md). **Next functional stage — F2
+API Integration & Auth.** Start with [open decisions](ARCHITECTURE.md#questions-before-f2-implementation).
+The [shared state](../CURRENT_STATE.md) tracks backend stages independently.
 
-F1 provides [Design Foundations](design-system/README.md), two CSS themes, local variable fonts, the SVG favicon, HikmaLogo, HikmaLoader and six Russian stories with accessibility checks. The neutral F0 route is unchanged.
+## Implemented
 
-F1.1 adds [15 shared UI families](design-system/components.md), each with an interactive Russian story. Blocks A, B and C cover native form controls, choice and feedback, and portalled interactions. The local examples include a form, a compact score table and a dialog with nested selection and queued notifications. No new application route or data service was introduced.
+| Stage | Available in this checkout |
+| --- | --- |
+| F0 | One Russian route at /, isolated application providers, public configuration validation, Tailwind and checks. |
+| F0.1 | Agent instructions, four repository skills, local browser CLI and review policy. |
+| F1 | [Foundations](design-system/README.md), Paper and Night, local fonts, logo, loader, favicon and six stories. |
+| F1.1 | [15 Hikma UI families](design-system/components.md), 15 interactive stories, form controls, portals, notification queues and [motion rules](design-system/motion.md). |
+| F1.2 | [Three fullscreen stories](design-system/README.md#f12-screen-review), original SVG covers, local interaction examples and browser checks. The catalog contains 24 stories. |
 
-[Motion & Microinteractions](design-system/motion.md) governs component acceptance. Field focus, password visibility, Select input modality, error disclosure and portalled feedback use F1 timing. Toast measures the available space and queues messages beyond four visible entries.
+Use the [public Storybook](https://hikma-storybook.opendeploy.ru/) as an additional
+visual reference. Its revision may differ. Use repository code and documentation for
+decisions and the local catalog to verify changes.
 
-F1.2 adds [three fullscreen stories](design-system/README.md#f12-screen-review) alongside all 21 earlier examples. The layouts and interactions await visual acceptance. No visual baselines have been recorded.
+## Accepted direction
 
-## Toolchain
+- [Layer boundaries and state ownership](ARCHITECTURE.md) apply to the application.
+  Each mount creates its own providers. Reuse shared UI and semantic tokens.
+- Retain «Библиотека и Эссе», Paper by default, Night as an alternative, Lora, Golos Text
+  and JetBrains Mono. Preserve accessible focus, immediate actions and reduced motion.
+- Backend owns identity, authorization and [OpenAPI](../api/openapi.json).
+  Frontend owns client integration and future generated types.
 
-- Node 24.24.0, npm 11.21.3, Vue and compiler 3.5.47, Vue Router 5.3.1, Pinia 4.0.3.
-- Vite 8.4.4, TypeScript 6.0.3, ESLint 10.17.0, Prettier 3.9.5.
-- Vue Query 5.108.8, Tailwind and Vite plugin 4.3.5.
-- Vitest 5.1.2, Vue Test Utils 2.6.0, jsdom 31.3.0, Playwright Test 1.66.0 and CLI 0.1.26. The CLI pins its own prerelease Playwright internally.
-- Storybook, Vue 3 Vite framework and addon-a11y 11.0.7. Fontsource Variable Golos Text, Lora and JetBrains Mono 5.3.1.
-- Reka UI 2.12.0, lucide-vue-next 1.0.0 and @axe-core/playwright 4.14.1. The requested Lucide package is deprecated upstream. Review migration to @lucide/vue separately.
+## Experimental scope
 
-## Local verification and limitations
+The student overview, binary search lesson and teacher group run only in Storybook.
+Navigation, profile placement, contextual panels, course artwork assignments, filters,
+scores and draft edits are examples. They establish no routes, permissions, persistence,
+product workspace specification or API requirements. Ambient cover motion is opt-in.
+No visual baselines exist. Creating or updating them requires explicit approval.
 
-On macOS arm64, npm ci, npm ls --all, [checks](TESTING.md) (52 Vitest tests), two Playwright application tests, build-storybook and eight Foundations tests passed. Chromium 160 verified 49 contrast pairs per theme, six local font subsets, toolbar changes, focus, motion, favicon rendering and 36 story/theme/viewport combinations. Local axe checks found no violations within the six story roots in either theme. Coverage includes configuration, application mounting, 22 virtual boundary examples, type checking, production CSS and a Chromium reload smoke. The isolated Chrome CLI session exposed a level-one heading “Хикма” and was closed. GitHub-hosted CI and automatic skill discovery in a new agent session remain unverified. Vue Test Utils pulls deprecated glob 13 through js-beautify. The local audit reports five moderate findings in this development chain and zero with --omit=dev. Recheck upstream fixes before upgrading.
+## Deferred work and limitations
 
-All 27 component browser scenarios passed on the local static build, including 90 combinations of story, theme and viewport. Checks include keyboard-only nested selection, cleanup on story changes, theme changes while open, focus return, forced colors, reduced motion and rendered contrast. Nine additional repeated runs verified the eight-message and ten-message stack scenarios, including 180 ms movement in the production catalog. See [axe scope and landmark diagnostics](TESTING.md#f11-components) for the distinction between page-level recommendations and component results. No visual baselines were created.
+- F2 design can begin. The application validates an optional API URL but has no HTTP
+  client, generated API types, authentication, session storage or business screens.
+  Authentication UI is F2.1. Shell and workspace behavior belong to F3 and F3.1.
+  See the [roadmap](ROADMAP.md) and [planned checks](TESTING.md#planned-f2-contract-checks).
+- [Backend Stage 3.1](../CURRENT_STATE.md#stage-31--frontend-integration-readiness)
+  verified local CORS. Production proxy behavior and CORS ownership need verification.
+  There is no refresh or logout endpoint.
+- Chromium checks do not establish cross-browser support or accessibility conformance.
+  See [portal diagnostics](TESTING.md#f11-components). Hosted CI and automatic skill
+  discovery in other tools have not been verified here.
 
-## Backend Stage 3.1
+## Technical debt
 
-Vite now binds to the agreed development origin `http://127.0.0.1:5174` with strict port selection. [Backend verification](../CURRENT_STATE.md#stage-31--frontend-integration-readiness) covers local CORS in Chromium, including rejected reads from a different port. Production reverse proxy behavior still needs separate verification. Assign CORS to one owner per environment.
+The [lockfile](../../frontend/package-lock.json) records the current dependency tree.
+Review the deprecated lucide-vue-next package and the Vue Test Utils → js-beautify → glob
+chain separately. An earlier local audit reported five moderate development findings and
+none with `--omit=dev`. Recheck before dependency work. Storybook warns about large
+iframe and axe bundles. Keep catalog assets out of the application build.
 
-The backend owns the [OpenAPI snapshot](../api/openapi.json). Its offline deterministic exporter and [CI freshness check](../../.github/workflows/backend-openapi.yml) are implemented. The workflow runs `npm run openapi:check` twice in separate processes. Hosted execution remains unconfirmed.
+## Last local verification
 
-No product screens, API traffic or authentication yet. [F2 contract checks](TESTING.md#planned-f2-contract-checks) remain frontend work.
+- F1.2 on macOS arm64 with Chromium 160 passed the application and Storybook builds,
+  53 Vitest tests, 2 application browser tests, 8 Foundations tests and 34 component
+  suite tests (27 component and 7 screen scenarios). The screen subset passed again
+  after the contents highlight fix. The visual pass covered 3 screens × 2 themes × 7 sizes.
+  Initial screen axe scans at widths 1440 and 390 reported no violations.
+- M0 is documentation-only. Node 24.24.0 and npm 11.21.3 matched
+  [.nvmrc](../../frontend/.nvmrc) and [packageManager](../../frontend/package.json).
+  `npm ls --all` and `npm run check` passed, including 53 Vitest tests and the application build.
+  Browser results above are from F1.2.

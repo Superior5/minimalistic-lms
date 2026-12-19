@@ -1,6 +1,6 @@
 # Frontend verification
 
-Run commands in frontend after [setup](../../frontend/README.md). Use npm ci for lockfile changes and npm ls --all to diagnose peers. Run `npm run check` before handoff. Its sequential stages stop on failure.
+Run commands in frontend after [setup](../../frontend/README.md). For documentation-only work check local links, referenced commands and `git diff --check`. Verify skill metadata when editing skills. Use npm ci for lockfile changes and npm ls --all to diagnose peers. Run `npm run check` for code changes. Its sequential stages stop on failure. For runtime changes follow with `npm run test:e2e`. For catalog, UI or style changes also build Storybook and run both catalog suites sequentially.
 
 | Command | Scope |
 | --- | --- |
@@ -8,6 +8,7 @@ Run commands in frontend after [setup](../../frontend/README.md). Use npm ci for
 | npm run lint | ESLint including hikma/layers in Vue and TypeScript |
 | npm run type-check | vue-tsc project references including tests, tooling and configs |
 | npm test | Vitest runs src and tooling *.test.ts once. Use npm run test:watch while iterating |
+| npm run test:e2e | Application smoke against the existing dist build on 4173 |
 | npm run build-storybook | Local static catalog in storybook-static |
 | npm run test:foundations | Chromium checks against the static catalog on 6007 |
 | npm run test:components | 15 interactive families and three screens against the same Storybook build on 6007 |
@@ -66,4 +67,4 @@ These frontend scripts and triggers are pending. The existing port 4173 smoke is
 2. Add `npm run api:check` to regenerate in isolation and fail on missing or stale types without overwriting tracked output. Type-check the `openapi-fetch` client against those types.
 3. Add compile-time assertions for the required nullable `allOf` fields. Verify `GroupView.currentAcademicYear` accepts `StateView | null` and `Candidate.student` accepts `StudentIdentity | null`. Reject omitted fields and unrelated types.
 4. Include `docs/api/openapi.json` in both push and pull request path filters of frontend CI. Run the type freshness and compatibility checks even for snapshot-only changes.
-5. Test the [forced password flow](ARCHITECTURE.md#f2-integration-requirements), including revoked-token rejection and successful re-login.
+5. Test the [forced password flow](ARCHITECTURE.md#f2-integration-requirements), including restricted startup, cancelled changes, invalid current password, revoked-token rejection and successful re-login. Cover simultaneous failures and stale responses after account changes using the agreed [session policy](ARCHITECTURE.md#questions-before-f2-implementation).

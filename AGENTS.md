@@ -14,4 +14,4 @@ Read the academic and groups module notes and ADRs 002–005 before calendar or 
 
 Identify global student accounts by normalized email. Teachers own groups. Only ADMIN manages global profiles. Enrollment must preserve existing accounts. Permit simultaneous memberships, keep completed periods immutable and append new records on transfer or restoration. Rollover is manual and transactional. See [students](docs/modules/students.md), [groups](docs/modules/groups.md), [rollover](docs/modules/academic-rollover.md) and [ADRs 006–008](docs/decisions/).
 
-For client work, read [frontend instructions](frontend/AGENTS.md) and [frontend documentation](docs/frontend/README.md).
+For client work, read [frontend instructions](frontend/AGENTS.md) and [frontend onboarding](docs/frontend/AI_ONBOARDING.md), even if your tool loads only this file. The [frontend index](docs/frontend/README.md) links the client-specific state and architecture. Repository skills can be read directly under `.agents/skills/`.

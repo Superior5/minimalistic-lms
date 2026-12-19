@@ -1,6 +1,6 @@
 # Хикма frontend
 
-Start with [setup](../../frontend/README.md) and [agent rules](../../frontend/AGENTS.md).
+For a new session, read [AI onboarding](AI_ONBOARDING.md). For local development start with [setup](../../frontend/README.md) and [agent rules](../../frontend/AGENTS.md).
 See [Hikma UI foundations](design-system/README.md) for the token sources and brand. Use [components](design-system/components.md) for family imports, keyboard behavior and Storybook links.
 Use [current state](CURRENT_STATE.md) for verified scope, [roadmap](ROADMAP.md) for future work, [architecture](ARCHITECTURE.md) for imports and state, [testing](TESTING.md) for local and CI checks and [AI development](AI_DEVELOPMENT.md) for skills and review gates.
 

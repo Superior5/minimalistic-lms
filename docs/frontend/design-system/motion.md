@@ -65,6 +65,11 @@ final icon, contrast, status text, check mark and focus ring. A static loading
 indicator still needs a programmatic busy state. Follow the [brand guidance](README.md)
 for logo and loader artwork.
 
+The [F1.2 cover experiment](README.md#svg-cover-rules) permits ambient movement only
+through an explicit Storybook control. Keep ordinary covers interactive on hover and
+keyboard focus, stop movement out of view and use static covers for captures.
+This exception applies only to demo artwork.
+
 Keep typing, caret movement, text selection, changing numbers, live data and
 time-critical feedback immediate. Do not animate a sequence that would obscure
 reading, delay correction or distract from the task. Loading time, tooltip

@@ -78,9 +78,9 @@ success or failure. Keep navigation independent of animation and show known prog
 
 Follow [Motion & Microinteractions](motion.md) for all components and acceptance checks.
 [Leaf motion](../../../frontend/src/shared/brand/hikma-motion.css)
-runs once for 720ms plus up to 190ms of stagger. Only the busy indicator loops at
+runs once for 720ms plus up to 190ms of stagger. Among brand components, only the busy indicator loops at
 1960ms with 280ms offsets. Reduced motion keeps the artwork and status static and
-sets transition durations to zero. Random illustration motion remains a future option.
+sets transition durations to zero. The opt-in cover experiment below is isolated from brand motion.
 
 F1.1 provides [15 reusable families](components.md) and separate interactive examples.
 
@@ -90,11 +90,14 @@ Run `npm run storybook` in frontend and choose Хикма / Экраны. Open t
 [student overview](http://127.0.0.1:6006/iframe.html?id=screens--student&viewMode=story),
 [reading material](http://127.0.0.1:6006/iframe.html?id=screens--material&viewMode=story)
 or [teacher group](http://127.0.0.1:6006/iframe.html?id=screens--group&viewMode=story)
-at 100% zoom. Use the Storybook toolbar for Paper and Night.
+at 100% zoom. Use the Storybook toolbar for Paper and Night in the manager.
+For standalone Night previews append `&globals=theme:night` to the Canvas URL.
+The [public catalog](https://hikma-storybook.opendeploy.ru/) provides additional visual context.
+Use the local code and documentation to check the current revision.
 
 The [stories](../../../frontend/stories/screens/) own the header, layouts and fictional December 18 examples.
 Only these stories opt out of catalog spacing. Navigation, data and local actions are
-experimental and await visual acceptance. Reload to reset the examples.
+experimental. Retain the visual direction and evaluate product workflows separately. Reload to reset the examples.
 
 - Select a course to filter both lists. Follow Бинарный поиск to the lesson.
   The supplied Hikma-F1.2 archive contains the three original 800 × 500 SVGs
@@ -106,4 +109,17 @@ experimental and await visual acceptance. Reload to reset the examples.
   Enable fieldError and open a work item to see a required comment error.
   Saving updates only this story instance.
 
-F2 owns API integration and authentication.
+### SVG cover rules
+
+The [original files](../../../frontend/stories/screens/artwork/) and
+[Vue adapter](../../../frontend/stories/screens/HikmaCover.vue) are checked in.
+No external archive is needed. Keep the complete 8:5 viewBox and warm print palette in
+both themes. Put the course title and topic outside the decorative, aria-hidden SVG.
+Keep the button as the focus target.
+
+Only reviewed local SVG imports from the fixed map may reach v-html. Never inject markup
+from application data. Namespace IDs, references and animation names per instance.
+Run the [duplicate cover test](../../../frontend/tooling/covers.test.ts) after changes.
+Use `motion:static` in story args for screenshots. Hover and focus drive the default
+reaction. Offscreen covers return to a static frame. Ambient cycles belong only to
+the explicit demo control. Keep the stop switch and reduced-motion behavior.

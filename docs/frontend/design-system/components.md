@@ -112,5 +112,6 @@ Dialog, DropdownMenu, Tooltip and Toast primitives. Named lucide-vue-next 1.0.0
 imports provide system artwork (ISC with Feather MIT portions). Preserve the
 [notices](../../../frontend/public/ui-licenses.txt) on redistribution. npm marks this
 Lucide package deprecated. Review the successor separately before a migration.
-The F1 artwork and tokens remain authoritative. F1.2 owns the combined demonstration,
-visual approval and any subsequent baseline decision.
+The F1 artwork and tokens remain authoritative. The [F1.2 screens](README.md#f12-screen-review)
+compose these families using local fixtures. Their screen-specific behavior stays outside
+the shared component contracts. Visual baselines require explicit approval.

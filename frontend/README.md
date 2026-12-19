@@ -1,6 +1,6 @@
 # Хикма LMS frontend
 
-Use the independent npm application from the repository root. Node 24.24.0 bundles npm 11.21.3. Use a shell-local selection with NVM. Keep the system default unchanged.
+Use the independent npm application from the repository root. Node 24.24.0 bundles npm 11.21.3. Check [.nvmrc](.nvmrc) and [packageManager](package.json). The example uses NVM for shell-local selection. Skip the NVM commands if already using the pinned versions. Run `npm ci` on a fresh checkout or to restore dependencies from the lockfile.
 
 ```sh
 cd frontend
@@ -24,22 +24,21 @@ npm run test:e2e
 
 The smoke test starts its own preview on port 4173 using the existing build. For manual inspection use `npm run build` then `npm run preview` separately.
 
-See [frontend documentation](../docs/frontend/README.md), [testing](../docs/frontend/TESTING.md) and [agent instructions](AGENTS.md).
+See [frontend documentation](../docs/frontend/README.md), [testing](../docs/frontend/TESTING.md) and [agent instructions](AGENTS.md). For a new session start with [AI onboarding](../docs/frontend/AI_ONBOARDING.md).
 
 ## Local Storybook
 
-After the same Node selection and `npm ci`, run `npm run storybook` and open
+With the same environment and dependencies, run `npm run storybook` and open
 [Foundations](http://127.0.0.1:6006/?path=/story/foundations--colors).
 Use the toolbar to switch between «Бумага» and «Ночь». Inspect the Accessibility panel
-and the [six examples](../docs/frontend/design-system/README.md). Stop the server with Ctrl+C.
+and the [six foundation examples](../docs/frontend/design-system/README.md). Stop the server with Ctrl+C.
 No application server, API, database or external font service is required.
 
-Run `npm run build-storybook` for a local static build in storybook-static, then
-`npm run test:foundations` with Chromium installed. This starts its own preview on 6007.
+The [three fullscreen stories](../docs/frontend/design-system/README.md#f12-screen-review) demonstrate the design in context. Their local interactions are experimental. The application still serves only the neutral home page.
 
 ## Hikma UI components
 
 Open [Components](http://127.0.0.1:6006/?path=/story/components--button) with the same
 Storybook command. See the [15 families and usage examples](../docs/frontend/design-system/components.md).
-After building the catalog once, run `npm run test:foundations` and `npm run test:components`
+Build the catalog once with `npm run build-storybook` (output in storybook-static). With Chromium installed run `npm run test:foundations` and `npm run test:components`
 sequentially. Both suites use an isolated loopback preview on port 6007.
