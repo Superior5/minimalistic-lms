@@ -50,6 +50,14 @@ course filtering, lesson anchors, cover motion, search, empty results, Controls,
 rapid dialog reopening and saving. Vitest mounts duplicate copies of all three SVGs.
 Review temporary screenshots separately. Baselines require design approval.
 
+## OpenAPI contract checks
+
+Vitest checks in `frontend/tooling/openapi.test.ts` read the backend-owned `docs/api/openapi.json` snapshot offline. They require no server, database, network or extra dependencies, and run as part of `npm test` and `npm run check`. Use `npm test -- tooling/openapi.test.ts` for the focused check.
+
+The tests cover core document sections, documented authentication operations and their success response `$ref` schemas, `accessToken` and `mustChangePassword`, the bearer JWT scheme and protected auth operations, nullable `allOf` semantics for `GroupView.currentAcademicYear` and `Candidate.student`, and the absence of an `/api` prefix on business paths. They check named invariants without asserting total path, operation or schema counts, so adding documented backend capabilities does not break them.
+
+These checks are not a general OpenAPI validator, type generator or runtime client test. They do not exercise authentication or HTTP responses and do not replace backend `npm run openapi:check` or the backend workflow, which own snapshot generation, schema validation and exact export comparison. Backend owns and updates `docs/api/openapi.json`; frontend reports mismatches and never edits the snapshot to make checks pass.
+
 ## Planned F2 contract checks
 
 These frontend scripts and triggers are pending. The existing port 4173 smoke is independent of the backend's Chromium CORS test.
