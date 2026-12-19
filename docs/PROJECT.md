@@ -12,4 +12,4 @@ The central domain concepts are users and profiles, academic years and terms, gr
 
 The backend covers shared accounts, roles, authentication, teacher and student administration, the global calendar, personal teacher groups, enrollment, historical membership changes and manual academic rollover. Subjects and courses are planned for Stage 4.
 
-Backend Stage 3.1 provides [browser integration and a versioned API contract](API.md#browser-integration-and-contract-ownership) for frontend F2. Frontend owns generated TypeScript types and client integration.
+Backend Stage 3.1 provides [browser integration and a versioned API contract](API.md#browser-integration-and-contract-ownership). Frontend F2/F2.1 implement generated TypeScript types, client integration and authentication UI; see [frontend state](frontend/CURRENT_STATE.md).

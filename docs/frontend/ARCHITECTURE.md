@@ -18,50 +18,35 @@ For a future users module, a page may import from `@/modules/users` or `../../mo
 
 Keep shared client state in Pinia and remote data in Vue Query. Component drafts and isolated story fixtures can stay local. Future workspace selection and list parameters belong in routes. The server determines roles, permissions, ownership and business constraints. Preserve multiple roles and historical records. Request missing contracts through the backend session.
 
-The only application setting is optional public `VITE_API_BASE_URL`. Startup validates an explicit HTTP(S) URL and rejects empty or malformed values without echoing input. Keep it independent of Vite `BASE_URL`. The local API starts at `http://127.0.0.1:3100`, with business routes such as `/auth/login` at the root. Only Swagger uses `/api/docs` and `/api/docs-json`. No HTTP client or session storage exists yet.
+The only application setting is optional public `VITE_API_BASE_URL`. Startup validates an explicit HTTP(S) URL and rejects empty or malformed values without echoing input. Keep it independent of Vite `BASE_URL`. The local API starts at `http://127.0.0.1:3100`, with business routes such as `/auth/login` at the root. Only Swagger uses `/api/docs` and `/api/docs-json`. When the setting is absent, the client starts in an explicit `unconfigured` state: the public home page still opens, while auth and future protected screens explain that the API address is missing. There is no implicit localhost fallback.
+
+## API client and session
+
+The [backend-owned snapshot](../api/openapi.json) remains the source of truth. `npm run api:generate` writes tracked types to [src/shared/api/openapi.d.ts](../../frontend/src/shared/api/openapi.d.ts); `npm run api:check` regenerates in isolation and fails if the tracked file is stale without overwriting it. Do not hand-edit the generated file. Shared HTTP primitives live in [src/shared/api](../../frontend/src/shared/api/) and use `openapi-fetch` with the generated `paths`; the client sends an explicit Bearer header, never cookies, and combines request cancellation with the session signal.
+
+The first module is [src/modules/auth](../../frontend/src/modules/auth/). It owns the auth API wrapper, Pinia auth store, session coordinator and login/password-change forms. `createApplication` creates isolated providers, provides the coordinator to pages and composes the routes `/`, `/login` and `/change-password`. The coordinator is the only owner of session transitions:
+
+- Only the access token is stored in `localStorage` under `hikma.accessToken`. Identity, roles and `mustChangePassword` stay in memory and are validated with `GET /auth/me` at startup with a stored token and on window focus/visibility return. Concurrent validation calls share one in-flight request. A `storage` event synchronizes token additions and removals between tabs.
+- States are `unconfigured`, `checking`, `anonymous`, `authenticated`, `password-change-required` and `offline`. Storage failures and offline startup preserve the token and show an explicit retry state. Network failures during background refresh preserve the current authenticated session.
+- Local logout or session expiry cancels active requests by aborting the session signal, increments the session epoch so late responses are ignored, clears the Vue Query cache and updates Pinia. A successful password change discards the revoked token, clears the session, records the `password-changed` notice and requires a fresh login.
+- The router waits for initialization. A temporary-password session is confined to `/change-password`; direct navigation and reloads redirect there. Anonymous visits to `/change-password` redirect to `/login`; authenticated sessions leave `/login` and `/change-password` for `/`. Cancelling a forced change logs out locally and returns to `/login`.
+- `POST /auth/login` reads roles as an array and checks `user.mustChangePassword` immediately. `GET /auth/me` supplies the current `IdentityView`, including `isActive`; permissions are never derived from JWT claims. If `POST /auth/change-password` returns 401, the coordinator probes `GET /auth/me` with the same token: 200 keeps the session and marks the current password as wrong; 401 clears the session. A backend request for a stable error code remains pending to replace this fallback.
+- The central error policy preserves the session for non-restricted 403 responses, network failures and validation errors; `403 PASSWORD_CHANGE_REQUIRED` enters the restricted state; validation `message` values (string or array) are shown without matching prose; unknown codes fall back by HTTP status. Login and forced-change forms never log credentials or tokens.
+
+See [ADR-009](../decisions/ADR-009-frontend-session-and-api-integration.md) for the accepted session and integration decision. There is still no server logout or refresh operation. Tests use MSW in Vitest and Playwright route mocks; no real credentials or student data are required.
 
 ## F2 integration requirements
 
-Consume the [backend-owned snapshot](../api/openapi.json) from the same revision. Backend generates it offline with `npm run openapi:export` and checks it against the server contract. Frontend will generate TypeScript types with `openapi-typescript` and use them with `openapi-fetch`. Report contract gaps to the backend session and leave the snapshot untouched.
+Backend Stage 3.1 provides the versioned [OpenAPI snapshot](../api/openapi.json). The [backend workflow](../../.github/workflows/backend-openapi.yml) checks the snapshot twice, and frontend CI includes it in path filters and runs `api:check` through `npm run check`.
 
-Follow the [browser contract](../API.md#browser-integration-and-contract-ownership). The local backend allowlist must include the exact Vite origin `http://127.0.0.1:5174`. Send an explicit Bearer token without cookies. If `mustChangePassword` is true, restrict authenticated calls to `GET /auth/me` and `POST /auth/change-password`. Handle `403 PASSWORD_CHANGE_REQUIRED` separately from role denial. After a successful change discard the revoked token and require a fresh login. The [auth response](../modules/auth.md) supplies no replacement token.
-
-### Contract facts for F2 design
-
-Backend Stage 3.1 provides a versioned OpenAPI document. The
-[backend workflow](../../.github/workflows/backend-openapi.yml) checks the snapshot twice.
-Frontend generation, client wiring and [contract checks](TESTING.md#planned-f2-contract-checks)
-are planned. The app currently validates and discards the result of
-[readConfig](../../frontend/src/shared/config/env.ts) at startup.
-
-| Operation | Contract and implications |
-| --- | --- |
-| POST /auth/login | 201 LoginView contains accessToken and user (LoginUser). Read roles as an array and check user.mustChangePassword immediately. Invalid credentials return 401. |
-| GET /auth/me | 200 IdentityView is the current identity directly and includes isActive. Roles can change. Avoid deriving identity or permissions from JWT claims. |
+| Operation                  | Contract and implications                                                                                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| POST /auth/login           | 201 LoginView contains accessToken and user (LoginUser). Read roles as an array and check user.mustChangePassword immediately. Invalid credentials return 401.           |
+| GET /auth/me               | 200 IdentityView is the current identity directly and includes isActive. Roles can change. Avoid deriving identity or permissions from JWT claims.                       |
 | POST /auth/change-password | 201 PasswordChanged contains a message. Changing the password revokes all existing tokens for the account across devices. A wrong current password can also produce 401. |
 
 See the [controller](../../backend/src/auth/auth.controller.ts), [service](../../backend/src/auth/auth.service.ts),
 [guard](../../backend/src/auth/guards/jwt-auth.guard.ts), [identity ADR](../decisions/ADR-001-user-role-model.md)
-and [revocation ADR](../decisions/ADR-005-jwt-token-invalidation.md). There is no server
-logout or refresh operation. ApiError.message can be a string or string array. ApiError.code
-is optional and open-ended. The snapshot defines no stable code distinguishing a wrong
-current password from an invalid session on the change operation.
+and [revocation ADR](../decisions/ADR-005-jwt-token-invalidation.md). ApiError.message can be a string or string array. ApiError.code is optional and open-ended. The snapshot defines no stable code distinguishing a wrong current password from an invalid session on the change operation.
 
-### Questions before F2 implementation
-
-The contract is sufficient for design. Agree on these client decisions before coding.
-Record the outcomes here and follow the repository ADR process for changed decisions.
-
-1. Where will the access token live? Should reloads or new tabs preserve a session?
-   Agree on persistence, exposure risks and cross-tab behavior. No storage choice is approved.
-2. Who owns session transitions, initial identity validation, role changes and local sign-out?
-   Define when to call /auth/me, how to handle expiry and concurrent 401 responses, and
-   how to cancel requests, clear user-specific queries and ignore late responses after sign-out.
-3. How will restricted sessions enter and leave the mandatory change flow across reloads,
-   direct navigation and cancellation? Decide how to block business queries until resolved,
-   return to login after success and separate the F2 logic from the F2.1 UI.
-4. How should the client handle ambiguous 401 responses during password change,
-   ordinary 403 denials, validation errors and offline startup? If deterministic field-level
-   feedback requires a new error code, request it from the backend owner. Avoid matching prose.
-5. What happens when VITE_API_BASE_URL is absent? Agree on the generated type location,
-   version pins, generated-file policy and mock coverage before introducing dependencies.
+The compiler checks generated nullable `allOf` fields in [src/shared/api/contract.test.ts](../../frontend/src/shared/api/contract.test.ts): `GroupView.currentAcademicYear` is `StateView | null` and `Candidate.student` is `StudentIdentity | null`. `openapi-typescript` currently declares a TypeScript 5 peer range while this project uses TypeScript 6; [frontend/.npmrc](../../frontend/.npmrc) enables legacy peer resolution so pinned `npm ci` remains reproducible.

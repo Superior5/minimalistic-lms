@@ -14,20 +14,21 @@ navigate or start a request.
 Use the smallest visible change that clarifies the interaction. Preserve the
 reading position, hit area and baseline. Reserve space for changing icons and
 busy indicators. Keep border width, padding and font metrics stable during
-focus and hover. Avoid bounce, large travel and decorative loops.
+focus and hover. Avoid bounce, large travel and decorative loops outside the
+approved login backdrop exception below.
 
 ## Token selection
 
 Use [foundation variables](../../../frontend/src/shared/styles/foundations.css)
 directly. The same timings apply in Paper and Night.
 
-| Token | Default | Typical use |
-| --- | --- | --- |
-| `--hk-time-fast` | 120 ms | Hover, active, icon opacity, option background and text |
-| `--hk-time-base` | 180 ms | Field border and focus ring, switch, popup fade, notification movement |
-| `--hk-time-panel` | 240 ms | A drawn SVG stroke or a larger disclosure |
-| `--hk-ease-out` | cubic-bezier(0.2, 0, 0, 1) | Prompt response that settles gently |
-| `--hk-ease-in-out` | cubic-bezier(0.4, 0, 0.2, 1) | Reversible travel or drawing |
+| Token              | Default                      | Typical use                                                            |
+| ------------------ | ---------------------------- | ---------------------------------------------------------------------- |
+| `--hk-time-fast`   | 120 ms                       | Hover, active, icon opacity, option background and text                |
+| `--hk-time-base`   | 180 ms                       | Field border and focus ring, switch, popup fade, notification movement |
+| `--hk-time-panel`  | 240 ms                       | A drawn SVG stroke or a larger disclosure                              |
+| `--hk-ease-out`    | cubic-bezier(0.2, 0, 0, 1)   | Prompt response that settles gently                                    |
+| `--hk-ease-in-out` | cubic-bezier(0.4, 0, 0.2, 1) | Reversible travel or drawing                                           |
 
 ## Implementation
 
@@ -69,6 +70,17 @@ The [F1.2 cover experiment](README.md#svg-cover-rules) permits ambient movement 
 through an explicit Storybook control. Keep ordinary covers interactive on hover and
 keyboard focus, stop movement out of view and use static covers for captures.
 This exception applies only to demo artwork.
+
+The login page alone permits an ambient brand backdrop driven by the approved
+[HikmaBackdrop](../../../frontend/src/shared/brand/HikmaBackdrop.vue). Its seven-leaf
+motif sways slowly with different phases (amplitudes up to about 3°), follows a fine
+pointer within a small range (up to 7° and 14 px parallax), and quiets down while the
+form has focus. The visible header switch `Движение фона` stops it immediately;
+`prefers-reduced-motion: reduce` starts it static and pointer motion only returns after
+an explicit opt-in. Pause the leaf animation when the document is hidden and keep the
+backdrop aria-hidden, pointer-events none and outside text hit areas. No other
+application screen enables this exception, and no decorative loop substitutes for
+immediate action, focus, validation or loading feedback.
 
 Keep typing, caret movement, text selection, changing numbers, live data and
 time-critical feedback immediate. Do not animate a sequence that would obscure

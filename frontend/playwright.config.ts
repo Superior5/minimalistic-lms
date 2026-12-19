@@ -6,7 +6,7 @@ export default defineConfig({
   testMatch: '**/*.spec.ts',
   use: { browserName: 'chromium', baseURL },
   webServer: {
-    command: 'npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
+    command: 'node scripts/e2e-server.mjs',
     url: baseURL,
     reuseExistingServer: false,
   },

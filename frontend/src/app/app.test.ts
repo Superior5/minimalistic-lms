@@ -13,7 +13,7 @@ it('renders the home route with independent application providers', async () => 
   expect(first.pinia).not.toBe(second.pinia)
   expect(first.queryClient).not.toBe(second.queryClient)
 
-  for (const { app, router, pinia, queryClient } of [first, second]) {
+  for (const { app, router, pinia, queryClient, dispose } of [first, second]) {
     const root = document.body.appendChild(document.createElement('div'))
     app.mount(root)
     try {
@@ -26,6 +26,7 @@ it('renders the home route with independent application providers', async () => 
       expect(title.text()).toBe('Хикма')
     } finally {
       app.unmount()
+      dispose()
       root.remove()
     }
   }

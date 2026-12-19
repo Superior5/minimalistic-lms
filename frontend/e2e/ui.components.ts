@@ -155,6 +155,7 @@ const examples = [
   'switch',
   'select',
   'badge',
+  'note',
   'skeleton',
   'dialog',
   'dropdown-menu',

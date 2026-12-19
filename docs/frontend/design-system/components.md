@@ -9,23 +9,24 @@ controls. Fixtures and actions belong to the story and have no server effects.
 Import named exports from each [family index](../../../frontend/src/shared/ui).
 Keep internal CSS, injection keys and helpers private. Each link opens a live example.
 
-| Story and export | Import path | Contract |
-| --- | --- | --- |
-| [HkButton](http://127.0.0.1:6006/?path=/story/components--button) | `@/shared/ui/button` | Native button by default. Set type to submit or reset explicitly. Primary by default, also secondary, ghost and danger. Slots default, leading and trailing. Disabled and loading prevent activation. Loading preserves label width and sets aria-busy. |
-| [HkIconButton](http://127.0.0.1:6006/?path=/story/components--icon-button) | `@/shared/ui/icon-button` | Same size, variant and busy rules. Defaults to ghost. Supply a Russian action label and a decorative icon in the default slot. |
-| [HkInput](http://127.0.0.1:6006/?path=/story/components--input) | `@/shared/ui/input` | String v-model, text by default. Email, password, tel, search and url supported. Use inputmode for numeric keyboards. Empty values stay empty. |
-| [HkPasswordInput](http://127.0.0.1:6006/?path=/story/components--password-input) | `@/shared/ui/password-input` | String v-model. Initially masked. The visibility button preserves value and never submits. Pass appropriate autocomplete. Never log the value. |
-| [HkTextarea](http://127.0.0.1:6006/?path=/story/components--textarea) | `@/shared/ui/textarea` | String v-model, rows defaults to 4, native maxlength, Enter inserts a newline, vertical resize. |
-| [HkFormField](http://127.0.0.1:6006/?path=/story/components--form-field) | `@/shared/ui/form-field` | Required label, optional id, required flag, hint and error. One control per field. The default slot receives id. |
-| [HkCheckbox](http://127.0.0.1:6006/?path=/story/components--checkbox) | `@/shared/ui/checkbox` | Boolean v-model, optional v-model:indeterminate cleared on change, required label, disabled. |
-| [HkSwitch](http://127.0.0.1:6006/?path=/story/components--switch) | `@/shared/ui/switch` | Boolean v-model, required label, disabled. Callers handle persistence. |
-| [HkSelect](http://127.0.0.1:6006/?path=/story/components--select) | `@/shared/ui/select` | Single string v-model, options with unique nonempty value, label and optional disabled. Optional name, required, placeholder, invalid and disabled. An empty list disables the trigger. |
-| [HkBadge](http://127.0.0.1:6006/?path=/story/components--badge) | `@/shared/ui/badge` | Required text label. Tone defaults to neutral, also success, info, warning and danger. |
-| [HkSkeleton](http://127.0.0.1:6006/?path=/story/components--skeleton) | `@/shared/ui/skeleton` | Positive lines count, CSS width and height per row. Defaults to one 100% × 1em rectangle. Provide one status on the enclosing region. |
-| [HkDialog](http://127.0.0.1:6006/?path=/story/components--dialog) | `@/shared/ui/dialog` | v-model:open, title, optional description, trigger/default/actions slots. The caller manages draft and commit. |
-| [HkDropdownMenu](http://127.0.0.1:6006/?path=/story/components--dropdown-menu) | `@/shared/ui/dropdown-menu` | Default trigger slot. Each item has id, label and optional disabled, separatorBefore or danger. Emits select with the command id. |
-| [HkTooltip](http://127.0.0.1:6006/?path=/story/components--tooltip) | `@/shared/ui/tooltip` | Short supplementary text. Place one focusable, independently named control in the default slot. |
-| [HkToastProvider](http://127.0.0.1:6006/?path=/story/components--toast) | `@/shared/ui/toast` | Slot function notify(message) queues a short text. Duration defaults to 5000ms. Mount once per application or independent example. |
+| Story and export                                                                 | Import path                  | Contract                                                                                                                                                                                                                                                      |
+| -------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [HkButton](http://127.0.0.1:6006/?path=/story/components--button)                | `@/shared/ui/button`         | Native button by default. Set type to submit or reset explicitly. Primary by default, also secondary, ghost and danger. Slots default, leading and trailing. Disabled and loading prevent activation. Loading preserves label width and sets aria-busy.       |
+| [HkIconButton](http://127.0.0.1:6006/?path=/story/components--icon-button)       | `@/shared/ui/icon-button`    | Same size, variant and busy rules. Defaults to ghost. Supply a Russian action label and a decorative icon in the default slot.                                                                                                                                |
+| [HkInput](http://127.0.0.1:6006/?path=/story/components--input)                  | `@/shared/ui/input`          | String v-model, text by default. Email, password, tel, search and url supported. Use inputmode for numeric keyboards. Empty values stay empty.                                                                                                                |
+| [HkPasswordInput](http://127.0.0.1:6006/?path=/story/components--password-input) | `@/shared/ui/password-input` | String v-model. Initially masked. The visibility button preserves value and never submits. Pass appropriate autocomplete. Never log the value.                                                                                                                |
+| [HkTextarea](http://127.0.0.1:6006/?path=/story/components--textarea)            | `@/shared/ui/textarea`       | String v-model, rows defaults to 4, native maxlength, Enter inserts a newline, vertical resize.                                                                                                                                                               |
+| [HkFormField](http://127.0.0.1:6006/?path=/story/components--form-field)         | `@/shared/ui/form-field`     | Required label, optional id, required flag, hint and error. One control per field. The default slot receives id.                                                                                                                                              |
+| [HkCheckbox](http://127.0.0.1:6006/?path=/story/components--checkbox)            | `@/shared/ui/checkbox`       | Boolean v-model, optional v-model:indeterminate cleared on change, required label, disabled.                                                                                                                                                                  |
+| [HkSwitch](http://127.0.0.1:6006/?path=/story/components--switch)                | `@/shared/ui/switch`         | Boolean v-model, required label, disabled. Callers handle persistence.                                                                                                                                                                                        |
+| [HkSelect](http://127.0.0.1:6006/?path=/story/components--select)                | `@/shared/ui/select`         | Single string v-model, options with unique nonempty value, label and optional disabled. Optional name, required, placeholder, invalid and disabled. An empty list disables the trigger.                                                                       |
+| [HkBadge](http://127.0.0.1:6006/?path=/story/components--badge)                  | `@/shared/ui/badge`          | Required text label. Tone defaults to neutral, also success, info, warning and danger.                                                                                                                                                                        |
+| [HkNote](http://127.0.0.1:6006/?path=/story/components--note)                    | `@/shared/ui/note`           | Informational block with required slot content, optional title and role note/status/alert. Tone defaults to note, also info, success, warning and danger. A decorative aria-hidden Hikma mark sits in the corner; callers keep essential text in the content. |
+| [HkSkeleton](http://127.0.0.1:6006/?path=/story/components--skeleton)            | `@/shared/ui/skeleton`       | Positive lines count, CSS width and height per row. Defaults to one 100% × 1em rectangle. Provide one status on the enclosing region.                                                                                                                         |
+| [HkDialog](http://127.0.0.1:6006/?path=/story/components--dialog)                | `@/shared/ui/dialog`         | v-model:open, title, optional description, trigger/default/actions slots. The caller manages draft and commit.                                                                                                                                                |
+| [HkDropdownMenu](http://127.0.0.1:6006/?path=/story/components--dropdown-menu)   | `@/shared/ui/dropdown-menu`  | Default trigger slot. Each item has id, label and optional disabled, separatorBefore or danger. Emits select with the command id.                                                                                                                             |
+| [HkTooltip](http://127.0.0.1:6006/?path=/story/components--tooltip)              | `@/shared/ui/tooltip`        | Short supplementary text. Place one focusable, independently named control in the default slot.                                                                                                                                                               |
+| [HkToastProvider](http://127.0.0.1:6006/?path=/story/components--toast)          | `@/shared/ui/toast`          | Slot function notify(message) queues a short text. Duration defaults to 5000ms. Mount once per application or independent example.                                                                                                                            |
 
 ## Forms and interaction
 
@@ -40,19 +41,24 @@ The consumer owns validation. Keep field errors short and persistent near their 
 
 ```vue
 <script setup lang="ts">
-import { ref } from 'vue'
-import { HkButton } from '@/shared/ui/button'
-import { HkFormField } from '@/shared/ui/form-field'
-import { HkInput } from '@/shared/ui/input'
+import { ref } from "vue";
+import { HkButton } from "@/shared/ui/button";
+import { HkFormField } from "@/shared/ui/form-field";
+import { HkInput } from "@/shared/ui/input";
 
-defineProps<{ error?: string }>()
-const emit = defineEmits<{ submit: [value: string] }>()
-const title = ref('')
+defineProps<{ error?: string }>();
+const emit = defineEmits<{ submit: [value: string] }>();
+const title = ref("");
 </script>
 
 <template>
   <form @submit.prevent="emit('submit', title)">
-    <HkFormField label="Название" hint="Короткий заголовок" :error="error" required>
+    <HkFormField
+      label="Название"
+      hint="Короткий заголовок"
+      :error="error"
+      required
+    >
       <HkInput v-model="title" name="title" />
     </HkFormField>
     <HkButton type="submit">Сохранить</HkButton>
@@ -102,6 +108,8 @@ slot after the fade. New rows enter below older ones. A row displaced into the
 queue by a resize gets a fresh timeout when remounted. Try the eight-message
 series in the [Toast story](http://127.0.0.1:6006/?path=/story/components--toast).
 Do not send sensitive data to notifications. Keep important errors by the originating control.
+
+Use HkNote for persistent informational blocks and status messages. Its decorative brand mark is aria-hidden and never replaces a visible label or title. Keep status ink paired with its background tone; danger errors can use role alert and neutral notices stay by their source. The note does not animate on its own and does not replace form-field errors.
 
 ## Ownership and sources
 

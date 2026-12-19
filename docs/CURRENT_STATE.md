@@ -55,7 +55,7 @@ Last updated: 2026-12-18
 - The [browser contract](API.md#browser-integration-and-contract-ownership) uses an explicit origin allowlist. Local preflights for GET, POST and PATCH returned 204 with permission for http://127.0.0.1:5174 only. Chromium verified Bearer login, identity, PATCH, forced password change and re-login, readable 400/401/403/409/429 responses and denial of cross-origin reads from another port.
 - The backend owns [openapi.json](api/openapi.json). The export and check commands run offline. Two exports matched byte-for-byte. The HTTP document matched the snapshot. Checks on a clean copy detected both route and DTO changes. The standalone workflow has been tested locally, pending a hosted run.
 - Build, TypeScript, lint and 42 unit tests passed. All 53 HTTP and integration tests passed on three consecutive uncached runs against isolated PostgreSQL. Two earlier individual failures in the teacher reset and invalid group UUID tests did not reproduce consistently. Monitor subsequent runs.
-- No changes to authentication rules, database structure or business routes. Before production rollout, verify the external proxy and assign one CORS owner. The planned production origin is https://lms.its-403.ru. Frontend F2 owns type generation and nullable reference verification.
+- No changes to authentication rules, database structure or business routes. Before production rollout, verify the external proxy and assign one CORS owner. The planned production origin is https://lms.its-403.ru. Frontend F2/F2.1 now own generated types, nullable reference checks, session handling and authentication UI; see `docs/frontend/CURRENT_STATE.md`.
 
 ## Remaining work
 

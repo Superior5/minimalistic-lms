@@ -2,25 +2,27 @@
 
 Run commands in frontend after [setup](../../frontend/README.md). For documentation-only work check local links, referenced commands and `git diff --check`. Verify skill metadata when editing skills. Use npm ci for lockfile changes and npm ls --all to diagnose peers. Run `npm run check` for code changes. Its sequential stages stop on failure. For runtime changes follow with `npm run test:e2e`. For catalog, UI or style changes also build Storybook and run both catalog suites sequentially.
 
-| Command | Scope |
-| --- | --- |
-| npm run format:check | Prettier, read-only |
-| npm run lint | ESLint including hikma/layers in Vue and TypeScript |
-| npm run type-check | vue-tsc project references including tests, tooling and configs |
-| npm test | Vitest runs src and tooling *.test.ts once. Use npm run test:watch while iterating |
-| npm run test:e2e | Application smoke against the existing dist build on 4173 |
-| npm run build-storybook | Local static catalog in storybook-static |
-| npm run test:foundations | Chromium checks against the static catalog on 6007 |
-| npm run test:components | 15 interactive families and three screens against the same Storybook build on 6007 |
-| npm run build-only | Vite production output under dist. npm run build also checks types |
+| Command                  | Scope                                                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| npm run format:check     | Prettier, read-only                                                                                           |
+| npm run lint             | ESLint including hikma/layers in Vue and TypeScript                                                           |
+| npm run api:generate     | Generate tracked types from `../docs/api/openapi.json` into `src/shared/api/openapi.d.ts`                     |
+| npm run api:check        | Regenerate in isolation and fail on stale tracked types without overwriting them; included in `npm run check` |
+| npm run type-check       | vue-tsc project references including tests, tooling and configs                                               |
+| npm test                 | Vitest runs src and tooling *.test.ts once. Use npm run test:watch while iterating                            |
+| npm run test:e2e         | Builds a test-configured dist bundle and runs home/auth smoke scenarios on 4173                               |
+| npm run build-storybook  | Local static catalog in storybook-static                                                                      |
+| npm run test:foundations | Chromium checks against the static catalog on 6007                                                            |
+| npm run test:components  | 16 interactive families and three screens against the same Storybook build on 6007                            |
+| npm run build-only       | Vite production output under dist. npm run build also checks types                                            |
 
 Only `npm run lint:fix` and `npm run format` intentionally rewrite sources. Review changes. The layer tests use ESLint on virtual files and require exact rule and message IDs. The component test mounts independent applications with real routing in jsdom.
 
 ## Browser
 
-Run `./node_modules/.bin/playwright install chromium --only-shell` after installing or changing Playwright. On supported Linux runners include --with-deps. Build with check or build first. Then run `npm run test:e2e`. Playwright runs e2e/*.spec.ts against a fresh loopback preview of dist on 4173. Stop your own conflicting preview first. The smoke checks language, title, heading, reload and page errors without external requests. No baselines are generated.
+Run `./node_modules/.bin/playwright install chromium --only-shell` after installing or changing Playwright. On supported Linux runners include --with-deps. Then run `npm run test:e2e`. Its web server script builds a test-configured bundle with `VITE_API_BASE_URL` (default `http://127.0.0.1:3100`) before starting a fresh loopback preview on 4173, so auth scenarios mock the API with `page.route` and need no backend. Stop your own conflicting preview first. The smoke checks language, title, heading, reload and page errors without external requests. No baselines are generated.
 
-[Frontend CI](../../.github/workflows/frontend-ci.yml) checks Node and bundled npm versions, installs from lock, runs check, builds Storybook once and reuses both outputs for the three Chromium suites. A local pass cannot verify GitHub runner behavior.
+[Frontend CI](../../.github/workflows/frontend-ci.yml) checks Node and bundled npm versions, installs from lock, runs check, builds Storybook once and reuses both outputs for the three Chromium suites. Its path filters include `docs/api/openapi.json` and the job supplies `VITE_API_BASE_URL=http://127.0.0.1:3100` for the configured browser tests. A local pass cannot verify GitHub runner behavior.
 
 Keep test-results, playwright-report, blob-report, .playwright-cli, .playwright, traces, screenshots, playwright/.auth, coverage, dist and tool caches local. Never commit browser state. Follow [AI development](AI_DEVELOPMENT.md) for interactive diagnostics and visual review.
 
@@ -38,7 +40,7 @@ Require the [microinteraction acceptance checks](design-system/motion.md#accepta
 
 Build the catalog once, then run `npm run test:foundations` and `npm run test:components` sequentially. Both Playwright configurations use port 6007. The component suite reuses the Foundations server settings and picks up e2e/*.components.ts. CI runs both after the application smoke. Vitest covers local models, events, accessible relationships, isolation and teardown. Browser tests exercise real focus movement, form submission, menu commands, cancellation, timer pause and resume, nested portals, theme switching and unmount. The timeout test intentionally spans two five-second pauses.
 
-Check all 15 examples in both themes at 390×844, 1366×768 and 1440×900. The short-screen dialog case uses 360×260. Additional checks exercise coarse touch targets, system colors, reduced motion and rendered contrast against the selected surface. The contrast test composites computed colors on a canvas before comparing luminance.
+Check all 16 examples in both themes at 390×844, 1366×768 and 1440×900. The short-screen dialog case uses 360×260. Additional checks exercise coarse touch targets, system colors, reduced motion and rendered contrast against the selected surface. The contrast test composites computed colors on a canvas before comparing luminance.
 
 Axe runs all rules on each initial preview. For open surfaces it runs WCAG A/AA tags on the document and all rules on the active flyout. As a separate diagnostic, full-document best-practice rules can report region on portalled lists, menus and tooltips outside main. While Select is open Reka hides the background main and h1 from assistive technology, which also triggers landmark-one-main and page-has-heading-one. Check the focused option, Escape and restoration after closing. Keep these diagnostics distinct from the widget results and review with assistive technology before visual sign-off.
 
@@ -59,12 +61,8 @@ The tests cover core document sections, documented authentication operations and
 
 These checks are not a general OpenAPI validator, type generator or runtime client test. They do not exercise authentication or HTTP responses and do not replace backend `npm run openapi:check` or the backend workflow, which own snapshot generation, schema validation and exact export comparison. Backend owns and updates `docs/api/openapi.json`; frontend reports mismatches and never edits the snapshot to make checks pass.
 
-## Planned F2 contract checks
+## F2 contract and auth checks
 
-These frontend scripts and triggers are pending. The existing port 4173 smoke is independent of the backend's Chromium CORS test.
+`npm run api:generate` generates tracked types from `../docs/api/openapi.json` with pinned `openapi-typescript`; no running API, database, network or live Swagger endpoint is needed. `npm run api:check` regenerates into a temporary directory, compares bytes and fails on stale or missing tracked output without overwriting it. It runs as part of `npm run check`. The generated file is excluded from Prettier and ESLint because it is owned by the generator; [src/shared/api/client.ts](../../frontend/src/shared/api/client.ts) is type-checked against it. [src/shared/api/contract.test.ts](../../frontend/src/shared/api/contract.test.ts) keeps compile-time assertions for nullable `allOf` fields: `GroupView.currentAcademicYear` accepts `StateView | null`, `Candidate.student` accepts `StudentIdentity | null`, and both reject omitted fields and unrelated types. Frontend CI path filters include `docs/api/openapi.json`.
 
-1. Add `npm run api:generate` to generate client types from `../docs/api/openapi.json` with pinned `openapi-typescript`. No running API or live Swagger endpoint should be needed.
-2. Add `npm run api:check` to regenerate in isolation and fail on missing or stale types without overwriting tracked output. Type-check the `openapi-fetch` client against those types.
-3. Add compile-time assertions for the required nullable `allOf` fields. Verify `GroupView.currentAcademicYear` accepts `StateView | null` and `Candidate.student` accepts `StudentIdentity | null`. Reject omitted fields and unrelated types.
-4. Include `docs/api/openapi.json` in both push and pull request path filters of frontend CI. Run the type freshness and compatibility checks even for snapshot-only changes.
-5. Test the [forced password flow](ARCHITECTURE.md#f2-integration-requirements), including restricted startup, cancelled changes, invalid current password, revoked-token rejection and successful re-login. Cover simultaneous failures and stale responses after account changes using the agreed [session policy](ARCHITECTURE.md#questions-before-f2-implementation).
+Vitest uses MSW in [src/modules/auth/model/coordinator.test.ts](../../frontend/src/modules/auth/model/coordinator.test.ts) and [src/app/auth.test.ts](../../frontend/src/app/auth.test.ts) to cover token-only localStorage, startup and focus `/auth/me`, single-flight refreshes and simultaneous 401 responses, offline preservation and retry, logout cancellation and late-response suppression, cross-tab storage sync, route restrictions, wrong-current-password `/auth/me` fallback, revoked-session clearing, successful password change and validation/network errors. [src/modules/auth/model/errorText.test.ts](../../frontend/src/modules/auth/model/errorText.test.ts) covers the central Russian error mapping without matching response prose. [e2e/auth.spec.ts](../../frontend/e2e/auth.spec.ts) uses Playwright route mocks for the [forced password flow](ARCHITECTURE.md#f2-integration-requirements): restricted startup, cancelled changes, invalid current password, revoked-token rejection, successful re-login, offline retry and invalid login. It also checks the login backdrop pointer response, form-focus quieting, the `Движение фона` switch and reduced-motion opt-in. Backend `npm run openapi:check` and the backend workflow still own snapshot generation and exact export comparison; frontend reports mismatches and never edits the snapshot to make checks pass. The backend request for a stable error code on ambiguous password-change 401 responses remains open; the temporary `/auth/me` probe is covered by tests.

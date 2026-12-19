@@ -20,6 +20,7 @@ export default defineConfigWithVueTs(
     'blob-report/**',
     '.playwright-cli/**',
     '.playwright/**',
+    'src/shared/api/openapi.d.ts',
   ]),
 
   ...pluginVue.configs['flat/essential'],

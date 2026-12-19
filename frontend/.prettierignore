@@ -11,3 +11,4 @@ screenshots
 traces
 .vscode/settings.json
 storybook-static
+src/shared/api/openapi.d.ts

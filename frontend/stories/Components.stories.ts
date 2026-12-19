@@ -15,6 +15,7 @@ const guides = {
   Switch: 'Нажмите на подпись или используйте пробел для переключения.',
   Select: 'Перемещайтесь стрелками. Enter подтверждает выбор, Escape отменяет.',
   Badge: 'Сравните одни и те же результаты в двух таблицах.',
+  Note: 'Сравните тона информационного блока и его орнамент.',
   Skeleton: 'Завершите загрузку или повторите её, чтобы сравнить состояния.',
   Dialog: 'Выберите тему практикума и сохраните её. Для сравнения смените фон примера.',
   DropdownMenu: 'Откройте список команд у правого края рабочей области.',
@@ -63,6 +64,10 @@ export const Select: StoryObj = {
   render: example(ChoicesExample, 'Select'),
 }
 export const Badge: StoryObj = { name: 'Статусы и баллы', render: example(ChoicesExample, 'Badge') }
+export const Note: StoryObj = {
+  name: 'Информационный блок',
+  render: example(ChoicesExample, 'Note'),
+}
 export const Skeleton: StoryObj = {
   name: 'Загрузка содержимого',
   render: example(ChoicesExample, 'Skeleton'),

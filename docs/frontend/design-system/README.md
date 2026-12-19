@@ -32,11 +32,11 @@ normal Latin and Cyrillic WOFF2 subsets with swap and system fallbacks. Each pac
 ships SIL OFL 1.1. Preserve [copyright notices and terms](../../../frontend/public/font-licenses.txt)
 with redistributed fonts. Recheck unicode ranges and licenses on upgrades.
 
-| Family | Available weights | Use |
-| --- | --- | --- |
-| Lora Variable | 400–700 | 500 editorial titles |
-| Golos Text Variable | 400–900 | 400 prose and UI, 500 labels, tabular numbers in tables |
-| JetBrains Mono Variable | 100–800 | 400/500 code, line numbers and technical values |
+| Family                  | Available weights | Use                                                     |
+| ----------------------- | ----------------- | ------------------------------------------------------- |
+| Lora Variable           | 400–700           | 500 editorial titles                                    |
+| Golos Text Variable     | 400–900           | 400 prose and UI, 500 labels, tabular numbers in tables |
+| JetBrains Mono Variable | 100–800           | 400/500 code, line numbers and technical values         |
 
 Choose semantic HTML independently of [type classes](../../../frontend/src/shared/styles/typography.css).
 At a 16px root, hk-display is 32–44px for material titles, hk-title 26–34px and
@@ -73,6 +73,12 @@ The static SVG favicon uses the same mark and adapts its two fills to browser ch
 Mount [HikmaLoader](../../../frontend/src/shared/brand/HikmaLoader.vue) only during
 indeterminate work. Pass visible status text through label. Remove it immediately on
 success or failure. Keep navigation independent of animation and show known progress separately.
+[HikmaBackdrop](../../../frontend/src/shared/brand/HikmaBackdrop.vue) is a decorative,
+aria-hidden seven-leaf watermark for public page backgrounds. Keep it behind positioned
+content, outside text hit areas; it enters once with the panel timing and stays static
+when reduced motion is requested. The login page enables its approved ambient and
+fine-pointer mode with a visible `Движение фона` switch; other public screens keep it
+static.
 
 ## [Движение](http://127.0.0.1:6006/?path=/story/foundations--motion)
 
@@ -83,6 +89,7 @@ runs once for 720ms plus up to 190ms of stagger. Among brand components, only th
 sets transition durations to zero. The opt-in cover experiment below is isolated from brand motion.
 
 F1.1 provides [15 reusable families](components.md) and separate interactive examples.
+F2.1 adds `HkNote` as the 16th family for persistent informational blocks and status messages.
 
 ## F1.2 screen review
 

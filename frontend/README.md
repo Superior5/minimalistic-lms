@@ -14,7 +14,7 @@ npm run dev
 
 Open [the dev server](http://127.0.0.1:5174). Vite stops if port 5174 is busy. Using localhost or another port changes the browser origin and may fail the backend CORS check.
 
-The Russian home page works without a backend. Leave `VITE_API_BASE_URL` unset or copy [.env.example](.env.example) to a private `.env.local` and restart Vite. The local API base is `http://127.0.0.1:3100` without an `/api` prefix. All `VITE_*` values are public. Never put secrets there.
+The Russian home page works without a backend. Leave `VITE_API_BASE_URL` unset to see the explicit “API не настроен” state on auth screens, or copy [.env.example](.env.example) to a private `.env.local` and restart Vite. The local API base is `http://127.0.0.1:3100` without an `/api` prefix. All `VITE_*` values are public. Never put secrets there.
 
 ```sh
 npm run check
@@ -22,7 +22,7 @@ npm run check
 npm run test:e2e
 ```
 
-The smoke test starts its own preview on port 4173 using the existing build. For manual inspection use `npm run build` then `npm run preview` separately.
+`npm run test:e2e` builds a test-configured production bundle (default API `http://127.0.0.1:3100`) and starts its own preview on port 4173. Auth scenarios mock that API in the browser, so no backend is required. For manual inspection use `npm run build` then `npm run preview` separately.
 
 See [frontend documentation](../docs/frontend/README.md), [testing](../docs/frontend/TESTING.md) and [agent instructions](AGENTS.md). For a new session start with [AI onboarding](../docs/frontend/AI_ONBOARDING.md).
 
@@ -34,11 +34,11 @@ Use the toolbar to switch between «Бумага» and «Ночь». Inspect the
 and the [six foundation examples](../docs/frontend/design-system/README.md). Stop the server with Ctrl+C.
 No application server, API, database or external font service is required.
 
-The [three fullscreen stories](../docs/frontend/design-system/README.md#f12-screen-review) demonstrate the design in context. Their local interactions are experimental. The application still serves only the neutral home page.
+The [three fullscreen stories](../docs/frontend/design-system/README.md#f12-screen-review) demonstrate the design in context. Their local interactions are experimental. The application serves the home page and authentication screens.
 
 ## Hikma UI components
 
 Open [Components](http://127.0.0.1:6006/?path=/story/components--button) with the same
-Storybook command. See the [15 families and usage examples](../docs/frontend/design-system/components.md).
+Storybook command. See the [16 families and usage examples](../docs/frontend/design-system/components.md).
 Build the catalog once with `npm run build-storybook` (output in storybook-static). With Chromium installed run `npm run test:foundations` and `npm run test:components`
 sequentially. Both suites use an isolated loopback preview on port 6007.

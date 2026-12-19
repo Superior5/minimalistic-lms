@@ -6,6 +6,7 @@ import { HkSelect } from '@/shared/ui/select'
 import { HkFormField } from '@/shared/ui/form-field'
 import { HkBadge } from '@/shared/ui/badge'
 import { HkSkeleton } from '@/shared/ui/skeleton'
+import { HkNote } from '@/shared/ui/note'
 import { HkButton } from '@/shared/ui/button'
 import { topics } from './choices'
 defineProps<{ kind: string }>()
@@ -36,6 +37,15 @@ const scores = [
       ><HkSelect v-model="topic" :options="topics" placeholder="Выберите тему"
     /></HkFormField>
     <HkFormField label="Следующий раздел"><HkSelect :options="[]" /></HkFormField>
+  </div>
+  <div v-else-if="kind === 'Note'" class="grid max-w-xl gap-4">
+    <HkNote title="Временный пароль">
+      Если вы вошли с временным паролем, Хикма попросит задать новый.
+    </HkNote>
+    <HkNote tone="info" role="status">Сессия истекла. Войдите снова.</HkNote>
+    <HkNote tone="success" role="status">Пароль изменён. Войдите с новым паролем.</HkNote>
+    <HkNote tone="warning" title="Проверьте поле">Комментарий обязателен.</HkNote>
+    <HkNote tone="danger" role="alert">Неверный email или пароль.</HkNote>
   </div>
   <template v-else-if="kind === 'Badge'">
     <HkBadge label="Черновик" />
