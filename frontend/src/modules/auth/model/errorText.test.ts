@@ -17,6 +17,23 @@ describe('auth error messages', () => {
       ),
     ).toBe('Неверный email или пароль.')
     expect(
+      authErrorMessage(
+        new ApiError({
+          reason: 'http',
+          statusCode: 401,
+          code: 'CURRENT_PASSWORD_INCORRECT',
+          messages: ['Current password is incorrect'],
+        }),
+        'change-password',
+      ),
+    ).toBe('Неверный текущий пароль.')
+    expect(
+      authErrorMessage(
+        new ApiError({ reason: 'http', statusCode: 401, messages: ['Unauthorized'] }),
+        'change-password',
+      ),
+    ).toBe('Сессия истекла. Войдите снова.')
+    expect(
       authErrorMessage(new ApiError({ reason: 'http', statusCode: 403, messages: ['Forbidden'] })),
     ).toBe('Недостаточно прав для выполнения действия.')
     expect(

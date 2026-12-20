@@ -60,6 +60,7 @@ export function ApiRoute(
     notFound?: boolean;
     authOnly?: boolean;
     login?: boolean;
+    currentPasswordError?: boolean;
   } = {},
 ) {
   const { created, ids = [], conflict, notFound, authOnly } = options;
@@ -86,15 +87,36 @@ export function ApiRoute(
     error(400, 'Invalid fields, parameters or calendar bounds'),
     ApiResponse({
       status: 401,
-      description: 'Missing, expired or revoked JWT, or invalid credentials',
+      description: options.currentPasswordError
+        ? 'Missing, expired or revoked JWT, or incorrect current password'
+        : 'Missing, expired or revoked JWT, or invalid credentials',
       type: ApiError,
-      example: options.login
+      ...(options.currentPasswordError
         ? {
-            statusCode: 401,
-            message: 'Invalid email or password',
-            error: 'Unauthorized',
+            examples: {
+              unauthorized: {
+                summary: 'Missing, expired or revoked JWT',
+                value: { statusCode: 401, message: 'Unauthorized' },
+              },
+              currentPassword: {
+                summary: 'Current password is incorrect',
+                value: {
+                  statusCode: 401,
+                  code: 'CURRENT_PASSWORD_INCORRECT',
+                  message: 'Current password is incorrect',
+                },
+              },
+            },
           }
-        : { statusCode: 401, message: 'Unauthorized' },
+        : {
+            example: options.login
+              ? {
+                  statusCode: 401,
+                  message: 'Invalid email or password',
+                  error: 'Unauthorized',
+                }
+              : { statusCode: 401, message: 'Unauthorized' },
+          }),
     }),
     ...(!authOnly
       ? [

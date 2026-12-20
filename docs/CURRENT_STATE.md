@@ -1,6 +1,6 @@
 # Current State
 
-Last updated: 2026-12-18
+Last updated: 2026-12-20
 
 ## Implemented
 
@@ -23,6 +23,7 @@ Last updated: 2026-12-18
 - JWT login, current-user endpoint, and authenticated password change.
 - JWT validation reloads active user state and current roles from the database.
 - Stage 1.1 enforces temporary-password restrictions and rejects stale or unversioned JWTs. Password changes, resets and blocks revoke sessions. Migration `1797379200000-AuthTokenVersion` adds the version counter.
+- `POST /auth/change-password` returns 401 `CURRENT_PASSWORD_INCORRECT` only for a wrong current password; missing, expired or revoked tokens and concurrent version conflicts stay generic 401 responses. Swagger and the OpenAPI snapshot document both cases.
 - Typed role decorator and role guard.
 
 ### Users

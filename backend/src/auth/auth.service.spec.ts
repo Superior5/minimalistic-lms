@@ -5,6 +5,7 @@ import { RoleCode } from '../users/constants/role-code.enum';
 import { User } from '../users/entities/user.entity';
 import { UsersService } from '../users/users.service';
 import { AuthService } from './auth.service';
+import { SessionUser } from './interfaces/authenticated-user.interface';
 import { PasswordService } from './password.service';
 
 describe('AuthService', () => {
@@ -89,5 +90,57 @@ describe('AuthService', () => {
     await expect(
       service.login({ email: user.email, password: 'correct password' }),
     ).rejects.toThrow(new UnauthorizedException('Invalid email or password'));
+  });
+
+  describe('changePassword', () => {
+    const sessionUser: SessionUser = {
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      middleName: null,
+      isActive: true,
+      mustChangePassword: false,
+      roles: [RoleCode.ADMIN],
+      tokenVersion: 0,
+    };
+    const dto = {
+      currentPassword: 'wrong password',
+      newPassword: 'new password',
+    };
+
+    it('returns a stable code for an incorrect current password', async () => {
+      usersService.findByIdForAuthentication.mockResolvedValue(user);
+      passwordService.verify.mockResolvedValue(false);
+
+      const error = (await service
+        .changePassword(sessionUser, dto)
+        .catch((err: unknown) => err)) as UnauthorizedException;
+
+      expect(error).toBeInstanceOf(UnauthorizedException);
+      expect(error.getStatus()).toBe(401);
+      expect(error.getResponse()).toEqual({
+        statusCode: 401,
+        code: 'CURRENT_PASSWORD_INCORRECT',
+        message: 'Current password is incorrect',
+      });
+      expect(usersService.updatePassword).not.toHaveBeenCalled();
+    });
+
+    it('keeps a generic 401 when the authenticated user is missing', async () => {
+      usersService.findByIdForAuthentication.mockResolvedValue(null);
+
+      const error = (await service
+        .changePassword(sessionUser, dto)
+        .catch((err: unknown) => err)) as UnauthorizedException;
+
+      expect(error).toBeInstanceOf(UnauthorizedException);
+      expect(error.getStatus()).toBe(401);
+      expect(error.getResponse()).toEqual({
+        statusCode: 401,
+        message: 'Unauthorized',
+      });
+      expect(passwordService.verify).not.toHaveBeenCalled();
+    });
   });
 });

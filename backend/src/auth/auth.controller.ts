@@ -42,7 +42,7 @@ export class AuthController {
   @ApiRoute(
     'Any authenticated account — change the password, revoke all tokens and log in again',
     PasswordChanged,
-    { created: true, authOnly: true },
+    { created: true, authOnly: true, currentPasswordError: true },
   )
   @UseGuards(JwtAuthGuard)
   @AllowTemporaryPassword()

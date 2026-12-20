@@ -7,14 +7,14 @@ See [API client and session](ARCHITECTURE.md#api-client-and-session) and
 
 ## Implemented
 
-| Stage | Available in this checkout                                                                                                                                                                                                                                                                                                |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| F0    | One Russian route at /, isolated application providers, public configuration validation, Tailwind and checks.                                                                                                                                                                                                             |
-| F0.1  | Agent instructions, four repository skills, local browser CLI and review policy.                                                                                                                                                                                                                                          |
-| F1    | [Foundations](design-system/README.md), Paper and Night, local fonts, logo, loader, favicon and six stories.                                                                                                                                                                                                              |
-| F1.1  | [15 Hikma UI families](design-system/components.md), 15 interactive stories, form controls, portals, notification queues and [motion rules](design-system/motion.md).                                                                                                                                                     |
-| F1.2  | [Three fullscreen stories](design-system/README.md#f12-screen-review), original SVG covers, local interaction examples and browser checks. The catalog contains 25 stories after the F2.1 HkNote addition.                                                                                                                |
-| F2    | Generated [OpenAPI types](../../frontend/src/shared/api/openapi.d.ts), typed client, Pinia session coordinator, token-only localStorage with cross-tab sync, focus `/auth/me`, explicit unconfigured/offline states, centralized error policy and forced password flow.                                                   |
+| Stage | Available in this checkout                                                                                                                                                                                                                                                                                                                               |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F0    | One Russian route at /, isolated application providers, public configuration validation, Tailwind and checks.                                                                                                                                                                                                                                            |
+| F0.1  | Agent instructions, four repository skills, local browser CLI and review policy.                                                                                                                                                                                                                                                                         |
+| F1    | [Foundations](design-system/README.md), Paper and Night, local fonts, logo, loader, favicon and six stories.                                                                                                                                                                                                                                             |
+| F1.1  | [15 Hikma UI families](design-system/components.md), 15 interactive stories, form controls, portals, notification queues and [motion rules](design-system/motion.md).                                                                                                                                                                                    |
+| F1.2  | [Three fullscreen stories](design-system/README.md#f12-screen-review), original SVG covers, local interaction examples and browser checks. The catalog contains 25 stories after the F2.1 HkNote addition.                                                                                                                                               |
+| F2    | Generated [OpenAPI types](../../frontend/src/shared/api/openapi.d.ts), typed client, Pinia session coordinator, token-only localStorage with cross-tab sync, focus `/auth/me`, explicit unconfigured/offline states, centralized error policy and forced password flow.                                                                                  |
 | F2.1  | Russian `/login` and `/change-password` screens built with Hikma UI, `HkNote`, `HikmaBackdrop`, validation, loading/error/retry states, cancel/logout and fresh-login notice after password change. Login now uses one random interactive illustration, a neutral engraved divider, local theme and motion controls and a temporary-password disclosure. |
 
 Use the [public Storybook](https://hikma-storybook.opendeploy.ru/) as an additional
@@ -49,8 +49,9 @@ No visual baselines exist. Creating or updating them requires explicit approval.
   business screen yet; those belong to F3, F3.1 and later stages.
 - There is no refresh token or server logout endpoint; local logout clears the token,
   Pinia state and Vue Query cache. The token lives in localStorage and remains exposed
-  to same-origin script execution. The backend request for a stable password-change
-  error code is still pending; the temporary `/auth/me` probe is active.
+  to same-origin script execution. Password change uses the backend-owned
+  `CURRENT_PASSWORD_INCORRECT` code for a wrong current password; all other 401
+  responses clear the session.
 - [Backend Stage 3.1](../CURRENT_STATE.md#stage-31--frontend-integration-readiness)
   verified local CORS. Production proxy behavior and CORS ownership need verification.
 - Chromium checks do not establish cross-browser support or accessibility conformance.

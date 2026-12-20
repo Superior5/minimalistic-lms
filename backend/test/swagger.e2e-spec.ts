@@ -55,6 +55,27 @@ describe('OpenAPI', () => {
           },
         },
       });
+      expect(
+        doc.paths['/auth/change-password'].post?.responses[401],
+      ).toMatchObject({
+        content: {
+          'application/json': {
+            schema: { $ref: '#/components/schemas/ApiError' },
+            examples: {
+              currentPassword: {
+                value: {
+                  statusCode: 401,
+                  code: 'CURRENT_PASSWORD_INCORRECT',
+                  message: 'Current password is incorrect',
+                },
+              },
+              unauthorized: {
+                value: { statusCode: 401, message: 'Unauthorized' },
+              },
+            },
+          },
+        },
+      });
       expect(doc.components?.securitySchemes?.bearer).toMatchObject({
         type: 'http',
         scheme: 'bearer',

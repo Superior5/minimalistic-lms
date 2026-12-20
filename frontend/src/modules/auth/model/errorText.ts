@@ -15,7 +15,10 @@ export function authErrorMessage(
   if (error.reason === 'aborted') return ''
   if (error.statusCode === 400) return error.messages.join(' ') || 'Проверьте введённые данные.'
   if (error.statusCode === 401) {
-    return context === 'login' ? 'Неверный email или пароль.' : 'Неверный текущий пароль.'
+    if (context === 'login') return 'Неверный email или пароль.'
+    return error.code === 'CURRENT_PASSWORD_INCORRECT'
+      ? 'Неверный текущий пароль.'
+      : 'Сессия истекла. Войдите снова.'
   }
   if (error.statusCode === 403) {
     return error.code === 'PASSWORD_CHANGE_REQUIRED'

@@ -86,14 +86,20 @@ export class AuthService {
     const user = await this.usersService.findByIdForAuthentication(
       authenticatedUser.id,
     );
+    if (!user) {
+      throw new UnauthorizedException();
+    }
     if (
-      !user ||
       !(await this.passwordService.verify(
         user.passwordHash,
         dto.currentPassword,
       ))
     ) {
-      throw new UnauthorizedException('Current password is incorrect');
+      throw new UnauthorizedException({
+        statusCode: 401,
+        code: 'CURRENT_PASSWORD_INCORRECT',
+        message: 'Current password is incorrect',
+      });
     }
 
     const passwordHash = await this.passwordService.hash(dto.newPassword);

@@ -10,7 +10,7 @@ DTO validation strips no data silently: unknown fields are rejected. UUID path p
 
 - `POST /auth/login` — public; accepts email/password and returns access token plus safe user data. Invalid email and password share the same error.
 - `GET /auth/me` — bearer JWT; returns current database-backed user identity and roles.
-- `POST /auth/change-password` — bearer JWT; accepts current password and a new password of at least 8 characters.
+- `POST /auth/change-password` — bearer JWT; accepts current password and a new password of at least 8 characters. An incorrect current password returns 401 with `code: "CURRENT_PASSWORD_INCORRECT"` and keeps the session valid. Missing, expired, invalid or revoked JWTs and concurrent password-version conflicts return 401 without that code; clear the session on those responses.
 
 ### `/admin/*`
 

@@ -3090,18 +3090,12 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            /** @description Missing, expired or revoked JWT, or incorrect current password */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "message": "Unauthorized",
-                     *       "statusCode": 401
-                     *     }
-                     */
                     "application/json": components["schemas"]["ApiError"];
                 };
             };

@@ -157,6 +157,29 @@ describe('LMS API (e2e)', () => {
       /tokenVersion|passwordHash|deletedAt|temporaryPassword/,
     );
     const newPassword = randomUUID();
+    const wrongCurrentPassword = await http
+      .post('/auth/change-password')
+      .set('Authorization', token)
+      .send({ currentPassword: 'wrong-password', newPassword })
+      .expect(401);
+    expect(wrongCurrentPassword.body).toEqual({
+      statusCode: 401,
+      code: 'CURRENT_PASSWORD_INCORRECT',
+      message: 'Current password is incorrect',
+    });
+    await http.get('/auth/me').set('Authorization', token).expect(200);
+    const expired = app
+      .get(JwtService)
+      .sign(
+        { sub: id, version: 0, exp: Math.floor(Date.now() / 1000) - 60 },
+        { secret: process.env.JWT_SECRET },
+      );
+    const expiredChange = await http
+      .post('/auth/change-password')
+      .set('Authorization', 'Bearer ' + expired)
+      .send({ currentPassword: temporaryPassword, newPassword })
+      .expect(401);
+    expect(expiredChange.body).not.toHaveProperty('code');
     const attempts = await Promise.all(
       [1, 2].map(() =>
         http
@@ -167,6 +190,12 @@ describe('LMS API (e2e)', () => {
     );
     expect(attempts.map((r) => r.status).sort()).toEqual([201, 401]);
     await http.get('/auth/me').set('Authorization', token).expect(401);
+    const revokedChange = await http
+      .post('/auth/change-password')
+      .set('Authorization', token)
+      .send({ currentPassword: newPassword, newPassword: randomUUID() })
+      .expect(401);
+    expect(revokedChange.body).not.toHaveProperty('code');
     const normal = await login(email, newPassword);
     await http.get(teachers).set('Authorization', normal).expect(403);
     const me = await http

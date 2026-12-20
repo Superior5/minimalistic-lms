@@ -7,7 +7,8 @@ Status: Accepted
 The browser client needs to consume the backend-owned OpenAPI contract, keep a
 bearer-token session across reloads and tabs, and enforce the temporary-password
 restriction without approving server rules on the client. The backend has no refresh
-or server logout endpoint and can return an ambiguous 401 during password change.
+or server logout endpoint and must distinguish a wrong current password from an
+invalid session during password change.
 
 ## Decision
 
@@ -24,12 +25,12 @@ Local logout, cancellation and session expiry abort active requests and clear Vu
 Query. Cancelling a forced change is a local logout. A successful change discards the
 revoked token, clears the session and requires a fresh login.
 
-Handle 401 on password change by probing GET /auth/me with the same token: 200 means
-the current password was wrong and keeps the session; 401 clears it. Request a
-stable backend error code to replace this fallback. Use one error policy: 403 with
-PASSWORD_CHANGE_REQUIRED enters the restricted state, other 403 responses keep the
-session, validation responses surface message text, network failures preserve the
-session, and unknown codes fall back by status.
+Handle 401 on password change by its stable `CURRENT_PASSWORD_INCORRECT` code: keep
+the session and show a current-password field error for that code; any other 401
+clears the session and requires a fresh login. Never match response prose. Use one
+error policy: 403 with PASSWORD_CHANGE_REQUIRED enters the restricted state, other
+403 responses keep the session, validation responses surface message text, network
+failures preserve the session, and unknown codes fall back by status.
 
 When VITE_API_BASE_URL is absent, expose an explicit unconfigured state instead of
 guessing a localhost URL. Generate tracked TypeScript definitions into
@@ -43,7 +44,7 @@ npm ci installs.
 ## Consequences
 
 The token is still exposed to same-origin script execution and survives browser
-restarts in localStorage. Every focus return may produce one /auth/me request. The
-temporary /auth/me probe and the backend error-code request are explicit contract
-follow-ups. New modules must reuse the shared API client and session error policy
+restarts in localStorage. Every focus return may produce one /auth/me request.
+Password-change failures rely on the stable backend error code and need no extra
+session probe. New modules must reuse the shared API client and session error policy
 instead of inventing authentication or endpoints.

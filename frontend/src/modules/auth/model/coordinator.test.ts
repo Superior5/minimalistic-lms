@@ -331,7 +331,7 @@ describe('auth coordinator', () => {
     expect(queryClient.getQueryData(['private-data'])).toBeUndefined()
   })
 
-  it('uses me to distinguish a wrong current password from an invalid session', async () => {
+  it('keeps the session for CURRENT_PASSWORD_INCORRECT without an extra me probe', async () => {
     window.localStorage.setItem(AUTH_TOKEN_KEY, 'restricted-token')
     let meCalls = 0
     server.use(
@@ -341,7 +341,11 @@ describe('auth coordinator', () => {
       }),
       http.post(API + '/auth/change-password', () =>
         HttpResponse.json(
-          { statusCode: 401, message: 'Current password is incorrect' },
+          {
+            statusCode: 401,
+            code: 'CURRENT_PASSWORD_INCORRECT',
+            message: 'Current password is incorrect',
+          },
           { status: 401 },
         ),
       ),
@@ -351,33 +355,34 @@ describe('auth coordinator', () => {
     expect(meCalls).toBe(1)
     await expect(auth.changePassword('wrong-pass', 'new-pass-123')).rejects.toMatchObject({
       statusCode: 401,
+      code: 'CURRENT_PASSWORD_INCORRECT',
       field: 'currentPassword',
     })
-    expect(meCalls).toBe(2)
+    expect(meCalls).toBe(1)
     expect(store.status).toBe('password-change-required')
     expect(window.localStorage.getItem(AUTH_TOKEN_KEY)).toBe('restricted-token')
   })
 
-  it('clears the session when both change-password and me reject the token', async () => {
+  it('clears the session on generic change-password unauthorized without probing me', async () => {
     window.localStorage.setItem(AUTH_TOKEN_KEY, 'revoked-token')
-    let invalidated = false
+    let meCalls = 0
     server.use(
-      http.get(API + '/auth/me', () =>
-        invalidated
-          ? HttpResponse.json({ statusCode: 401, message: 'Unauthorized' }, { status: 401 })
-          : HttpResponse.json(identity({ mustChangePassword: true })),
-      ),
+      http.get(API + '/auth/me', () => {
+        meCalls += 1
+        return HttpResponse.json(identity({ mustChangePassword: true }))
+      }),
       http.post(API + '/auth/change-password', () =>
         HttpResponse.json({ statusCode: 401, message: 'Unauthorized' }, { status: 401 }),
       ),
     )
     const auth = create()
     await auth.initialize()
-    invalidated = true
+    expect(meCalls).toBe(1)
     await expect(auth.changePassword('temporary-pass', 'new-pass-123')).rejects.toMatchObject({
       statusCode: 401,
       sessionExpired: true,
     })
+    expect(meCalls).toBe(1)
     expect(store.status).toBe('anonymous')
     expect(store.notice).toBe('session-expired')
     expect(window.localStorage.getItem(AUTH_TOKEN_KEY)).toBeNull()

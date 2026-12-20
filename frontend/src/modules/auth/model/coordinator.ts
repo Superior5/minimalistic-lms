@@ -239,29 +239,6 @@ export function createAuthCoordinator(options: AuthCoordinatorOptions): AuthCoor
     )
   }
 
-  async function handleChangePasswordUnauthorized(
-    error: ApiError,
-    snapshot: Snapshot,
-  ): Promise<never> {
-    if (!api) throw unconfiguredApiError()
-    let identity: IdentityView
-    try {
-      identity = await api.me(snapshot.token)
-    } catch (probeError) {
-      if (probeError instanceof ApiError) {
-        if (probeError.reason === 'aborted') throw probeError
-        if (probeError.statusCode === 401) {
-          await expireSession(snapshot)
-          throw withApiErrorContext(error, { sessionExpired: true })
-        }
-      }
-      throw probeError
-    }
-    if (!isCurrent(snapshot)) throw abortedError()
-    applyIdentity(identity)
-    throw withApiErrorContext(error, { field: 'currentPassword' })
-  }
-
   async function changePassword(currentPassword: string, newPassword: string): Promise<string> {
     if (!api) throw unconfiguredApiError()
     const token = currentToken
@@ -278,7 +255,13 @@ export function createAuthCoordinator(options: AuthCoordinatorOptions): AuthCoor
       if (!isCurrent(snapshot)) throw abortedError()
       if (error instanceof ApiError) {
         if (error.reason === 'aborted') throw error
-        if (error.statusCode === 401) return handleChangePasswordUnauthorized(error, snapshot)
+        if (error.statusCode === 401) {
+          if (error.code === 'CURRENT_PASSWORD_INCORRECT') {
+            throw withApiErrorContext(error, { field: 'currentPassword' })
+          }
+          await expireSession(snapshot)
+          throw withApiErrorContext(error, { sessionExpired: true })
+        }
       }
       throw error
     }

@@ -145,14 +145,18 @@ test('cancelling a forced password change clears the token without saving', asyn
   ).toEqual([])
 })
 
-test('wrong current password stays on the change screen after the me fallback', async ({
+test('wrong current password stays on the change screen using the stable error code', async ({
   page,
 }) => {
   const api = await mockApi(page)
   api.on('GET', '/auth/me', () => ({ body: identity() }))
   api.on('POST', '/auth/change-password', () => ({
     status: 401,
-    body: { statusCode: 401, message: 'Current password is incorrect' },
+    body: {
+      statusCode: 401,
+      code: 'CURRENT_PASSWORD_INCORRECT',
+      message: 'Current password is incorrect',
+    },
   }))
   await openRestricted(page)
 
@@ -165,7 +169,7 @@ test('wrong current password stays on the change screen after the me fallback', 
   expect(await page.evaluate((key) => window.localStorage.getItem(key), TOKEN_KEY)).toBe(
     'restricted-token',
   )
-  expect(api.calls.filter((call) => call.path === '/auth/me')).toHaveLength(2)
+  expect(api.calls.filter((call) => call.path === '/auth/me')).toHaveLength(1)
 })
 
 test('revoked token during password change clears the session and returns to login', async ({

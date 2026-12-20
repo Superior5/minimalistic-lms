@@ -4738,16 +4738,29 @@
           "401": {
             "content": {
               "application/json": {
-                "example": {
-                  "message": "Unauthorized",
-                  "statusCode": 401
+                "examples": {
+                  "currentPassword": {
+                    "summary": "Current password is incorrect",
+                    "value": {
+                      "code": "CURRENT_PASSWORD_INCORRECT",
+                      "message": "Current password is incorrect",
+                      "statusCode": 401
+                    }
+                  },
+                  "unauthorized": {
+                    "summary": "Missing, expired or revoked JWT",
+                    "value": {
+                      "message": "Unauthorized",
+                      "statusCode": 401
+                    }
+                  }
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
-            "description": "Missing, expired or revoked JWT, or invalid credentials"
+            "description": "Missing, expired or revoked JWT, or incorrect current password"
           }
         },
         "security": [
