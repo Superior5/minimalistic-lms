@@ -17,7 +17,7 @@ Keep raw --hk-ref-* values behind semantic --hk-* aliases. Use these aliases or
 The document defaults to paper. Set data-theme="paper" or data-theme="night" on html
 or a local container to change colors and color-scheme together. The preview decorator
 applies the selected global on each render. Both local palettes stay visible for comparison.
-There is no application theme picker, automatic switching or persistence.
+Login has a page-local theme switch. There is no global picker, automatic switching or persistence.
 
 Expand each contrast list to inspect 49 pairs calculated from computed CSS. Text needs
 4.5:1 and meaningful outlines 3:1 before rounding. Use border-control on inputs,
@@ -76,9 +76,11 @@ success or failure. Keep navigation independent of animation and show known prog
 [HikmaBackdrop](../../../frontend/src/shared/brand/HikmaBackdrop.vue) is a decorative,
 aria-hidden seven-leaf watermark for public page backgrounds. Keep it behind positioned
 content, outside text hit areas; it enters once with the panel timing and stays static
-when reduced motion is requested. The login page enables its approved ambient and
-fine-pointer mode with a visible `Движение фона` switch; other public screens keep it
-static.
+when reduced motion is requested. The password-change page keeps this watermark.
+Login uses the [shared illustrations](../../../frontend/src/shared/artwork/) instead.
+At desktop widths a neutral 36px engraved strip separates the warm illustration from
+the form. At 53rem and narrower the artwork sits above the form without a divider.
+Selection is random on mount with no caption, manual navigation or timed rotation.
 
 ## [Движение](http://127.0.0.1:6006/?path=/story/foundations--motion)
 
@@ -118,11 +120,11 @@ experimental. Retain the visual direction and evaluate product workflows separat
 
 ### SVG cover rules
 
-The [original files](../../../frontend/stories/screens/artwork/) and
+The [original files](../../../frontend/src/shared/artwork/) and
 [Vue adapter](../../../frontend/stories/screens/HikmaCover.vue) are checked in.
 No external archive is needed. Keep the complete 8:5 viewBox and warm print palette in
 both themes. Put the course title and topic outside the decorative, aria-hidden SVG.
-Keep the button as the focus target.
+In Storybook keep the course button as the focus target. Login artwork is decorative.
 
 Only reviewed local SVG imports from the fixed map may reach v-html. Never inject markup
 from application data. Namespace IDs, references and animation names per instance.

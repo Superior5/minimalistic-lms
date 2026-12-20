@@ -1,12 +1,11 @@
 import { createRouter, type RouterHistory, type RouteRecordRaw } from 'vue-router'
 import type { AuthCoordinator, AuthStore } from '@/modules/auth'
 import ChangePasswordPage from '@/pages/auth/ChangePasswordPage.vue'
-import LoginPage from '@/pages/auth/LoginPage.vue'
 import HomePage from '@/pages/common/HomePage.vue'
 
 export const routes: RouteRecordRaw[] = [
   { path: '/', name: 'home', component: HomePage },
-  { path: '/login', name: 'login', component: LoginPage },
+  { path: '/login', name: 'login', component: () => import('@/pages/auth/LoginPage.vue') },
   { path: '/change-password', name: 'change-password', component: ChangePasswordPage },
 ]
 

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="128" viewBox="0 -12 36 128" preserveAspectRatio="none">
+  <defs>
+    <!-- Engraving adapted from the architecture illustration. -->
+    <g id="leaf" stroke="currentColor" fill="none">
+      <path d="M1 0C-22 -15 -44 -15 -69 1C-49 12 -23 20 1 0Z" stroke-width="2.4"/>
+      <path d="M0 0Q-25 3 -67 1" stroke-width="1.2"/>
+      <path d="M-2 1l-3.6 -3.6M-2 1l-4.6 2.8 M-6 1l-5.1 -5.1M-6 1l-6.1 4.3 M-10 1l-6.6 -6.6M-10 1l-7.6 5.8 M-14 1l-7.8 -7.8M-14 1l-8.8 7 M-18 1l-8.8 -8.8M-18 1l-9.8 8 M-22 1l-9.4 -9.4M-22 1l-10.4 8.6 M-26 1l-9.8 -9.8M-26 1l-10.8 9 M-30 1l-9.8 -9.8M-30 1l-10.8 9 M-34 1l-9.4 -9.4M-34 1l-10.4 8.6 M-38 1l-8.8 -8.8M-38 1l-9.8 8 M-42 1l-7.8 -7.8M-42 1l-8.8 7 M-46 1l-6.6 -6.6M-46 1l-7.6 5.8 M-50 1l-5.1 -5.1M-50 1l-6.1 4.3 M-54 1l-3.6 -3.6M-54 1l-4.6 2.8" stroke-width="1.25"/>
+    </g>
+    <g id="sprig">
+      <path
+        d="M18 64 Q15 53 18 42 T18 19"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1"
+      />
+      <use href="#leaf" transform="translate(17 57) rotate(59) scale(.30)" />
+      <use
+        href="#leaf"
+        transform="translate(17 48) scale(-1 1) rotate(55) scale(.30)"
+      />
+      <use href="#leaf" transform="translate(19 36) rotate(51) scale(.26)" />
+      <use
+        href="#leaf"
+        transform="translate(19 29) scale(-1 1) rotate(55) scale(.22)"
+      />
+    </g>
+    <path id="star" d="M0 -15C1 -4 3 -1 11 0C3 1 1 4 0 15C-1 4 -3 1 -11 0C-3 -1 -1 -4 0 -15Z"/>
+  </defs>
+  <use href="#sprig"/>
+  <use href="#sprig" transform="rotate(180 18 64)"/>
+  <use href="#star" transform="translate(18 0) scale(.62)"/>
+  <circle cx="18" cy="14" r="1.25"/>
+  <circle cx="18" cy="114" r="1.25"/>
+  <circle cx="18" cy="64" r="1.8"/>
+</svg>

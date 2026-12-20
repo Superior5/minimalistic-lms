@@ -15,7 +15,7 @@ See [API client and session](ARCHITECTURE.md#api-client-and-session) and
 | F1.1  | [15 Hikma UI families](design-system/components.md), 15 interactive stories, form controls, portals, notification queues and [motion rules](design-system/motion.md).                                                                                                                                                     |
 | F1.2  | [Three fullscreen stories](design-system/README.md#f12-screen-review), original SVG covers, local interaction examples and browser checks. The catalog contains 25 stories after the F2.1 HkNote addition.                                                                                                                |
 | F2    | Generated [OpenAPI types](../../frontend/src/shared/api/openapi.d.ts), typed client, Pinia session coordinator, token-only localStorage with cross-tab sync, focus `/auth/me`, explicit unconfigured/offline states, centralized error policy and forced password flow.                                                   |
-| F2.1  | Russian `/login` and `/change-password` screens built with Hikma UI, `HkNote`, `HikmaBackdrop`, validation, loading/error/retry states, cancel/logout and fresh-login notice after password change. The login backdrop supports approved ambient/pointer motion with a `Движение фона` switch and reduced-motion default. |
+| F2.1  | Russian `/login` and `/change-password` screens built with Hikma UI, `HkNote`, `HikmaBackdrop`, validation, loading/error/retry states, cancel/logout and fresh-login notice after password change. Login now uses one random interactive illustration, a neutral engraved divider, local theme and motion controls and a temporary-password disclosure. |
 
 Use the [public Storybook](https://hikma-storybook.opendeploy.ru/) as an additional
 visual reference. Its revision may differ. Use repository code and documentation for
@@ -62,19 +62,20 @@ TypeScript 6.0.3; [frontend/.npmrc](../../frontend/.npmrc) enables legacy peer r
 so pinned `npm ci` remains reproducible. Review the deprecated lucide-vue-next package and
 the Vue Test Utils → js-beautify → glob chain separately. An earlier local audit reported
 five moderate development findings and none with `--omit=dev`. Recheck before dependency
-work. Storybook warns about large iframe and axe bundles. Keep catalog assets out of the
-application build.
+work. Storybook warns about large iframe and axe bundles. Keep demo-only fixtures out of the
+application build. The login route shares the three approved SVGs with the catalog.
 
 ## Last local verification
 
 - F2/F2.1 on macOS arm64 with Node 24.24.0, npm 11.21.3 and Playwright Chromium 1.66:
-  `npm run check` passed format, lint, `api:check`, type check, 16 Vitest files / 87 tests
-  and the Vite build. `npm run test:e2e` passed 13 browser tests (2 home smoke and 11 auth
-  scenarios, including login backdrop motion, reduced-motion opt-in and paper/night review
+  `npm run check` passed format, lint, `api:check`, type check, 17 Vitest files / 90 tests
+  and the Vite build. `npm run test:e2e` passed 14 browser tests (2 home smoke and 12 auth
+  scenarios, including login illustration motion, reduced-motion opt-in and paper/night review
   viewports). `npm run build-storybook` passed with 25 stories; `npm run test:foundations`
   passed 8 tests and `npm run test:components` passed 34 tests.
-  Temporary screenshots of login and change-password were inspected in paper/night at
-  1440×900 and 390×844. No baselines were created; human visual approval remains separate.
+  Login was inspected in both themes at all seven review sizes with reduced motion.
+  All three illustrations were checked at 1366×768 with pointer movement and form focus.
+  No baselines were created.
 - F1.2 previously passed 53 Vitest tests, 2 application browser tests, 8 Foundations tests
   and 34 component suite tests; its screen subset passed after the contents highlight fix.
 - M0 is documentation-only. Node 24.24.0 and npm 11.21.3 matched

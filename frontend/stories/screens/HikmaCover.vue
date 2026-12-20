@@ -1,19 +1,14 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, useId } from 'vue'
-import architecture from './artwork/architecture.svg?raw'
-import botanical from './artwork/botanical-atlas.svg?raw'
-import computation from './artwork/computation.svg?raw'
+import { artworkSvg, type ArtworkName } from '../../src/shared/artwork'
 
-const artwork = { architecture, 'botanical-atlas': botanical, computation }
 const props = defineProps<{
-  name: keyof typeof artwork
+  name: ArtworkName
   mode: 'interactive' | 'ambient' | 'static'
   phase: number
 }>()
 const uid = useId()
-const svg = computed(() =>
-  artwork[props.name].replace(/hk(?:arc|bot|cpu)-/g, (prefix) => prefix + uid + '-'),
-)
+const svg = computed(() => artworkSvg(props.name, uid))
 const host = ref<HTMLElement>()
 const visible = ref(false)
 let observer: IntersectionObserver

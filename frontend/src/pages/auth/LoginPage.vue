@@ -1,6 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { AuthLayout, LoginForm, useAuth } from '@/modules/auth'
+import { onUnmounted, ref, useId } from 'vue'
+import { RouterLink } from 'vue-router'
+import { ChevronDown, Moon, Sun } from 'lucide-vue-next'
+import { LoginForm, useAuth } from '@/modules/auth'
+import LoginIllustration from './LoginIllustration.vue'
+import HikmaLogo from '@/shared/brand/HikmaLogo.vue'
+import { HkIconButton } from '@/shared/ui/icon-button'
 import HikmaLoader from '@/shared/brand/HikmaLoader.vue'
 import { prefersReducedMotion } from '@/shared/config/motion'
 import { HkButton } from '@/shared/ui/button'
@@ -10,6 +15,22 @@ import { HkSwitch } from '@/shared/ui/switch'
 const { state, retry, logout } = useAuth()
 const motionEnabled = ref(!prefersReducedMotion())
 const formFocused = ref(false)
+const hintId = useId()
+const showHint = ref(false)
+const theme = ref<'paper' | 'night'>()
+const compact = window.matchMedia?.('(max-width: 53rem)')
+const narrow = ref(compact?.matches)
+function updateWidth(event: MediaQueryListEvent) {
+  narrow.value = event.matches
+}
+compact?.addEventListener('change', updateWidth)
+onUnmounted(() => compact?.removeEventListener('change', updateWidth))
+const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+function updateMotion(event: MediaQueryListEvent) {
+  motionEnabled.value = !event.matches
+}
+reducedMotion?.addEventListener('change', updateMotion)
+onUnmounted(() => reducedMotion?.removeEventListener('change', updateMotion))
 
 function onFocusOut(event: FocusEvent) {
   const next = event.relatedTarget
@@ -19,47 +40,221 @@ function onFocusOut(event: FocusEvent) {
 </script>
 
 <template>
-  <AuthLayout
-    title="Вход"
-    description="Войдите, чтобы продолжить работу в Хикме."
-    note-title="Временный пароль"
-    note="Если вы вошли с временным паролем, Хикма попросит задать новый."
-    :animated="motionEnabled"
-    :quiet="formFocused"
-    layered
-  >
-    <template #header-actions>
-      <HkSwitch v-model="motionEnabled" label="Движение фона" />
-    </template>
-
-    <div @focusin="formFocused = true" @focusout="onFocusOut">
-      <HkNote v-if="state.notice === 'password-changed'" tone="success" role="status" class="mb-5">
-        Пароль изменён. Войдите с новым паролем.
-      </HkNote>
-      <HkNote v-else-if="state.notice === 'session-expired'" tone="info" role="status" class="mb-5">
-        Сессия истекла. Войдите снова.
-      </HkNote>
-
-      <div v-if="state.status === 'unconfigured'" role="status" class="space-y-3">
-        <h2 class="hk-section text-heading">API не настроен</h2>
-        <p class="hk-body text-muted-ink">
-          Приложение запущено без адреса API. Обратитесь к администратору или укажите
-          <code class="hk-code rounded-control px-1">VITE_API_BASE_URL</code> перед сборкой.
-        </p>
+  <div class="spread" :data-theme="theme">
+    <header>
+      <RouterLink
+        to="/"
+        :data-theme="narrow ? undefined : 'paper'"
+        class="signature hk-trigger rounded-control"
+        aria-label="Хикма — на главную"
+      >
+        <HikmaLogo horizontal label="" class="hk-hover" />
+      </RouterLink>
+      <div class="tools">
+        <HkSwitch v-model="motionEnabled" label="Движение" />
+        <HkIconButton
+          :label="theme === 'night' ? 'Светлая тема' : 'Тёмная тема'"
+          @click="theme = theme === 'night' ? 'paper' : 'night'"
+        >
+          <Sun v-if="theme === 'night'" /><Moon v-else />
+        </HkIconButton>
       </div>
-      <div v-else-if="state.status === 'offline'" role="alert" class="space-y-4">
-        <h2 class="hk-section text-heading">Нет связи с сервером</h2>
-        <p class="hk-body text-muted-ink">
-          Не удалось проверить сохранённую сессию. Проверьте подключение и повторите попытку.
-        </p>
-        <div class="flex flex-wrap gap-3">
-          <HkButton type="button" @click="retry">Повторить</HkButton>
-          <HkButton type="button" variant="secondary" @click="logout()">Выйти</HkButton>
+    </header>
+    <LoginIllustration :animated="motionEnabled" :quiet="formFocused" />
+    <div class="binding" aria-hidden="true"></div>
+    <main>
+      <div class="entry" @focusin="formFocused = true" @focusout="onFocusOut">
+        <h1 class="hk-display text-heading">Вход в Хикму</h1>
+        <HkNote
+          v-if="state.notice === 'password-changed'"
+          tone="success"
+          role="status"
+          class="mb-5"
+        >
+          Пароль изменён. Войдите с новым паролем.
+        </HkNote>
+        <HkNote
+          v-else-if="state.notice === 'session-expired'"
+          tone="info"
+          role="status"
+          class="mb-5"
+        >
+          Сессия истекла. Войдите снова.
+        </HkNote>
+
+        <div v-if="state.status === 'unconfigured'" role="status" class="space-y-3">
+          <h2 class="hk-section text-heading">API не настроен</h2>
+          <p class="hk-body text-muted-ink">
+            Приложение запущено без адреса API. Обратитесь к администратору или укажите
+            <code class="hk-code rounded-control px-1">VITE_API_BASE_URL</code> перед сборкой.
+          </p>
         </div>
+        <div v-else-if="state.status === 'offline'" role="alert" class="space-y-4">
+          <h2 class="hk-section text-heading">Нет связи с сервером</h2>
+          <p class="hk-body text-muted-ink">
+            Не удалось проверить сохранённую сессию. Проверьте подключение и повторите попытку.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <HkButton type="button" @click="retry">Повторить</HkButton>
+            <HkButton type="button" variant="secondary" @click="logout()">Выйти</HkButton>
+          </div>
+        </div>
+        <HikmaLoader v-else-if="state.status === 'checking'" label="Проверяем сессию…" />
+        <template v-else-if="state.status === 'anonymous'">
+          <LoginForm />
+          <div class="help">
+            <button
+              type="button"
+              class="rounded-control"
+              :aria-expanded="showHint"
+              :aria-controls="hintId"
+              @click="showHint = !showHint"
+            >
+              У меня временный пароль <ChevronDown :size="17" aria-hidden="true" />
+            </button>
+            <p v-show="showHint" :id="hintId" class="hk-ui text-muted-ink">
+              Введите его в поле «Пароль». После входа Хикма предложит задать новый пароль.
+            </p>
+          </div>
+        </template>
+        <p v-else role="status" class="hk-body text-muted-ink">Перенаправление…</p>
       </div>
-      <HikmaLoader v-else-if="state.status === 'checking'" label="Проверяем сессию…" />
-      <LoginForm v-else-if="state.status === 'anonymous'" />
-      <p v-else role="status" class="hk-body text-muted-ink">Перенаправление…</p>
-    </div>
-  </AuthLayout>
+    </main>
+  </div>
 </template>
+
+<style scoped>
+.spread {
+  --pad: clamp(2rem, 4vw, 5rem);
+  --border-width: 36px;
+  display: grid;
+  grid-template-columns: calc(55% - var(--border-width)) var(--border-width) 45%;
+  grid-template-rows: 6rem 1fr;
+  min-height: 100svh;
+}
+.binding {
+  grid-area: 1/2/3/3;
+  background: var(--hk-bg-subtle);
+  box-shadow:
+    inset 1px 0 var(--hk-border-subtle),
+    inset -1px 0 var(--hk-border-subtle);
+}
+.binding::before,
+.binding::after {
+  content: '';
+  display: block;
+  background: var(--hk-text-secondary);
+  opacity: 0.67;
+  mask: url('./binding.svg') top / 100% 128px no-repeat;
+}
+/* Fit whole sprigs, then repeat just the opening star as the bottom cap. */
+.binding::before {
+  height: calc(100% - 24px);
+  mask-repeat: no-repeat round;
+}
+.binding::after {
+  height: 24px;
+}
+header {
+  grid-area: 1/1/2/-1;
+  justify-content: space-between;
+  padding-inline: var(--pad);
+  z-index: 1;
+}
+.signature {
+  background: transparent;
+}
+.signature :deep(svg) {
+  width: 9rem;
+  height: auto;
+}
+header,
+.tools,
+.help button {
+  display: flex;
+  align-items: center;
+}
+.tools {
+  gap: 1.5rem;
+}
+main {
+  grid-area: 2/3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: 2rem var(--pad) 8rem;
+  overflow-wrap: anywhere;
+}
+.entry {
+  width: min(100%, 25rem);
+}
+h1 {
+  margin-bottom: 2.25rem;
+}
+.help {
+  margin-top: 1.25rem;
+  position: relative;
+}
+.help button {
+  cursor: pointer;
+  min-height: var(--hk-hit-target);
+  gap: 0.5rem;
+  color: var(--hk-text-link);
+}
+.help button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.help button svg {
+  transition: transform var(--hk-time-base) var(--hk-ease-out);
+}
+.help button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+@media (min-width: 53.001rem) {
+  .help p {
+    position: absolute;
+    inset: 100% 0 auto;
+  }
+}
+@media (max-width: 64rem) {
+  .spread {
+    --pad: 1.5rem;
+    grid-template-columns: calc(52% - var(--border-width)) var(--border-width) 48%;
+  }
+}
+@media (max-width: 53rem) {
+  .spread {
+    display: flex;
+    flex-direction: column;
+    --pad: var(--hk-gutter);
+  }
+  .binding {
+    display: none;
+  }
+  header {
+    min-height: 4.5rem;
+    flex-wrap: wrap;
+  }
+  .signature :deep(svg) {
+    width: 7.25rem;
+  }
+  .tools {
+    gap: 0.5rem;
+  }
+  .tools :deep(.hk-choice) {
+    gap: 0.5rem;
+    font-size: 0.875rem;
+  }
+  main {
+    padding: clamp(1.5rem, 4.2vh, 3rem) var(--pad) 2rem;
+  }
+  h1 {
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .help {
+    margin-top: 0.75rem;
+  }
+}
+</style>

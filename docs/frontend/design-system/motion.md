@@ -14,8 +14,7 @@ navigate or start a request.
 Use the smallest visible change that clarifies the interaction. Preserve the
 reading position, hit area and baseline. Reserve space for changing icons and
 busy indicators. Keep border width, padding and font metrics stable during
-focus and hover. Avoid bounce, large travel and decorative loops outside the
-approved login backdrop exception below.
+focus and hover. Avoid bounce, large travel and decorative loops in application screens.
 
 ## Token selection
 
@@ -71,16 +70,13 @@ through an explicit Storybook control. Keep ordinary covers interactive on hover
 keyboard focus, stop movement out of view and use static covers for captures.
 This exception applies only to demo artwork.
 
-The login page alone permits an ambient brand backdrop driven by the approved
-[HikmaBackdrop](../../../frontend/src/shared/brand/HikmaBackdrop.vue). Its seven-leaf
-motif sways slowly with different phases (amplitudes up to about 3°), follows a fine
-pointer within a small range (up to 7° and 14 px parallax), and quiets down while the
-form has focus. The visible header switch `Движение фона` stops it immediately;
-`prefers-reduced-motion: reduce` starts it static and pointer motion only returns after
-an explicit opt-in. Pause the leaf animation when the document is hidden and keep the
-backdrop aria-hidden, pointer-events none and outside text hit areas. No other
-application screen enables this exception, and no decorative loop substitutes for
-immediate action, focus, validation or loading feedback.
+The [login illustration](../../../frontend/src/pages/auth/LoginIllustration.vue)
+uses a single 720ms entrance gesture, replayable by touch. On a fine pointer the
+illustration's own moving groups follow the mouse with the cover's 420ms response.
+The divider stays still. Form focus, window blur, pointer exit and document hiding
+reset the illustration. The header switch `Движение` stops motion immediately.
+A reduced-motion preference starts static and permits explicit opt-in. Keep all
+artwork aria-hidden and independent of validation, submission and navigation.
 
 Keep typing, caret movement, text selection, changing numbers, live data and
 time-critical feedback immediate. Do not animate a sequence that would obscure

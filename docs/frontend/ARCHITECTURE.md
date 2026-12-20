@@ -14,6 +14,17 @@ For a future users module, a page may import from `@/modules/users` or `../../mo
 
 [Hikma UI](design-system/components.md) owns each family under src/shared/ui with a named index.ts export. Keep the public surface small and dependencies local. FormField uses instance-scoped injection. Portals mirror their nearest theme and Toast queues live inside providers. Storybook is the only composition surface for these examples. Business validation and persistence remain outside shared UI.
 
+## Login presentation
+
+The router loads [LoginPage](../../frontend/src/pages/auth/LoginPage.vue) on demand.
+It uses the auth module's real LoginForm and session states. The password-change page
+keeps AuthLayout. The local theme and motion choices last for this login mount.
+[LoginIllustration](../../frontend/src/pages/auth/LoginIllustration.vue) selects a
+single illustration once per mount. [Shared artwork](../../frontend/src/shared/artwork/)
+owns the three reviewed SVGs and namespaces their IDs, references and animation names
+for login and the Storybook cover adapter. Only bundled SVG markup reaches v-html.
+Catalog fixtures and ambient playback stay in Storybook.
+
 ## State and integration
 
 Keep shared client state in Pinia and remote data in Vue Query. Component drafts and isolated story fixtures can stay local. Future workspace selection and list parameters belong in routes. The server determines roles, permissions, ownership and business constraints. Preserve multiple roles and historical records. Request missing contracts through the backend session.

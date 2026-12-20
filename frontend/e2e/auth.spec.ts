@@ -109,8 +109,8 @@ test('temporary-password login is confined to change-password across navigation 
   api.on('GET', '/auth/me', () => ({ body: identity() }))
 
   await page.goto('/login')
-  await expect(page.getByRole('heading', { level: 1, name: 'Вход' })).toBeVisible()
-  await page.getByRole('textbox', { name: 'Email' }).fill('teacher@example.test')
+  await expect(page.getByRole('heading', { level: 1, name: 'Вход в Хикму' })).toBeVisible()
+  await page.getByRole('textbox', { name: 'Электронная почта' }).fill('teacher@example.test')
   await page.getByRole('textbox', { name: 'Пароль', exact: true }).fill('temporary-pass')
   await page.getByRole('button', { name: 'Войти' }).click()
 
@@ -138,7 +138,7 @@ test('cancelling a forced password change clears the token without saving', asyn
   await page.getByRole('button', { name: 'Отменить и выйти' }).click()
 
   await expect(page).toHaveURL(/\/login$/)
-  await expect(page.getByRole('heading', { level: 1, name: 'Вход' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Вход в Хикму' })).toBeVisible()
   expect(await page.evaluate((key) => window.localStorage.getItem(key), TOKEN_KEY)).toBeNull()
   expect(
     api.calls.filter((call) => call.method === 'POST' && call.path === '/auth/change-password'),
@@ -221,7 +221,7 @@ test('successful password change discards the token and allows a fresh login', a
   await expect(page.getByText('Пароль изменён. Войдите с новым паролем.')).toBeVisible()
   expect(await page.evaluate((key) => window.localStorage.getItem(key), TOKEN_KEY)).toBeNull()
 
-  await page.getByRole('textbox', { name: 'Email' }).fill('teacher@example.test')
+  await page.getByRole('textbox', { name: 'Электронная почта' }).fill('teacher@example.test')
   await page.getByRole('textbox', { name: 'Пароль', exact: true }).fill('new-pass-123')
   await page.getByRole('button', { name: 'Войти' }).click()
 
@@ -263,7 +263,7 @@ test('invalid credentials show a form error without storing a token', async ({ p
     body: { statusCode: 401, message: 'Invalid email or password' },
   }))
   await page.goto('/login')
-  await page.getByRole('textbox', { name: 'Email' }).fill('teacher@example.test')
+  await page.getByRole('textbox', { name: 'Электронная почта' }).fill('teacher@example.test')
   await page.getByRole('textbox', { name: 'Пароль', exact: true }).fill('wrong-pass')
   await page.getByRole('button', { name: 'Войти' }).click()
 
@@ -272,54 +272,70 @@ test('invalid credentials show a form error without storing a token', async ({ p
   expect(await page.evaluate((key) => window.localStorage.getItem(key), TOKEN_KEY)).toBeNull()
 })
 
-test('login backdrop reacts to pointer, quiets for the form and can be paused', async ({
+test('login keeps a single illustration through theme, help and validation changes', async ({
   page,
 }) => {
   await page.goto('/login')
-  const toggle = page.getByRole('switch', { name: 'Движение фона' })
-  const backdrop = page.locator('.hk-backdrop')
-  await expect(toggle).toBeChecked()
-  await expect(backdrop).toHaveClass(/is-animated/)
-  await expect(backdrop.locator('svg')).toHaveCount(2)
-
-  await page.mouse.move(1200, 700)
-  await expect
-    .poll(async () =>
-      Number(
-        await backdrop.evaluate((el) =>
-          getComputedStyle(el).getPropertyValue('--hk-pointer-x').trim(),
-        ),
-      ),
-    )
-    .toBeGreaterThan(0.1)
-
-  await page.getByRole('textbox', { name: 'Email' }).focus()
-  await expect(backdrop).toHaveClass(/is-quiet/)
-  await page.evaluate(() => {
-    ;(document.activeElement as HTMLElement | null)?.blur()
-  })
-  await expect(backdrop).not.toHaveClass(/is-quiet/)
-
-  await toggle.click()
-  await expect(toggle).not.toBeChecked()
-  await expect(backdrop).not.toHaveClass(/is-animated/)
-  await expect(backdrop.locator('svg')).toHaveCount(2)
+  const art = page.locator('.scene svg')
+  await expect(art).toHaveCount(1)
+  const title = await art.locator('title').textContent()
+  expect(['Архитектура мысли', 'Ботанический атлас', 'Вычисления']).toContain(title)
+  await expect(page.locator('.binding')).toBeVisible()
+  await expect(page.locator('figcaption, .illustration button')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Тёмная тема' }).click()
+  await expect(page.locator('main')).toHaveCSS('color-scheme', 'dark')
+  const hint = page.getByRole('button', { name: 'У меня временный пароль' })
+  await hint.focus()
+  await page.keyboard.press('Space')
+  await expect(hint).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.getByText('Введите его в поле', { exact: false })).toBeVisible()
+  await page.keyboard.press('Enter')
+  await expect(hint).toHaveAttribute('aria-expanded', 'false')
+  await page.getByRole('button', { name: 'Войти' }).click()
+  await expect(page.getByText('Введите электронную почту')).toBeVisible()
+  await expect(page.getByText('Введите пароль', { exact: true })).toBeVisible()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.locator('.binding')).toBeHidden()
+  await expect(art.locator('title')).toHaveText(title!)
 })
 
-test.describe('reduced motion login backdrop', () => {
-  test.use({ reducedMotion: 'reduce' })
+test('login artwork responds to the pointer, settles for the form and can be paused', async ({
+  page,
+}) => {
+  await page.goto('/login')
+  const toggle = page.getByRole('switch', { name: 'Движение' })
+  const scene = page.locator('.scene')
+  const part = scene.locator('[class$="-reaction"]').first()
+  await expect(toggle).toBeChecked()
+  const atRest = 'matrix(1, 0, 0, 1, 0, 0)'
+  await page.mouse.move(70, 90)
+  await expect(part).not.toHaveCSS('transform', atRest)
+  await page.getByRole('textbox', { name: 'Электронная почта' }).focus()
+  await page.mouse.move(1100, 600)
+  await expect(part).toHaveCSS('transform', atRest)
+  await toggle.focus()
+  await page.mouse.move(90, 120)
+  await expect(part).not.toHaveCSS('transform', atRest)
+  await toggle.click()
+  await expect(toggle).not.toBeChecked()
+  await page.mouse.move(1100, 600)
+  await expect(part).toHaveCSS('transform', atRest)
+})
 
-  test('starts static and can be enabled explicitly', async ({ page }) => {
-    await page.goto('/login')
-    const toggle = page.getByRole('switch', { name: 'Движение фона' })
-    const backdrop = page.locator('.hk-backdrop')
-    await expect(toggle).not.toBeChecked()
-    await expect(backdrop).not.toHaveClass(/is-animated/)
-
-    await toggle.click()
-    await expect(toggle).toBeChecked()
-    await expect(backdrop).toHaveClass(/is-animated/)
-  })
+test('reduced motion starts static and permits explicit opt-in', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/login')
+  const toggle = page.getByRole('switch', { name: 'Движение' })
+  const scene = page.locator('.scene')
+  await expect(toggle).not.toBeChecked()
+  await page.mouse.move(90, 120)
+  expect(await scene.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0)
+  await toggle.click()
+  await page.mouse.move(90, 120)
+  await expect(toggle).toBeChecked()
+  await expect
+    .poll(() => scene.evaluate((el) => Number(getComputedStyle(el).getPropertyValue('--x'))))
+    .toBeLessThan(0)
 })
 
 for (const theme of ['paper', 'night'] as const) {
