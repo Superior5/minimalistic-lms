@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { ArrowRight } from 'lucide-vue-next'
-import { useRouter } from 'vue-router'
 import { HkButton } from '@/shared/ui/button'
 import { HkFormField } from '@/shared/ui/form-field'
 import { HkInput } from '@/shared/ui/input'
@@ -10,8 +9,8 @@ import { HkPasswordInput } from '@/shared/ui/password-input'
 import { useAuth } from '../model/context'
 import { authErrorMessage, isIgnorableAuthError } from '../model/errorText'
 
-const router = useRouter()
-const { state, login } = useAuth()
+const emit = defineEmits<{ success: [] }>()
+const { login } = useAuth()
 const email = ref('')
 const password = ref('')
 const submitted = ref(false)
@@ -30,12 +29,9 @@ async function submit() {
   submitting.value = true
   try {
     await login(email.value.trim(), password.value)
+    submitted.value = false
     password.value = ''
-    if (state.status === 'password-change-required') {
-      await router.replace({ name: 'change-password' })
-    } else if (state.status === 'authenticated') {
-      await router.replace({ name: 'home' })
-    }
+    emit('success')
   } catch (error) {
     if (!isIgnorableAuthError(error)) formError.value = authErrorMessage(error, 'login')
   } finally {

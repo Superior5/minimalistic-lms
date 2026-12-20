@@ -3,7 +3,7 @@ import { DOMWrapper } from '@vue/test-utils'
 import { createMemoryHistory } from 'vue-router'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { createApplication } from './index'
 import { AUTH_TOKEN_KEY } from '@/modules/auth'
 
@@ -98,6 +98,34 @@ it('redirects an authenticated session from login to home and can log out', asyn
     logoutButton?.click()
     await Promise.resolve()
     expect(window.localStorage.getItem(AUTH_TOKEN_KEY)).toBeNull()
+  } finally {
+    mounted.dispose()
+  }
+})
+
+it('redirects a successful form submission once without browser animation support', async () => {
+  server.use(
+    http.post(API + '/auth/login', () =>
+      HttpResponse.json(
+        {
+          accessToken: 'fixture',
+          user: { ...identity(), mustChangePassword: false },
+        },
+        { status: 201 },
+      ),
+    ),
+  )
+  const mounted = await mount('/login', { apiBaseUrl: API })
+  try {
+    const page = new DOMWrapper(mounted.root)
+    const replace = vi.spyOn(mounted.router, 'replace')
+    await page.get('input[name=email]').setValue('teacher@example.test')
+    await page.get('input[name=password]').setValue('test-input')
+    await page.get('form').trigger('submit')
+    await vi.waitFor(() => expect(mounted.router.currentRoute.value.name).toBe('home'))
+    expect(replace).toHaveBeenCalledTimes(1)
+    expect(page.find('.login-cover').exists()).toBe(false)
+    expect(page.find('form').exists()).toBe(false)
   } finally {
     mounted.dispose()
   }

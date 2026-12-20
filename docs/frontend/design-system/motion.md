@@ -78,6 +78,16 @@ reset the illustration. The header switch `Движение` stops motion immedi
 A reduced-motion preference starts static and permits explicit opt-in. Keep all
 artwork aria-hidden and independent of validation, submission and navigation.
 
+After a successful form login a themed circle expands from the viewport centre,
+briefly frames the static Hikma mark and contracts over the destination. The 1200ms
+timeline uses two panel durations for expansion, one for the full cover and two for
+contraction. The SVG rim uses the same radius and easing as the circular clips.
+The outer brand-ink line and inner brand-leaf line keep a constant width in both
+themes. The outgoing view is inert, hidden from assistive technology and transparent
+to pointer events. Keyboard, pointer or focus input dismisses it immediately.
+Skip the wipe when motion is disabled, reduced motion or forced colours are requested,
+or animation support is missing. Illustration opt-in does not override this rule.
+
 Keep typing, caret movement, text selection, changing numbers, live data and
 time-critical feedback immediate. Do not animate a sequence that would obscure
 reading, delay correction or distract from the task. Loading time, tooltip

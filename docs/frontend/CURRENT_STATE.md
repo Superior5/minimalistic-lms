@@ -21,6 +21,10 @@ Use the [public Storybook](https://hikma-storybook.opendeploy.ru/) as an additio
 visual reference. Its revision may differ. Use repository code and documentation for
 decisions and the local catalog to verify changes.
 
+Successful login uses a 1.2s double-rimmed [circular transition](design-system/motion.md#reduced-motion-and-exceptions)
+to home or password change. The session watcher navigates immediately. A disabled motion
+switch, reduced motion or forced colours skip the effect.
+
 ## Accepted direction
 
 - [Layer boundaries and state ownership](ARCHITECTURE.md) apply to the application.
@@ -68,12 +72,14 @@ application build. The login route shares the three approved SVGs with the catal
 ## Last local verification
 
 - F2/F2.1 on macOS arm64 with Node 24.24.0, npm 11.21.3 and Playwright Chromium 1.66:
-  `npm run check` passed format, lint, `api:check`, type check, 17 Vitest files / 90 tests
-  and the Vite build. `npm run test:e2e` passed 14 browser tests (2 home smoke and 12 auth
+  `npm run check` passed format, lint, `api:check`, type check, 17 Vitest files / 91 tests
+  and the Vite build. `npm run test:e2e` passed 19 browser tests (2 home smoke and 17 auth
   scenarios, including login illustration motion, reduced-motion opt-in and paper/night review
   viewports). `npm run build-storybook` passed with 25 stories; `npm run test:foundations`
   passed 8 tests and `npm run test:components` passed 34 tests.
-  Login was inspected in both themes at all seven review sizes with reduced motion.
+  Login transition frames were inspected on desktop in Paper and on mobile in Night,
+  including a scrolled 360×540 viewport. The prior login review covered both themes at
+  all seven review sizes with reduced motion.
   All three illustrations were checked at 1366×768 with pointer movement and form focus.
   No baselines were created.
 - F1.2 previously passed 53 Vitest tests, 2 application browser tests, 8 Foundations tests

@@ -390,3 +390,107 @@ for (const theme of ['paper', 'night'] as const) {
     }
   })
 }
+
+for (const restricted of [false, true]) {
+  test(
+    'login wipe reveals ' +
+      (restricted ? 'password change' : 'home') +
+      ' without delaying navigation',
+    async ({ page }) => {
+      const api = await mockApi(page)
+      api.on('POST', '/auth/login', () => ({
+        status: 201,
+        body: { accessToken: 'fixture', user: loginUser({ mustChangePassword: restricted }) },
+      }))
+      await page.goto('/login')
+      if (restricted) {
+        await page.setViewportSize({ width: 390, height: 844 })
+        await page.getByRole('button', { name: 'Тёмная тема' }).click()
+      }
+      // Hold the CSS timeline so the test never races a short transition.
+      await page.addStyleTag({
+        content:
+          '.login-leaving, .login-cover, .rim circle {animation-play-state:paused !important}',
+      })
+      await page.locator('input[name=email]').fill('teacher@example.test')
+      await page.locator('input[name=password]').fill('test-input')
+      await page.getByRole('button', { name: 'Войти' }).click()
+      await expect(page).toHaveURL(restricted ? /\/change-password$/ : /\/$/)
+      const outgoing = page.locator('.login-leaving')
+      await expect(outgoing).toHaveJSProperty('inert', true)
+      await expect(outgoing).toHaveCSS('pointer-events', 'none')
+      expect(
+        await outgoing
+          .locator('input[name=password]')
+          .evaluate((el: HTMLInputElement) => el.value === ''),
+      ).toBe(true)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        restricted ? 'Смена пароля' : 'Хикма',
+      )
+      const timeline = await outgoing.evaluate((el) => {
+        const reveal = el.getAnimations()[0]!
+        const cover = el.querySelector('.login-cover')!
+        const fill = cover.getAnimations()[0]!
+        const duration = Number(reveal.effect!.getTiming().duration)
+        const rings = [...cover.querySelectorAll('.rim circle')]
+        const animations = [reveal, fill, ...rings.flatMap((ring) => ring.getAnimations())]
+        function frame(fraction: number) {
+          for (const animation of animations) animation.currentTime = duration * fraction
+          const clips = [el, cover].map((node) =>
+            parseFloat(getComputedStyle(node).clipPath.slice(7)),
+          )
+          const radii = rings.map((ring) =>
+            parseFloat(getComputedStyle(ring).getPropertyValue('r')),
+          )
+          return { clips, radii }
+        }
+        const frames = [0, 0.2, 0.5, 0.8, 1].map(frame)
+        frame(0.5)
+        return { duration, frames }
+      })
+      expect(timeline.duration).toBeCloseTo(1200)
+      for (const { clips, radii } of timeline.frames) {
+        expect(radii).toHaveLength(3)
+        for (const radius of radii) expect(radius).toBeCloseTo(Math.min(...clips), 1)
+      }
+      expect(
+        timeline.frames.filter((_, index) => index % 2 === 0).map((frame) => frame.clips),
+      ).toEqual([
+        [72, 0],
+        [72, 72],
+        [0, 72],
+      ])
+      if (restricted) {
+        await page.keyboard.press('Tab')
+        await expect(page.getByRole('link', { name: 'Хикма — на главную' })).toBeFocused()
+      } else {
+        await outgoing.evaluate((el) => el.getAnimations()[0]!.play())
+      }
+      await expect(outgoing).toHaveCount(0)
+      expect(api.calls.filter((call) => call.path === '/auth/login')).toHaveLength(1)
+    },
+  )
+}
+
+for (const mode of ['switch', 'reduced', 'forced colors'] as const) {
+  test('login skips the wipe with ' + mode, async ({ page }) => {
+    if (mode === 'reduced') await page.emulateMedia({ reducedMotion: 'reduce' })
+    if (mode === 'forced colors') await page.emulateMedia({ forcedColors: 'active' })
+    const api = await mockApi(page)
+    api.on('POST', '/auth/login', () => ({
+      status: 201,
+      body: { accessToken: 'fixture', user: loginUser({ mustChangePassword: false }) },
+    }))
+    await page.goto('/login')
+    const motion = page.getByRole('switch', { name: 'Движение' })
+    if (mode === 'switch') await motion.click()
+    // An explicit opt-in for the illustration must not override reduced motion for navigation.
+    if (mode === 'reduced') await motion.check()
+    await page.addStyleTag({ content: '.login-leaving {animation-play-state:paused !important}' })
+    await page.locator('input[name=email]').fill('teacher@example.test')
+    await page.locator('input[name=password]').fill('test-input')
+    await page.getByRole('button', { name: 'Войти' }).click()
+    await expect(page.getByRole('button', { name: 'Выйти' })).toBeVisible()
+    expect(await page.locator('.login-leaving').count()).toBe(0)
+  })
+}

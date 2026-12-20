@@ -15,6 +15,7 @@ import { HkSwitch } from '@/shared/ui/switch'
 const { state, retry, logout } = useAuth()
 const motionEnabled = ref(!prefersReducedMotion())
 const formFocused = ref(false)
+const signedIn = ref(false)
 const hintId = useId()
 const showHint = ref(false)
 const theme = ref<'paper' | 'night'>()
@@ -40,90 +41,183 @@ function onFocusOut(event: FocusEvent) {
 </script>
 
 <template>
-  <div class="spread" :data-theme="theme">
-    <header>
-      <RouterLink
-        to="/"
-        :data-theme="narrow ? undefined : 'paper'"
-        class="signature hk-trigger rounded-control"
-        aria-label="Хикма — на главную"
-      >
-        <HikmaLogo horizontal label="" class="hk-hover" />
-      </RouterLink>
-      <div class="tools">
-        <HkSwitch v-model="motionEnabled" label="Движение" />
-        <HkIconButton
-          :label="theme === 'night' ? 'Светлая тема' : 'Тёмная тема'"
-          @click="theme = theme === 'night' ? 'paper' : 'night'"
+  <div :data-theme="theme" :data-login-exit="signedIn && motionEnabled ? '' : undefined">
+    <div class="spread">
+      <header>
+        <RouterLink
+          to="/"
+          :data-theme="narrow ? undefined : 'paper'"
+          class="signature hk-trigger rounded-control"
+          aria-label="Хикма — на главную"
         >
-          <Sun v-if="theme === 'night'" /><Moon v-else />
-        </HkIconButton>
-      </div>
-    </header>
-    <LoginIllustration :animated="motionEnabled" :quiet="formFocused" />
-    <div class="binding" aria-hidden="true"></div>
-    <main>
-      <div class="entry" @focusin="formFocused = true" @focusout="onFocusOut">
-        <h1 class="hk-display text-heading">Вход в Хикму</h1>
-        <HkNote
-          v-if="state.notice === 'password-changed'"
-          tone="success"
-          role="status"
-          class="mb-5"
-        >
-          Пароль изменён. Войдите с новым паролем.
-        </HkNote>
-        <HkNote
-          v-else-if="state.notice === 'session-expired'"
-          tone="info"
-          role="status"
-          class="mb-5"
-        >
-          Сессия истекла. Войдите снова.
-        </HkNote>
+          <HikmaLogo horizontal label="" class="hk-hover" />
+        </RouterLink>
+        <div class="tools">
+          <HkSwitch v-model="motionEnabled" label="Движение" />
+          <HkIconButton
+            :label="theme === 'night' ? 'Светлая тема' : 'Тёмная тема'"
+            @click="theme = theme === 'night' ? 'paper' : 'night'"
+          >
+            <Sun v-if="theme === 'night'" /><Moon v-else />
+          </HkIconButton>
+        </div>
+      </header>
+      <LoginIllustration :animated="motionEnabled" :quiet="formFocused" />
+      <div class="binding" aria-hidden="true"></div>
+      <main>
+        <div class="entry" @focusin="formFocused = true" @focusout="onFocusOut">
+          <h1 class="hk-display text-heading">Вход в Хикму</h1>
+          <HkNote
+            v-if="state.notice === 'password-changed'"
+            tone="success"
+            role="status"
+            class="mb-5"
+          >
+            Пароль изменён. Войдите с новым паролем.
+          </HkNote>
+          <HkNote
+            v-else-if="state.notice === 'session-expired'"
+            tone="info"
+            role="status"
+            class="mb-5"
+          >
+            Сессия истекла. Войдите снова.
+          </HkNote>
 
-        <div v-if="state.status === 'unconfigured'" role="status" class="space-y-3">
-          <h2 class="hk-section text-heading">API не настроен</h2>
-          <p class="hk-body text-muted-ink">
-            Приложение запущено без адреса API. Обратитесь к администратору или укажите
-            <code class="hk-code rounded-control px-1">VITE_API_BASE_URL</code> перед сборкой.
-          </p>
-        </div>
-        <div v-else-if="state.status === 'offline'" role="alert" class="space-y-4">
-          <h2 class="hk-section text-heading">Нет связи с сервером</h2>
-          <p class="hk-body text-muted-ink">
-            Не удалось проверить сохранённую сессию. Проверьте подключение и повторите попытку.
-          </p>
-          <div class="flex flex-wrap gap-3">
-            <HkButton type="button" @click="retry">Повторить</HkButton>
-            <HkButton type="button" variant="secondary" @click="logout()">Выйти</HkButton>
-          </div>
-        </div>
-        <HikmaLoader v-else-if="state.status === 'checking'" label="Проверяем сессию…" />
-        <template v-else-if="state.status === 'anonymous'">
-          <LoginForm />
-          <div class="help">
-            <button
-              type="button"
-              class="rounded-control"
-              :aria-expanded="showHint"
-              :aria-controls="hintId"
-              @click="showHint = !showHint"
-            >
-              У меня временный пароль <ChevronDown :size="17" aria-hidden="true" />
-            </button>
-            <p v-show="showHint" :id="hintId" class="hk-ui text-muted-ink">
-              Введите его в поле «Пароль». После входа Хикма предложит задать новый пароль.
+          <div v-if="state.status === 'unconfigured'" role="status" class="space-y-3">
+            <h2 class="hk-section text-heading">API не настроен</h2>
+            <p class="hk-body text-muted-ink">
+              Приложение запущено без адреса API. Обратитесь к администратору или укажите
+              <code class="hk-code rounded-control px-1">VITE_API_BASE_URL</code> перед сборкой.
             </p>
           </div>
-        </template>
-        <p v-else role="status" class="hk-body text-muted-ink">Перенаправление…</p>
-      </div>
-    </main>
+          <div v-else-if="state.status === 'offline'" role="alert" class="space-y-4">
+            <h2 class="hk-section text-heading">Нет связи с сервером</h2>
+            <p class="hk-body text-muted-ink">
+              Не удалось проверить сохранённую сессию. Проверьте подключение и повторите попытку.
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <HkButton type="button" @click="retry">Повторить</HkButton>
+              <HkButton type="button" variant="secondary" @click="logout()">Выйти</HkButton>
+            </div>
+          </div>
+          <HikmaLoader v-else-if="state.status === 'checking'" label="Проверяем сессию…" />
+          <template v-else>
+            <LoginForm @success="signedIn = true" />
+            <div class="help">
+              <button
+                type="button"
+                class="rounded-control"
+                :aria-expanded="showHint"
+                :aria-controls="hintId"
+                @click="showHint = !showHint"
+              >
+                У меня временный пароль <ChevronDown :size="17" aria-hidden="true" />
+              </button>
+              <p v-show="showHint" :id="hintId" class="hk-ui text-muted-ink">
+                Введите его в поле «Пароль». После входа Хикма предложит задать новый пароль.
+              </p>
+            </div>
+          </template>
+        </div>
+      </main>
+    </div>
+    <div v-if="signedIn && motionEnabled" class="login-cover" aria-hidden="true">
+      <svg class="rim" width="100%" height="100%" fill="none" focusable="false">
+        <circle cx="50%" cy="50%" stroke="var(--hk-brand-leaf)" stroke-width="18" />
+        <circle cx="50%" cy="50%" stroke="var(--hk-bg-page)" stroke-width="15" />
+        <circle cx="50%" cy="50%" stroke="var(--hk-brand-ink)" stroke-width="5" />
+      </svg>
+      <HikmaLogo class="mark" label="" />
+    </div>
   </div>
 </template>
 
 <style scoped>
+.login-cover {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .login-leaving {
+    --wipe-duration: calc(5 * var(--hk-time-panel));
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--hk-bg-page);
+    animation: reveal var(--wipe-duration) var(--hk-ease-in-out) both;
+  }
+  .login-leaving .login-cover {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    background: var(--hk-bg-page);
+    animation: cover var(--wipe-duration) var(--hk-ease-in-out) both;
+  }
+  .rim {
+    position: absolute;
+    inset: 0;
+  }
+  /* SVG r and circle() percentages use the same normalized viewport diagonal.
+     The clip shows the inner half of each stroke at a constant width. */
+  .rim circle {
+    animation: rim var(--wipe-duration) var(--hk-ease-in-out) both;
+  }
+  .login-cover .mark {
+    width: clamp(4rem, 8vw, 6rem);
+    height: auto;
+    animation: mark var(--wipe-duration) var(--hk-ease-in-out) both;
+  }
+}
+@keyframes cover {
+  from {
+    clip-path: circle(0% at center);
+  }
+  40%,
+  to {
+    clip-path: circle(72% at center);
+  }
+}
+@keyframes reveal {
+  from,
+  60% {
+    clip-path: circle(72% at center);
+  }
+  to {
+    clip-path: circle(0% at center);
+  }
+}
+@keyframes rim {
+  from,
+  to {
+    r: 0%;
+  }
+  40%,
+  60% {
+    r: 72%;
+  }
+}
+@keyframes mark {
+  from,
+  5%,
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  25%,
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  86% {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
 .spread {
   --pad: clamp(2rem, 4vw, 5rem);
   --border-width: 36px;

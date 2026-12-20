@@ -25,6 +25,14 @@ owns the three reviewed SVGs and namespaces their IDs, references and animation 
 for login and the Storybook cover adapter. Only bundled SVG markup reaches v-html.
 Catalog fixtures and ambient playback stay in Storybook.
 
+After a successful login the application's existing session watcher owns the single
+redirect to home or password change. LoginForm clears the password and emits a
+payload-free success event. Only that event can opt the outgoing login view into the
+[route transition](../../frontend/src/app/App.vue). The destination mounts immediately.
+Vue keeps the inert outgoing DOM for the visual effect and releases it on completion,
+cancellation, interaction, visibility change or teardown. Session restoration, retry and
+other navigations skip the effect.
+
 ## State and integration
 
 Keep shared client state in Pinia and remote data in Vue Query. Component drafts and isolated story fixtures can stay local. Future workspace selection and list parameters belong in routes. The server determines roles, permissions, ownership and business constraints. Preserve multiple roles and historical records. Request missing contracts through the backend session.
