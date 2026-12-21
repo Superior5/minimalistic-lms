@@ -229,8 +229,9 @@ test('successful password change discards the token and allows a fresh login', a
   await page.getByRole('textbox', { name: 'Пароль', exact: true }).fill('new-pass-123')
   await page.getByRole('button', { name: 'Войти' }).click()
 
-  await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByText('Вы вошли как Тимур Орлов.')).toBeVisible()
+  await expect(page).toHaveURL(/\/space\/teacher$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Преподавание' })).toBeVisible()
+  await expect(page.getByText('Тимур Орлов', { exact: true }).first()).toBeVisible()
   expect(await page.evaluate((key) => window.localStorage.getItem(key), TOKEN_KEY)).toBe(
     'fresh-token',
   )
@@ -398,7 +399,7 @@ for (const theme of ['paper', 'night'] as const) {
 for (const restricted of [false, true]) {
   test(
     'login wipe reveals ' +
-      (restricted ? 'password change' : 'home') +
+      (restricted ? 'password change' : 'space overview') +
       ' without delaying navigation',
     async ({ page }) => {
       const api = await mockApi(page)
@@ -419,7 +420,7 @@ for (const restricted of [false, true]) {
       await page.locator('input[name=email]').fill('teacher@example.test')
       await page.locator('input[name=password]').fill('test-input')
       await page.getByRole('button', { name: 'Войти' }).click()
-      await expect(page).toHaveURL(restricted ? /\/change-password$/ : /\/$/)
+      await expect(page).toHaveURL(restricted ? /\/change-password$/ : /\/space\/teacher$/)
       const outgoing = page.locator('.login-leaving')
       await expect(outgoing).toHaveJSProperty('inert', true)
       await expect(outgoing).toHaveCSS('pointer-events', 'none')
@@ -429,7 +430,7 @@ for (const restricted of [false, true]) {
           .evaluate((el: HTMLInputElement) => el.value === ''),
       ).toBe(true)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        restricted ? 'Смена пароля' : 'Хикма',
+        restricted ? 'Смена пароля' : 'Преподавание',
       )
       const timeline = await outgoing.evaluate((el) => {
         const reveal = el.getAnimations()[0]!
@@ -494,7 +495,246 @@ for (const mode of ['switch', 'reduced', 'forced colors'] as const) {
     await page.locator('input[name=email]').fill('teacher@example.test')
     await page.locator('input[name=password]').fill('test-input')
     await page.getByRole('button', { name: 'Войти' }).click()
-    await expect(page.getByRole('button', { name: 'Выйти' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Преподавание' })).toBeVisible()
     expect(await page.locator('.login-leaving').count()).toBe(0)
+  })
+}
+
+test('space shows role navigation and preserves theme and motion settings', async ({ page }) => {
+  const api = await mockApi(page)
+  api.on('POST', '/auth/login', () => ({
+    status: 201,
+    body: {
+      accessToken: 'fixture',
+      user: loginUser({ mustChangePassword: false, roles: ['TEACHER'] }),
+    },
+  }))
+  api.on('GET', '/auth/me', () => ({
+    body: identity({ mustChangePassword: false, roles: ['TEACHER'] }),
+  }))
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Тёмная тема' }).click()
+  const loginMotion = page.getByRole('switch', { name: 'Движение' })
+  await loginMotion.click()
+  await expect(loginMotion).not.toBeChecked()
+  await page.getByRole('textbox', { name: 'Электронная почта' }).fill('teacher@example.test')
+  await page.getByRole('textbox', { name: 'Пароль', exact: true }).fill('test-input')
+  await page.getByRole('button', { name: 'Войти' }).click()
+
+  await expect(page).toHaveURL(/\/space\/teacher$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Преподавание' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'night')
+  const sidebar = page.locator('aside nav')
+  await expect(sidebar.getByRole('link', { name: /Группы/ })).toBeVisible()
+  await expect(sidebar.getByRole('link', { name: /Студенты/ })).toBeVisible()
+  await expect(sidebar.getByRole('link', { name: /Календарь/ })).toBeVisible()
+  await expect(sidebar.getByRole('link', { name: /Зачисления/ })).toBeVisible()
+  await expect(sidebar.getByRole('link', { name: /Преподаватели/ })).toHaveCount(0)
+  expect(
+    await page.evaluate(() => ({
+      theme: localStorage.getItem('hikma.theme'),
+      motion: localStorage.getItem('hikma.motion'),
+      token: localStorage.getItem('hikma.accessToken'),
+      workspace: localStorage.getItem('hikma.workspace'),
+    })),
+  ).toEqual({
+    theme: 'night',
+    motion: 'false',
+    token: 'fixture',
+    workspace: 'teacher',
+  })
+
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1, name: 'Преподавание' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'night')
+  await expect(page.getByRole('button', { name: 'Светлая тема' })).toBeVisible()
+  await expect(page.locator('header').getByRole('switch', { name: 'Движение' })).not.toBeChecked()
+})
+
+test('anonymous deep link returns to the requested section and forbidden roles redirect', async ({
+  page,
+}) => {
+  const api = await mockApi(page)
+  api.on('POST', '/auth/login', () => ({
+    status: 201,
+    body: {
+      accessToken: 'fixture',
+      user: loginUser({ mustChangePassword: false, roles: ['TEACHER'] }),
+    },
+  }))
+  api.on('GET', '/auth/me', () => ({
+    body: identity({ mustChangePassword: false, roles: ['TEACHER'] }),
+  }))
+  await page.goto('/space/teacher/groups')
+  await expect(page).toHaveURL(/\/login\?redirect=\/space\/teacher\/groups$/)
+  await page.getByRole('textbox', { name: 'Электронная почта' }).fill('teacher@example.test')
+  await page.getByRole('textbox', { name: 'Пароль', exact: true }).fill('test-input')
+  await page.getByRole('button', { name: 'Войти' }).click()
+  await expect(page).toHaveURL(/\/space\/teacher\/groups$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Группы' })).toBeVisible()
+  await expect(page.getByText('Раздел в разработке')).toBeVisible()
+
+  await page.goto('/space/admin/teachers')
+  await expect(page).toHaveURL(/\/space\/teacher\?denied=1$/)
+  await expect(page.getByText('Недостаточно прав для выбранного раздела.')).toBeVisible()
+})
+
+test('public home stays available and logout returns to login', async ({ page }) => {
+  const api = await mockApi(page)
+  api.on('GET', '/auth/me', () => ({
+    body: identity({ mustChangePassword: false, roles: ['ADMIN'] }),
+  }))
+  await page.goto('/')
+  await page.evaluate(
+    ([key, token]) => window.localStorage.setItem(key!, token!),
+    [TOKEN_KEY, 'admin-token'],
+  )
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1, name: 'Хикма' })).toBeVisible()
+  await page.getByRole('button', { name: 'Перейти к работе' }).click()
+  await expect(page).toHaveURL(/\/space\/admin$/)
+  await expect(page.locator('aside nav').getByRole('link', { name: /Преподаватели/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Меню аккаунта' }).click()
+  await page.getByRole('menuitem', { name: 'Выйти' }).click()
+  await expect(page).toHaveURL(/\/login$/)
+  expect(await page.evaluate((key) => window.localStorage.getItem(key), TOKEN_KEY)).toBeNull()
+})
+
+test('mobile space navigation opens a dialog and closes after choosing a section', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const api = await mockApi(page)
+  api.on('GET', '/auth/me', () => ({
+    body: identity({ mustChangePassword: false, roles: ['TEACHER'] }),
+  }))
+  await page.goto('/')
+  await page.evaluate(
+    ([key, token]) => window.localStorage.setItem(key!, token!),
+    [TOKEN_KEY, 'teacher-token'],
+  )
+  await page.goto('/space')
+  await expect(page).toHaveURL(/\/space\/teacher$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Преподавание' })).toBeVisible()
+  const menu = page.getByRole('button', { name: 'Открыть меню' })
+  await menu.click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('heading', { name: 'Разделы' })).toBeVisible()
+  await dialog.getByRole('link', { name: /Группы/ }).click()
+  await expect(page).toHaveURL(/\/space\/teacher\/groups$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Группы' })).toBeVisible()
+})
+
+test('page transitions animate main content and respect the motion switch', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = Element.prototype.animate
+    const state = window as Window & { __pageAnimations?: number }
+    state.__pageAnimations = 0
+    Element.prototype.animate = function (
+      this: Element,
+      keyframes: Keyframe[] | PropertyIndexedKeyframes | null,
+      options?: number | KeyframeAnimationOptions,
+    ) {
+      const first = Array.isArray(keyframes) ? keyframes[0] : undefined
+      if (first && typeof first === 'object' && 'opacity' in first && first.opacity === 0) {
+        state.__pageAnimations = (state.__pageAnimations ?? 0) + 1
+      }
+      return original.call(this, keyframes, options)
+    } as typeof Element.prototype.animate
+  })
+  const api = await mockApi(page)
+  api.on('GET', '/auth/me', () => ({
+    body: identity({ mustChangePassword: false, roles: ['TEACHER'] }),
+  }))
+  await page.goto('/')
+  await page.evaluate(
+    ([key, token]) => window.localStorage.setItem(key!, token!),
+    [TOKEN_KEY, 'teacher-token'],
+  )
+  await page.goto('/space/teacher')
+  await expect(page.getByRole('heading', { level: 1, name: 'Преподавание' })).toBeVisible()
+  const sidebar = page.locator('aside')
+  const sidebarHandle = await sidebar.elementHandle()
+  await sidebar.getByRole('link', { name: /Группы/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Группы' })).toBeVisible()
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as Window & { __pageAnimations?: number }).__pageAnimations ?? 0),
+    )
+    .toBeGreaterThan(0)
+  expect(await sidebarHandle!.evaluate((el) => el.isConnected)).toBe(true)
+
+  const before = await page.evaluate(
+    () => (window as Window & { __pageAnimations?: number }).__pageAnimations ?? 0,
+  )
+  await page.locator('header').getByRole('switch', { name: 'Движение' }).click()
+  await expect(page.locator('header').getByRole('switch', { name: 'Движение' })).not.toBeChecked()
+  await sidebar.getByRole('link', { name: /Студенты/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Студенты' })).toBeVisible()
+  await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())))
+  expect(
+    await page.evaluate(
+      () => (window as Window & { __pageAnimations?: number }).__pageAnimations ?? 0,
+    ),
+  ).toBe(before)
+})
+
+test('multi-role workspace switcher remembers the last workspace', async ({ page }) => {
+  const api = await mockApi(page)
+  api.on('GET', '/auth/me', () => ({
+    body: identity({ mustChangePassword: false, roles: ['ADMIN', 'TEACHER'] }),
+  }))
+  await page.goto('/')
+  await page.evaluate(
+    ([key, token]) => window.localStorage.setItem(key!, token!),
+    [TOKEN_KEY, 'multi-token'],
+  )
+  await page.goto('/space')
+  await expect(page).toHaveURL(/\/space\/admin$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Администрирование' })).toBeVisible()
+  const sidebar = page.locator('aside')
+  await expect(sidebar.getByRole('link', { name: /Преподаватели/ })).toBeVisible()
+  await sidebar.getByRole('button', { name: 'Рабочая область: Администрирование' }).click()
+  await page.getByRole('menuitem', { name: 'Преподавание' }).click()
+  await expect(page).toHaveURL(/\/space\/teacher$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Преподавание' })).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('hikma.workspace'))).toBe('teacher')
+
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1, name: 'Преподавание' })).toBeVisible()
+  await expect(sidebar.getByRole('link', { name: /Группы/ })).toBeVisible()
+  await expect(sidebar.getByRole('link', { name: /Преподаватели/ })).toHaveCount(0)
+})
+
+for (const theme of ['paper', 'night'] as const) {
+  test('space fits review viewports — ' + theme, async ({ page }) => {
+    const api = await mockApi(page)
+    api.on('GET', '/auth/me', () => ({
+      body: identity({ mustChangePassword: false, roles: ['TEACHER'] }),
+    }))
+    await page.goto('/')
+    await page.evaluate(
+      ([key, token]) => window.localStorage.setItem(key!, token!),
+      [TOKEN_KEY, 'teacher-token'],
+    )
+    await page.goto('/space')
+    await page.locator('html').evaluate((el, value) => {
+      el.dataset.theme = value
+    }, theme)
+    await expect(page.getByRole('heading', { level: 1, name: 'Преподавание' })).toBeVisible()
+    for (const [width, height] of [
+      [1920, 1080],
+      [1440, 900],
+      [1366, 768],
+      [1024, 768],
+      [768, 1024],
+      [390, 844],
+      [360, 800],
+    ] as const) {
+      await page.setViewportSize({ width, height })
+      expect(
+        await page.evaluate(() => [window.innerWidth, document.documentElement.scrollWidth]),
+      ).toEqual([width, width])
+    }
   })
 }

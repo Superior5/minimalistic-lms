@@ -6,11 +6,10 @@ F1.2 Design System Verification is implemented in [Storybook](design-system/READ
 
 M0 documents [agent handoff](AI_ONBOARDING.md). It adds no application features.
 
-F2 API Integration & Auth is implemented: generated [OpenAPI types](../../frontend/src/shared/api/openapi.d.ts), typed HTTP client, Pinia session ownership, local logout and forced password change rules, MSW and [contract checks](TESTING.md#f2-contract-and-auth-checks). F2.1 adds the login and password-change screens. Shell and workspace behaviour remain for F3.
+F2 API Integration & Auth is implemented: generated [OpenAPI types](../../frontend/src/shared/api/openapi.d.ts), typed HTTP client, Pinia session ownership, local logout and forced password change rules, MSW and [contract checks](TESTING.md#f2-contract-and-auth-checks). F2.1 adds the login and password-change screens. F3 adds the protected `/space` shell, role-aware planned sections, shared persistent appearance settings and guarded redirects. F3.1 adds role workspaces (`admin`, `teacher`, `student`), `/space/<workspace>` routes, workspace switching and last-workspace persistence. The public `/` home stays available for future optional games and puzzles.
 
 ## Planned
 
-- Application — F3 Application Shell, F3.1 Navigation & Workspaces.
 - Academic management — F4 Teachers Management, F5 Academic Structure, F6 Students Management, F6.1 Groups Management, F6.2 Memberships.
 - Learning — F7 Subjects & Courses, F8 Learning Content, F8.1 Reading Experience, F9 Assignments, F10 Submissions, F11 Reviews & Grades, F12 Gradebook & Progress.
 - Completion — F13 Dashboard & Search, F14 Personalization, F15 Production Readiness.

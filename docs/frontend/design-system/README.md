@@ -17,7 +17,10 @@ Keep raw --hk-ref-* values behind semantic --hk-* aliases. Use these aliases or
 The document defaults to paper. Set data-theme="paper" or data-theme="night" on html
 or a local container to change colors and color-scheme together. The preview decorator
 applies the selected global on each render. Both local palettes stay visible for comparison.
-Login has a page-local theme switch. There is no global picker, automatic switching or persistence.
+Login and the authenticated shell use the shared settings module: theme and motion are
+saved separately from the auth token, theme defaults to paper, and motion follows
+`prefers-reduced-motion` until the user overrides it. The document element receives the
+selected theme; there is still no automatic switching.
 
 Expand each contrast list to inspect 49 pairs calculated from computed CSS. Text needs
 4.5:1 and meaningful outlines 3:1 before rounding. Use border-control on inputs,

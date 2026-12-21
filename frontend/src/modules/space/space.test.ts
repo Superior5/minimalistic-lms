@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest'
+import { resolveWorkspace, workspaceById, workspacesForRoles } from './model/navigation'
+import { readStoredWorkspace, writeStoredWorkspace } from './model/storage'
+
+describe('space workspaces', () => {
+  it('maps roles to their workspaces in priority order', () => {
+    expect(workspacesForRoles(['STUDENT', 'TEACHER']).map((item) => item.id)).toEqual([
+      'teacher',
+      'student',
+    ])
+    expect(resolveWorkspace(['ADMIN', 'TEACHER'])?.id).toBe('admin')
+    expect(resolveWorkspace(['ADMIN', 'TEACHER'], 'teacher')?.id).toBe('teacher')
+    expect(resolveWorkspace(['TEACHER'], 'student')?.id).toBe('teacher')
+    expect(resolveWorkspace([])).toBeUndefined()
+  })
+
+  it('offers only sections of the selected workspace', () => {
+    expect(workspaceById.admin.sections.map((item) => item.id)).toEqual([
+      'teachers',
+      'academic',
+      'students',
+    ])
+    expect(workspaceById.teacher.sections.map((item) => item.id)).toEqual([
+      'academic',
+      'students',
+      'groups',
+      'memberships',
+    ])
+    expect(workspaceById.student.sections.map((item) => item.id)).toEqual(['learning'])
+  })
+
+  it('persists only known workspace identifiers', () => {
+    const values = new Map<string, string>()
+    const storage = {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => void values.set(key, value),
+    }
+    expect(readStoredWorkspace(storage)).toBeNull()
+    writeStoredWorkspace('teacher', storage)
+    expect(readStoredWorkspace(storage)).toBe('teacher')
+    values.set('hikma.workspace', 'unknown')
+    expect(readStoredWorkspace(storage)).toBeNull()
+  })
+})

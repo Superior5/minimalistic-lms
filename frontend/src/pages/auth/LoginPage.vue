@@ -1,24 +1,31 @@
 <script setup lang="ts">
-import { onUnmounted, ref, useId } from 'vue'
+import { computed, onUnmounted, ref, useId } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ChevronDown, Moon, Sun } from 'lucide-vue-next'
 import { LoginForm, useAuth } from '@/modules/auth'
+import { useSettings } from '@/modules/settings'
 import LoginIllustration from './LoginIllustration.vue'
 import HikmaLogo from '@/shared/brand/HikmaLogo.vue'
 import { HkIconButton } from '@/shared/ui/icon-button'
 import HikmaLoader from '@/shared/brand/HikmaLoader.vue'
-import { prefersReducedMotion } from '@/shared/config/motion'
 import { HkButton } from '@/shared/ui/button'
 import { HkNote } from '@/shared/ui/note'
 import { HkSwitch } from '@/shared/ui/switch'
 
 const { state, retry, logout } = useAuth()
-const motionEnabled = ref(!prefersReducedMotion())
+const settings = useSettings()
+const motionEnabled = computed({
+  get: () => settings.state.motion,
+  set: (value: boolean) => settings.setMotion(value),
+})
+const theme = computed({
+  get: () => settings.state.theme,
+  set: (value: 'paper' | 'night') => settings.setTheme(value),
+})
 const formFocused = ref(false)
 const signedIn = ref(false)
 const hintId = useId()
 const showHint = ref(false)
-const theme = ref<'paper' | 'night'>()
 const compact = window.matchMedia?.('(max-width: 53rem)')
 const narrow = ref(compact?.matches)
 function updateWidth(event: MediaQueryListEvent) {
@@ -26,12 +33,6 @@ function updateWidth(event: MediaQueryListEvent) {
 }
 compact?.addEventListener('change', updateWidth)
 onUnmounted(() => compact?.removeEventListener('change', updateWidth))
-const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
-function updateMotion(event: MediaQueryListEvent) {
-  motionEnabled.value = !event.matches
-}
-reducedMotion?.addEventListener('change', updateMotion)
-onUnmounted(() => reducedMotion?.removeEventListener('change', updateMotion))
 
 function onFocusOut(event: FocusEvent) {
   const next = event.relatedTarget
@@ -41,7 +42,7 @@ function onFocusOut(event: FocusEvent) {
 </script>
 
 <template>
-  <div :data-theme="theme" :data-login-exit="signedIn && motionEnabled ? '' : undefined">
+  <div :data-login-exit="signedIn && motionEnabled ? '' : undefined">
     <div class="spread">
       <header>
         <RouterLink

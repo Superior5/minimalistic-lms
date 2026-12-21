@@ -14,6 +14,10 @@ function enter() {
     name: state.status === 'password-change-required' ? 'change-password' : 'login',
   })
 }
+
+function openSpace() {
+  void router.push({ name: 'space' })
+}
 </script>
 
 <template>
@@ -55,7 +59,8 @@ function enter() {
               Вы вошли как {{ state.user?.firstName }} {{ state.user?.lastName }}.
             </h2>
             <p class="hk-caption text-muted-ink mt-2">{{ state.user?.email }}</p>
-            <div class="mt-6">
+            <div class="mt-6 flex flex-wrap gap-3">
+              <HkButton type="button" @click="openSpace">Перейти к работе</HkButton>
               <HkButton type="button" variant="secondary" @click="logout()">Выйти</HkButton>
             </div>
           </template>

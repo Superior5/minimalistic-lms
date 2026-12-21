@@ -1,9 +1,10 @@
 # First session in Хикма LMS
 
 Хикма manages teaching, groups and learning. The NestJS/PostgreSQL backend and Vue client
-ship separately. The client serves a Russian home page at `/` plus `/login` and
-`/change-password`; the richer LMS screens still live in Storybook. F2 and F2.1 are
-implemented; **F3 Application Shell is the next functional stage.**
+ship separately. The client serves a public home at `/`, `/login`, `/change-password`
+and protected workspaces at `/space/admin/**`, `/space/teacher/**` and
+`/space/student/**`; the richer LMS demo screens still live in Storybook. F2, F2.1, F3
+and F3.1 are implemented; **F4 Teachers Management is the next functional stage.**
 
 ## Start at the repository root
 
@@ -21,14 +22,14 @@ implemented; **F3 Application Shell is the next functional stage.**
 Paths below are relative to [frontend](../../frontend/). The client uses Vue 3, strict
 TypeScript, Vite, Tailwind 4, Vue Router, Pinia and TanStack Vue Query.
 
-| Location                                                                        | Responsibility                                                                                                              |
-| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| [src/app](../../frontend/src/app/)                                              | Mount through src/main.ts. Create a router, Pinia and query client per application.                                         |
-| [src/pages](../../frontend/src/pages/)                                          | Compose routes and domain modules.                                                                                          |
-| `src/modules/<name>/`                                                           | First module: `auth` with api, model and ui. Expose index.ts, use relative internal imports and avoid sibling dependencies. |
-| [src/shared](../../frontend/src/shared/)                                        | Configuration, API client, UI, brand and styles. Keep business behavior out.                                                |
-| [stories](../../frontend/stories/) and [.storybook](../../frontend/.storybook/) | Catalog, fictional fixtures, isolated preview and theme toolbar.                                                            |
-| [tooling](../../frontend/tooling/) and [e2e](../../frontend/e2e/)               | Layer checks, tooling tests and Playwright suites. Other Vitest tests live beside source.                                   |
+| Location                                                                        | Responsibility                                                                                                                                                                                                |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [src/app](../../frontend/src/app/)                                              | Mount through src/main.ts. Create a router, Pinia and query client per application.                                                                                                                           |
+| [src/pages](../../frontend/src/pages/)                                          | Compose routes and domain modules.                                                                                                                                                                            |
+| `src/modules/<name>/`                                                           | Modules: `auth` (api/model/ui), `settings` (theme/motion) and `space` (workspace/section metadata and last-workspace storage). Expose index.ts, use relative internal imports and avoid sibling dependencies. |
+| [src/shared](../../frontend/src/shared/)                                        | Configuration, API client, UI, brand and styles. Keep business behavior out.                                                                                                                                  |
+| [stories](../../frontend/stories/) and [.storybook](../../frontend/.storybook/) | Catalog, fictional fixtures, isolated preview and theme toolbar.                                                                                                                                              |
+| [tooling](../../frontend/tooling/) and [e2e](../../frontend/e2e/)               | Layer checks, tooling tests and Playwright suites. Other Vitest tests live beside source.                                                                                                                     |
 
 Import down app → pages → modules → shared. Keep transient view state local, shared client
 state in Pinia, remote data in Vue Query and workspace/list parameters in routes.
@@ -51,8 +52,11 @@ actions, reversible feedback, keyboard focus and reduced motion. Check Paper and
 F1.2 illustrates possibilities. Confirm product layouts independently.
 
 For API work read the [browser contract](../API.md#browser-integration-and-contract-ownership),
-[auth](../modules/auth.md), [session decisions](ARCHITECTURE.md#api-client-and-session) and
-[ADR-009](../decisions/ADR-009-frontend-session-and-api-integration.md).
+[auth](../modules/auth.md), [session decisions](ARCHITECTURE.md#api-client-and-session),
+[shell and settings](ARCHITECTURE.md#application-shell-and-settings),
+[ADR-009](../decisions/ADR-009-frontend-session-and-api-integration.md),
+[ADR-010](../decisions/ADR-010-application-shell-and-shared-settings.md) and
+[ADR-011](../decisions/ADR-011-workspace-model-and-navigation.md).
 Use the same-revision [snapshot](../api/openapi.json). Respect server roles and ownership.
 Report gaps with the use case and expected behavior. Never invent endpoints or expose credentials or real student data.
 

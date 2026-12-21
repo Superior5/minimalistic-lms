@@ -18,7 +18,8 @@ For a future users module, a page may import from `@/modules/users` or `../../mo
 
 The router loads [LoginPage](../../frontend/src/pages/auth/LoginPage.vue) on demand.
 It uses the auth module's real LoginForm and session states. The password-change page
-keeps AuthLayout. The local theme and motion choices last for this login mount.
+keeps AuthLayout. Theme and motion come from the shared settings module, apply to
+`document.documentElement` and persist separately from the access token.
 [LoginIllustration](../../frontend/src/pages/auth/LoginIllustration.vue) selects a
 single illustration once per mount. [Shared artwork](../../frontend/src/shared/artwork/)
 owns the three reviewed SVGs and namespaces their IDs, references and animation names
@@ -26,12 +27,16 @@ for login and the Storybook cover adapter. Only bundled SVG markup reaches v-htm
 Catalog fixtures and ambient playback stay in Storybook.
 
 After a successful login the application's existing session watcher owns the single
-redirect to home or password change. LoginForm clears the password and emits a
+redirect to the workspace or password change. LoginForm clears the password and emits a
 payload-free success event. Only that event can opt the outgoing login view into the
 [route transition](../../frontend/src/app/App.vue). The destination mounts immediately.
 Vue keeps the inert outgoing DOM for the visual effect and releases it on completion,
 cancellation, interaction, visibility change or teardown. Session restoration, retry and
-other navigations skip the effect.
+other navigations skip the effect. Other routes use the shared
+[page transition helper](../../frontend/src/shared/motion/pageTransition.ts): a short
+opacity/rise entrance on `App.vue` and nested `SpaceLayout` content, keyed by path
+without query, skipped on the login route (`meta.pageTransition = 'none'`) and disabled
+for reduced motion, forced colours or the shared motion switch.
 
 ## State and integration
 
@@ -43,16 +48,22 @@ The only application setting is optional public `VITE_API_BASE_URL`. Startup val
 
 The [backend-owned snapshot](../api/openapi.json) remains the source of truth. `npm run api:generate` writes tracked types to [src/shared/api/openapi.d.ts](../../frontend/src/shared/api/openapi.d.ts); `npm run api:check` regenerates in isolation and fails if the tracked file is stale without overwriting it. Do not hand-edit the generated file. Shared HTTP primitives live in [src/shared/api](../../frontend/src/shared/api/) and use `openapi-fetch` with the generated `paths`; the client sends an explicit Bearer header, never cookies, and combines request cancellation with the session signal.
 
-The first module is [src/modules/auth](../../frontend/src/modules/auth/). It owns the auth API wrapper, Pinia auth store, session coordinator and login/password-change forms. `createApplication` creates isolated providers, provides the coordinator to pages and composes the routes `/`, `/login` and `/change-password`. The coordinator is the only owner of session transitions:
+The first module is [src/modules/auth](../../frontend/src/modules/auth/). It owns the auth API wrapper, Pinia auth store, session coordinator and login/password-change forms. `createApplication` creates isolated providers, provides the coordinator to pages and composes the routes `/`, `/login`, `/change-password` and `/space/**`. The coordinator is the only owner of session transitions:
 
 - Only the access token is stored in `localStorage` under `hikma.accessToken`. Identity, roles and `mustChangePassword` stay in memory and are validated with `GET /auth/me` at startup with a stored token and on window focus/visibility return. Concurrent validation calls share one in-flight request. A `storage` event synchronizes token additions and removals between tabs.
 - States are `unconfigured`, `checking`, `anonymous`, `authenticated`, `password-change-required` and `offline`. Storage failures and offline startup preserve the token and show an explicit retry state. Network failures during background refresh preserve the current authenticated session.
 - Local logout or session expiry cancels active requests by aborting the session signal, increments the session epoch so late responses are ignored, clears the Vue Query cache and updates Pinia. A successful password change discards the revoked token, clears the session, records the `password-changed` notice and requires a fresh login.
-- The router waits for initialization. A temporary-password session is confined to `/change-password`; direct navigation and reloads redirect there. Anonymous visits to `/change-password` redirect to `/login`; authenticated sessions leave `/login` and `/change-password` for `/`. Cancelling a forced change logs out locally and returns to `/login`.
+- The router waits for initialization. A temporary-password session is confined to `/change-password`; direct navigation and reloads redirect there. Anonymous visits to `/change-password` or protected `/space/**` routes redirect to `/login` (protected visits retain a validated `/space` redirect query); authenticated sessions leaving `/login` or `/change-password` go to the safe redirect or `/space`. The public home `/` stays accessible to authenticated users with a "Перейти к работе" action. Cancelling a forced change logs out locally and returns to `/login`.
 - `POST /auth/login` reads roles as an array and checks `user.mustChangePassword` immediately. `GET /auth/me` supplies the current `IdentityView`, including `isActive`; permissions are never derived from JWT claims. On `POST /auth/change-password`, `401` with `CURRENT_PASSWORD_INCORRECT` keeps the session and marks the current password as wrong; any other `401` clears the session and requires a fresh login. No extra session probe is sent.
 - The central error policy preserves the session for non-restricted 403 responses, network failures and validation errors; `403 PASSWORD_CHANGE_REQUIRED` enters the restricted state; validation `message` values (string or array) are shown without matching prose; unknown codes fall back by HTTP status. Login and forced-change forms never log credentials or tokens.
 
 See [ADR-009](../decisions/ADR-009-frontend-session-and-api-integration.md) for the accepted session and integration decision. There is still no server logout or refresh operation. Tests use MSW in Vitest and Playwright route mocks; no real credentials or student data are required.
+
+## Application shell and settings
+
+[ADR-010](../decisions/ADR-010-application-shell-and-shared-settings.md) defines the protected shell under the technical `/space` prefix without using "Пространство" as an interface label; [ADR-011](../decisions/ADR-011-workspace-model-and-navigation.md) defines the workspace model. [src/pages/space/SpaceLayout.vue](../../frontend/src/pages/space/SpaceLayout.vue) composes a sticky header with logo, theme/motion controls, account menu and mobile dialog navigation, a desktop sidebar with workspace switcher and role-scoped sections, and a shared main region. Workspaces are `admin` («Администрирование»), `teacher` («Преподавание») and `student` («Обучение»), with routes `/space/<workspace>` and `/space/<workspace>/<section>`. `/space` resolves the last stored workspace (`hikma.workspace`) or the priority conflict `ADMIN → TEACHER → STUDENT`; switching always opens the target workspace overview. [OverviewPage](../../frontend/src/pages/space/OverviewPage.vue) shows workspace greeting, description, account/roles and its planned-section cards without fake data. [PlaceholderPage](../../frontend/src/pages/space/PlaceholderPage.vue) includes a workspace breadcrumb and marks future sections "Скоро" with their roadmap stage. The public home remains available to every visitor; games and puzzles there are a deferred separate feature.
+
+[src/modules/settings](../../frontend/src/modules/settings/) owns Pinia theme/motion state and its controller. `hikma.theme` and `hikma.motion` live separately from `hikma.accessToken`; logout does not remove them. Theme applies to `document.documentElement` (paper default); motion follows `prefers-reduced-motion` until the user overrides it; storage events sync tabs. [src/modules/space](../../frontend/src/modules/space/) owns workspace/section metadata and the `hikma.workspace` preference. Route guards enforce `meta.requiresAuth`, workspace and role access, safe `/space` redirects and workspace-overview fallbacks; the role-change watcher moves a user out of a workspace that is no longer allowed, while the session watcher owns post-login navigation and keeps the login exit transition intact. Root and workspace child views use the shared page transition helper; nested transitions key by route path without query so list/filter changes do not replay them, and `meta.pageTransition` can select `rise`, `fade` or `none`.
 
 ## F2 integration requirements
 
@@ -63,6 +74,8 @@ Backend Stage 3.1 provides the versioned [OpenAPI snapshot](../api/openapi.json)
 | POST /auth/login           | 201 LoginView contains accessToken and user (LoginUser). Read roles as an array and check user.mustChangePassword immediately. Invalid credentials return 401.                                                                                                                                         |
 | GET /auth/me               | 200 IdentityView is the current identity directly and includes isActive. Roles can change. Avoid deriving identity or permissions from JWT claims.                                                                                                                                                     |
 | POST /auth/change-password | 201 PasswordChanged contains a message. Changing the password revokes all existing tokens for the account across devices. A wrong current password returns 401 with `code: CURRENT_PASSWORD_INCORRECT`; missing, expired or revoked tokens and version conflicts return generic 401 without that code. |
+
+Workspace metadata mirrors the planned roadmap sections: administration has teachers, calendar and students; teaching has calendar, students, groups and memberships; learning has learning. Unknown routes fall back to `/`; role-forbidden workspaces redirect to the resolved workspace overview with a visible notice; unknown sections inside an allowed workspace redirect to that workspace overview.
 
 See the [controller](../../backend/src/auth/auth.controller.ts), [service](../../backend/src/auth/auth.service.ts),
 [guard](../../backend/src/auth/guards/jwt-auth.guard.ts), [identity ADR](../decisions/ADR-001-user-role-model.md)

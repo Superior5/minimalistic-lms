@@ -1,29 +1,35 @@
 # Frontend state
 
-Updated 2026-12-20. **Next functional stage — F3 Application Shell.** F2 and F2.1 are
-implemented; the [shared state](../CURRENT_STATE.md) tracks backend stages independently.
-See [API client and session](ARCHITECTURE.md#api-client-and-session) and
-[ADR-009](../decisions/ADR-009-frontend-session-and-api-integration.md).
+Updated 2026-12-21. **Next functional stage — F4 Teachers Management.** F3 and F3.1
+Navigation & Workspaces are implemented; the [shared state](../CURRENT_STATE.md) tracks
+backend stages independently. See [API client and session](ARCHITECTURE.md#api-client-and-session),
+[application shell and settings](ARCHITECTURE.md#application-shell-and-settings),
+[ADR-009](../decisions/ADR-009-frontend-session-and-api-integration.md),
+[ADR-010](../decisions/ADR-010-application-shell-and-shared-settings.md) and
+[ADR-011](../decisions/ADR-011-workspace-model-and-navigation.md).
 
 ## Implemented
 
-| Stage | Available in this checkout                                                                                                                                                                                                                                                                                                                               |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| F0    | One Russian route at /, isolated application providers, public configuration validation, Tailwind and checks.                                                                                                                                                                                                                                            |
-| F0.1  | Agent instructions, four repository skills, local browser CLI and review policy.                                                                                                                                                                                                                                                                         |
-| F1    | [Foundations](design-system/README.md), Paper and Night, local fonts, logo, loader, favicon and six stories.                                                                                                                                                                                                                                             |
-| F1.1  | [15 Hikma UI families](design-system/components.md), 15 interactive stories, form controls, portals, notification queues and [motion rules](design-system/motion.md).                                                                                                                                                                                    |
-| F1.2  | [Three fullscreen stories](design-system/README.md#f12-screen-review), original SVG covers, local interaction examples and browser checks. The catalog contains 25 stories after the F2.1 HkNote addition.                                                                                                                                               |
-| F2    | Generated [OpenAPI types](../../frontend/src/shared/api/openapi.d.ts), typed client, Pinia session coordinator, token-only localStorage with cross-tab sync, focus `/auth/me`, explicit unconfigured/offline states, centralized error policy and forced password flow.                                                                                  |
-| F2.1  | Russian `/login` and `/change-password` screens built with Hikma UI, `HkNote`, `HikmaBackdrop`, validation, loading/error/retry states, cancel/logout and fresh-login notice after password change. Login now uses one random interactive illustration, a neutral engraved divider, local theme and motion controls and a temporary-password disclosure. |
+| Stage | Available in this checkout                                                                                                                                                                                                                                                                                                                                                                             |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| F0    | One Russian route at /, isolated application providers, public configuration validation, Tailwind and checks.                                                                                                                                                                                                                                                                                          |
+| F0.1  | Agent instructions, four repository skills, local browser CLI and review policy.                                                                                                                                                                                                                                                                                                                       |
+| F1    | [Foundations](design-system/README.md), Paper and Night, local fonts, logo, loader, favicon and six stories.                                                                                                                                                                                                                                                                                           |
+| F1.1  | [15 Hikma UI families](design-system/components.md), 15 interactive stories, form controls, portals, notification queues and [motion rules](design-system/motion.md).                                                                                                                                                                                                                                  |
+| F1.2  | [Three fullscreen stories](design-system/README.md#f12-screen-review), original SVG covers, local interaction examples and browser checks. The catalog contains 25 stories after the F2.1 HkNote addition.                                                                                                                                                                                             |
+| F2    | Generated [OpenAPI types](../../frontend/src/shared/api/openapi.d.ts), typed client, Pinia session coordinator, token-only localStorage with cross-tab sync, focus `/auth/me`, explicit unconfigured/offline states, centralized error policy and forced password flow.                                                                                                                                |
+| F2.1  | Russian `/login` and `/change-password` screens built with Hikma UI, `HkNote`, `HikmaBackdrop`, validation, loading/error/retry states, cancel/logout and fresh-login notice after password change. Login uses one random interactive illustration, a neutral engraved divider and a temporary-password disclosure.                                                                                    |
+| F3    | Protected `/space` shell with sticky header, desktop sidebar and mobile dialog navigation; role-filtered planned sections marked «Скоро» with placeholder pages; public `/` remains available to all; guarded `/space` redirects and role checks; shared theme/motion settings persisted separately from the token and applied across login and shell.                                                 |
+| F3.1  | Workspace model and routes `/space/admin/…`, `/space/teacher/…`, `/space/student/…`; workspace switcher in desktop sidebar and mobile dialog; `/space` resolves last stored `hikma.workspace` or role priority; per-workspace overview and section guards; role-change recovery; breadcrumb and workspace context; shared page transitions animate route appearance while login keeps its custom wipe. |
 
 Use the [public Storybook](https://hikma-storybook.opendeploy.ru/) as an additional
 visual reference. Its revision may differ. Use repository code and documentation for
 decisions and the local catalog to verify changes.
 
 Successful login uses a 1.2s double-rimmed [circular transition](design-system/motion.md#reduced-motion-and-exceptions)
-to home or password change. The session watcher navigates immediately. A disabled motion
-switch, reduced motion or forced colours skip the effect.
+to `/space`, a validated space redirect or password change. The session watcher
+navigates immediately. A disabled motion switch, reduced motion or forced colours skip
+the effect.
 
 ## Accepted direction
 
@@ -44,9 +50,11 @@ No visual baselines exist. Creating or updating them requires explicit approval.
 
 ## Deferred work and limitations
 
-- F2 and F2.1 provide API integration, session ownership, authentication screens and
-  forced password change. There is no application shell, workspace, navigation or
-  business screen yet; those belong to F3, F3.1 and later stages.
+- F2, F2.1, F3 and F3.1 provide API integration, session ownership, authentication
+  screens, forced password change, a role-aware protected shell and explicit workspace
+  navigation under `/space`. Business screens remain for F4–F6.2 and later stages. The
+  public `/` home is intentionally available to everyone and is reserved for future
+  optional games and puzzles as a separate feature.
 - There is no refresh token or server logout endpoint; local logout clears the token,
   Pinia state and Vue Query cache. The token lives in localStorage and remains exposed
   to same-origin script execution. Password change uses the backend-owned
@@ -72,12 +80,14 @@ application build. The login route shares the three approved SVGs with the catal
 
 ## Last local verification
 
-- F2/F2.1 on macOS arm64 with Node 24.24.0, npm 11.21.3 and Playwright Chromium 1.66:
-  `npm run check` passed format, lint, `api:check`, type check, 17 Vitest files / 91 tests
-  and the Vite build. `npm run test:e2e` passed 19 browser tests (2 home smoke and 17 auth
-  scenarios, including login illustration motion, reduced-motion opt-in and paper/night review
-  viewports). `npm run build-storybook` passed with 25 stories; `npm run test:foundations`
-  passed 8 tests and `npm run test:components` passed 34 tests.
+- F2/F2.1/F3/F3.1 on macOS arm64 with Node 24.24.0, npm 11.21.3 and Playwright Chromium 1.66:
+  `npm run check` passed format, lint, `api:check`, type check, 20 Vitest files / 105 tests
+  and the Vite build. `npm run test:e2e` passed 27 browser tests (2 home smoke and 25 auth
+  and shell scenarios, including workspace routes, switching and persistence, role
+  recovery, safe redirects, shared theme/motion persistence, page transitions with the
+  motion switch, mobile navigation and paper/night review viewports).
+  `npm run build-storybook` passed with 25 stories; `npm run test:foundations` passed
+  8 tests and `npm run test:components` passed 34 tests.
   Login transition frames were inspected on desktop in Paper and on mobile in Night,
   including a scrolled 360×540 viewport. The prior login review covered both themes at
   all seven review sizes with reduced motion.

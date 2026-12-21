@@ -57,6 +57,26 @@ directly. The same timings apply in Paper and Night.
 - Animation completion may release a visual placeholder. Handle cancellation,
   zero duration and unmount without leaving stale elements or listeners.
 
+## Page transitions
+
+The shared [page transition helper](../../../frontend/src/shared/motion/pageTransition.ts)
+animates only the incoming page view. The root `App.vue` router view and the nested
+`SpaceLayout` main router view use it; workspace child transitions key by `route.path`
+without query or hash, so filter/search parameter changes do not replay the entrance.
+The shell header, sidebar and controls stay mounted.
+
+A rising page starts at opacity 0 and `translateY(8px)` and settles to opacity 1 and
+`translateY(0)` over `--hk-time-panel` with `--hk-ease-out`; the optional fade variant
+changes opacity only. Outgoing non-login views leave immediately. The login route keeps
+its own illustration entrance and circular exit wipe through
+`meta.pageTransition = 'none'`. Future routes inherit the transition; a route can choose
+`rise`, `fade` or `none` through route meta. The helper falls back to immediate rendering
+when Web Animations is unavailable and never delays navigation, focus or pointer input.
+
+Page transitions are skipped when the shared `Движение` setting is disabled, when
+`prefers-reduced-motion: reduce` applies (even if motion was opted in), or when forced
+colours are active.
+
 ## Reduced motion and exceptions
 
 Under `prefers-reduced-motion: reduce` the three duration tokens resolve to
