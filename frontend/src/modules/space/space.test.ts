@@ -29,6 +29,16 @@ describe('space workspaces', () => {
     expect(workspaceById.student.sections.map((item) => item.id)).toEqual(['learning'])
   })
 
+  it('activates the academic calendar for admin and teacher workspaces', () => {
+    const adminAcademic = workspaceById.admin.sections.find((item) => item.id === 'academic')
+    const teacherAcademic = workspaceById.teacher.sections.find((item) => item.id === 'academic')
+    expect(adminAcademic?.comingSoon).toBe(false)
+    expect(teacherAcademic?.comingSoon).toBe(false)
+    expect(workspaceById.teacher.sections.find((item) => item.id === 'groups')?.comingSoon).toBe(
+      true,
+    )
+  })
+
   it('persists only known workspace identifiers', () => {
     const values = new Map<string, string>()
     const storage = {

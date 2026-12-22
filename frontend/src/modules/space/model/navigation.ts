@@ -74,7 +74,14 @@ export const workspaceDefinitions: readonly SpaceWorkspace[] = [
         'F4',
         false,
       ),
-      section('admin', 'academic', 'Календарь', 'Учебные годы, семестры и их состояния.', 'F5'),
+      section(
+        'admin',
+        'academic',
+        'Календарь',
+        'Учебные годы, семестры и их состояния.',
+        'F5',
+        false,
+      ),
       section('admin', 'students', 'Студенты', 'Профили студентов и учебные группы.', 'F6'),
     ],
   ),
@@ -84,7 +91,14 @@ export const workspaceDefinitions: readonly SpaceWorkspace[] = [
     'Группы, студенты и учебный процесс преподавателя.',
     ['TEACHER'],
     [
-      section('teacher', 'academic', 'Календарь', 'Учебные годы, семестры и их состояния.', 'F5'),
+      section(
+        'teacher',
+        'academic',
+        'Календарь',
+        'Учебные годы, семестры и их состояния.',
+        'F5',
+        false,
+      ),
       section('teacher', 'students', 'Студенты', 'Студенты ваших учебных групп.', 'F6'),
       section(
         'teacher',

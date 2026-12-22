@@ -6,6 +6,7 @@ import { HkDropdownMenu } from '@/shared/ui/dropdown-menu'
 import { HkTooltip } from '@/shared/ui/tooltip'
 import { HkToastProvider } from '@/shared/ui/toast'
 import { HkButton } from '@/shared/ui/button'
+import { HkDatePicker } from '@/shared/ui/date-picker'
 import { HkIconButton } from '@/shared/ui/icon-button'
 import { HkSelect } from '@/shared/ui/select'
 import { HkFormField } from '@/shared/ui/form-field'
@@ -16,7 +17,10 @@ const theme = ref(''),
   draft = ref(''),
   saved = ref(''),
   command = ref(''),
-  starred = ref(false)
+  starred = ref(false),
+  dateStart = ref('2026-09-01'),
+  dateEnd = ref(''),
+  archivedDate = ref('2026-06-30')
 const items = [
   { id: 'copy', label: 'Создать копию' },
   { id: 'edit', label: 'Редактировать', disabled: true },
@@ -103,6 +107,26 @@ function save(notify: (message: string) => void) {
             : 'Наведите указатель или перейдите к закладке с клавиатуры'
         }}
       </p>
+    </template>
+    <template v-else-if="kind === 'DatePicker'">
+      <form class="max-w-md space-y-5" novalidate @submit.prevent>
+        <HkFormField label="Дата начала" hint="Откройте календарь и выберите день" required>
+          <HkDatePicker v-model="dateStart" name="startDate" />
+        </HkFormField>
+        <HkFormField label="Дата окончания" hint="Доступны даты с 1 по 30 сентября 2026 года">
+          <HkDatePicker
+            v-model="dateEnd"
+            name="endDate"
+            placeholder="Выберите дату"
+            min-date="2026-09-01"
+            max-date="2026-09-30"
+          />
+        </HkFormField>
+        <HkFormField label="Архивная дата">
+          <HkDatePicker :model-value="archivedDate" disabled />
+        </HkFormField>
+        <p role="status">Начало: {{ dateStart || '—' }} · окончание: {{ dateEnd || '—' }}</p>
+      </form>
     </template>
     <HkToastProvider v-else v-slot="{ notify }">
       <p>

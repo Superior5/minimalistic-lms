@@ -48,6 +48,59 @@ test('выбор с клавиатуры и отмена', async ({ page }) => {
   await expect(trigger).toBeFocused()
   await expect(trigger).toHaveText('Сортировка')
 })
+test('календарь: выбор даты, стрелки, Escape, границы и очистка', async ({ page }) => {
+  await story(page, 'date-picker')
+  const trigger = page.getByRole('button', { name: /Дата начала/ })
+  await expect(trigger).toContainText('01.09.2026')
+  await trigger.focus()
+  await page.keyboard.press('Enter')
+  const calendar = page.locator('.hk-datepicker')
+  await expect(calendar).toBeVisible()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(calendar.locator('.date-heading')).toHaveText('Сентябрь 2026')
+  await expect(calendar.locator('.date-weekday')).toHaveCount(7)
+  await expect(calendar.locator('[data-value="2026-09-01"]')).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await expect(calendar.locator('[data-value="2026-09-02"]')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(calendar).toHaveCount(0)
+  await expect(trigger).toContainText('02.09.2026')
+  await expect(trigger).toBeFocused()
+  await expect(page.getByRole('status')).toContainText('Начало: 2026-09-02')
+
+  await page.keyboard.press('Enter')
+  const reopened = page.locator('.hk-datepicker')
+  await expect(reopened).toBeVisible()
+  await expect(reopened.locator('[data-value="2026-09-02"]')).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(reopened.locator('[data-value="2026-09-09"]')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(reopened).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+  await expect(trigger).toContainText('02.09.2026')
+
+  await page.keyboard.press('Delete')
+  await expect(trigger).toContainText('дд.мм.гггг')
+  await expect(page.getByRole('status')).toContainText('Начало: —')
+
+  const endTrigger = page.getByRole('button', { name: /Дата окончания/ })
+  await endTrigger.click()
+  const bounded = page.locator('.hk-datepicker')
+  await expect(bounded).toBeVisible()
+  const early = bounded.locator('[data-value="2026-08-31"]')
+  await expect(early).toHaveAttribute('aria-disabled', 'true')
+  await early.click({ force: true })
+  await expect(bounded).toBeVisible()
+  await bounded.locator('[data-value="2026-09-15"]').click()
+  await expect(bounded).toHaveCount(0)
+  await expect(endTrigger).toContainText('15.09.2026')
+  await expect(endTrigger).toBeFocused()
+
+  const disabledTrigger = page.getByRole('button', { name: /Архивная дата/ })
+  await expect(disabledTrigger).toBeDisabled()
+  await expect(disabledTrigger).toContainText('30.06.2026')
+})
+
 test('подписи, смешанное состояние и пробел', async ({ page }) => {
   await story(page, 'checkbox')
   const all = page.getByRole('checkbox', { name: 'Все главы' })
@@ -154,6 +207,7 @@ const examples = [
   'checkbox',
   'switch',
   'select',
+  'date-picker',
   'badge',
   'note',
   'skeleton',
@@ -166,6 +220,7 @@ async function reveal(page: Page, id: string) {
   if (id === 'dialog') await page.getByRole('button', { name: 'Выбрать тему' }).click()
   else if (id === 'dropdown-menu') await page.getByRole('button', { name: 'Действия' }).click()
   else if (id === 'select') await page.getByRole('combobox').first().click()
+  else if (id === 'date-picker') await page.getByRole('button', { name: /Дата начала/ }).click()
   else if (id === 'tooltip') await page.getByRole('button', { name: 'Закладка' }).hover()
   else if (id === 'toast') await page.getByRole('button', { name: 'Сохранить черновик' }).click()
   else return false
@@ -212,7 +267,7 @@ for (const theme of ['paper', 'night']) {
   })
   test('локальная тема порталов ' + theme, async ({ page }) => {
     const local = theme === 'paper' ? 'night' : 'paper'
-    for (const id of ['dialog', 'dropdown-menu', 'tooltip', 'toast']) {
+    for (const id of ['dialog', 'dropdown-menu', 'tooltip', 'toast', 'date-picker']) {
       await story(page, id, theme)
       await page
         .getByRole('button', { name: local === 'night' ? 'Ночь' : 'Бумага', exact: true })

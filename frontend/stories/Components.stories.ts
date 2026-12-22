@@ -14,6 +14,7 @@ const guides = {
   Checkbox: 'Выберите все главы сразу или измените отдельную настройку.',
   Switch: 'Нажмите на подпись или используйте пробел для переключения.',
   Select: 'Перемещайтесь стрелками. Enter подтверждает выбор, Escape отменяет.',
+  DatePicker: 'Откройте календарь мышью или клавишей Enter, выберите день стрелками.',
   Badge: 'Сравните одни и те же результаты в двух таблицах.',
   Note: 'Сравните тона информационного блока и его орнамент.',
   Skeleton: 'Завершите загрузку или повторите её, чтобы сравнить состояния.',
@@ -62,6 +63,10 @@ export const Switch: StoryObj = { name: 'Переключатель', render: ex
 export const Select: StoryObj = {
   name: 'Выбор варианта',
   render: example(ChoicesExample, 'Select'),
+}
+export const DatePicker: StoryObj = {
+  name: 'Выбор даты',
+  render: example(OverlaysExample, 'DatePicker'),
 }
 export const Badge: StoryObj = { name: 'Статусы и баллы', render: example(ChoicesExample, 'Badge') }
 export const Note: StoryObj = {

@@ -10,12 +10,19 @@ import {
   type WorkspaceId,
 } from '@/modules/space'
 import type { RoleCode } from '@/shared/api'
+import AcademicPage from '@/pages/space/AcademicPage.vue'
 import ChangePasswordPage from '@/pages/auth/ChangePasswordPage.vue'
 import HomePage from '@/pages/common/HomePage.vue'
 import OverviewPage from '@/pages/space/OverviewPage.vue'
 import PlaceholderPage from '@/pages/space/PlaceholderPage.vue'
 import SpaceLayout from '@/pages/space/SpaceLayout.vue'
 import TeachersPage from '@/pages/space/TeachersPage.vue'
+
+function sectionComponent(workspace: WorkspaceId, section: string) {
+  if (section === 'academic') return AcademicPage
+  if (workspace === 'admin' && section === 'teachers') return TeachersPage
+  return PlaceholderPage
+}
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -50,8 +57,7 @@ const workspaceRoutes: RouteRecordRaw[] = workspaceDefinitions.flatMap((workspac
   ...workspace.sections.map((section) => ({
     path: `${workspace.id}/${section.id}`,
     name: section.name,
-    component:
-      workspace.id === 'admin' && section.id === 'teachers' ? TeachersPage : PlaceholderPage,
+    component: sectionComponent(workspace.id, section.id),
     meta: {
       requiresAuth: true,
       workspace: workspace.id,

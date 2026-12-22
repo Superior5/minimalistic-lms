@@ -98,6 +98,10 @@ sets transition durations to zero. The opt-in cover experiment below is isolated
 
 F1.1 provides [15 reusable families](components.md) and separate interactive examples.
 F2.1 adds `HkNote` as the 16th family for persistent informational blocks and status messages.
+F5 adds `HkDatePicker` as the 17th family, composing the existing Reka UI Calendar
+primitive with Hikma controls, Paper and Night tokens, Russian month and weekday labels,
+keyboard navigation, focus return and touch targets. Its string model stays ISO
+`YYYY-MM-DD` while the trigger displays `дд.мм.гггг`.
 
 ## F1.2 screen review
 

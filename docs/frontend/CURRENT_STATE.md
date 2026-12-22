@@ -1,14 +1,16 @@
 # Frontend state
 
-Updated 2026-12-22. **Next functional stage — F5 Academic Structure.** F3, F3.1 and F4
-Teachers Management are implemented; the [shared state](../CURRENT_STATE.md) tracks
-backend stages independently. See [API client and session](ARCHITECTURE.md#api-client-and-session),
+Updated 2026-12-22. **Next functional stage — F6 Students Management.** F3, F3.1, F4
+Teachers Management and F5 Academic Structure are implemented; the
+[shared state](../CURRENT_STATE.md) tracks backend stages independently. See
+[API client and session](ARCHITECTURE.md#api-client-and-session),
 [application shell and settings](ARCHITECTURE.md#application-shell-and-settings),
 [domain modules](ARCHITECTURE.md#domain-modules-and-authenticated-api),
 [ADR-009](../decisions/ADR-009-frontend-session-and-api-integration.md),
 [ADR-010](../decisions/ADR-010-application-shell-and-shared-settings.md),
-[ADR-011](../decisions/ADR-011-workspace-model-and-navigation.md) and
-[ADR-012](../decisions/ADR-012-authenticated-api-client-for-domain-modules.md).
+[ADR-011](../decisions/ADR-011-workspace-model-and-navigation.md),
+[ADR-012](../decisions/ADR-012-authenticated-api-client-for-domain-modules.md) and
+[ADR-015](../decisions/ADR-015-frontend-academic-calendar-scope.md).
 
 ## Implemented
 
@@ -24,6 +26,7 @@ backend stages independently. See [API client and session](ARCHITECTURE.md#api-c
 | F3    | Protected `/space` shell with sticky header, desktop sidebar and mobile dialog navigation; role-filtered planned sections marked «Скоро» with placeholder pages; public `/` remains available to all; guarded `/space` redirects and role checks; shared theme/motion settings persisted separately from the token and applied across login and shell.                                                 |
 | F3.1  | Workspace model and routes `/space/admin/…`, `/space/teacher/…`, `/space/student/…`; workspace switcher in desktop sidebar and mobile dialog; `/space` resolves last stored `hikma.workspace` or role priority; per-workspace overview and section guards; role-change recovery; breadcrumb and workspace context; shared page transitions animate route appearance while login keeps its custom wipe. |
 | F4    | Teachers Management at `/space/admin/teachers`: route-backed search/status filters and pagination, responsive table, create/edit dialogs with validation, block/reactivate and reset confirmation dialogs, one-time temporary-password modal with copy, layout-matching list skeleton with animated logo loader, error/loading/empty states and centralized authenticated API client.                  |
+| F5    | Academic Structure at `/space/admin/academic` and `/space/teacher/academic`: master-detail calendar with route-backed `status`, `page` and `year` parameters, active-year summary, layout-matching year and term skeletons, year create/edit/activate/close, term create/edit/close with optional reason and reopen with mandatory reason, blocking-offering feedback from Stage 4 conflicts, Russian date formatting and read-only teaching workspace even for multi-role ADMIN+TEACHER accounts. Adds the reusable 17th Hikma UI family `HkDatePicker` with Russian `дд.мм.гггг` display, ISO model, min/max bounds, keyboard navigation and touch targets. See [ADR-015](../decisions/ADR-015-frontend-academic-calendar-scope.md). |
 
 Use the [public Storybook](https://hikma-storybook.opendeploy.ru/) as an additional
 visual reference. Its revision may differ. Use repository code and documentation for
@@ -53,10 +56,10 @@ No visual baselines exist. Creating or updating them requires explicit approval.
 
 ## Deferred work and limitations
 
-- F2, F2.1, F3, F3.1 and F4 provide API integration, session ownership, authentication
-  screens, forced password change, a role-aware protected shell, explicit workspace
-  navigation and teachers administration. Remaining academic screens belong to F5–F6.2
-  and later stages. The public `/` home is intentionally available to everyone and is
+- F2, F2.1, F3, F3.1, F4 and F5 provide API integration, session ownership,
+  authentication screens, forced password change, a role-aware protected shell, explicit
+  workspace navigation, teachers administration and the academic calendar. Remaining
+  academic screens belong to F6–F6.2 and later stages. The public `/` home is intentionally available to everyone and is
   reserved for future optional games and puzzles as a separate feature.
 - There is no refresh token or server logout endpoint; local logout clears the token,
   Pinia state and Vue Query cache. The token lives in localStorage and remains exposed
@@ -65,6 +68,14 @@ No visual baselines exist. Creating or updating them requires explicit approval.
   responses clear the session.
 - [Backend Stage 3.1](../CURRENT_STATE.md#stage-31--frontend-integration-readiness)
   verified local CORS. Production proxy behavior and CORS ownership need verification.
+- F5 has no endpoint for term status history events or actor names. The interface shows
+  the current term closure state and timestamp; `closedById` remains an internal UUID and
+  is not rendered. Structured `blockingOfferings` details are preserved from documented
+  Stage 4 error responses through `ApiError.details`.
+- `HkDatePicker` uses a fixed Russian locale and `@internationalized/date` (now a direct
+  dependency at the same version already used by Reka UI) for ISO date conversion; display
+  format does not depend on the browser locale. Month/year quick typing is not provided;
+  keyboard navigation uses arrows, Enter/Space, PageUp/PageDown and Shift+PageUp/PageDown.
 - Backend Stage 4 routes are in the updated [OpenAPI snapshot](../api/openapi.json), but their frontend screens/modules are not connected yet. Local manual data and demo accounts are described in [backend README](../../backend/README.md#demo-data-for-local-development) and [Stage 4 demo scenarios](../modules/subjects-courses.md#local-demo-data); regenerate tracked API types with `npm run api:generate` before building those modules.
 - Chromium checks do not establish cross-browser support or accessibility conformance.
   See [portal diagnostics](TESTING.md#f11-components). Hosted CI and automatic skill
@@ -84,21 +95,28 @@ application build. The login route shares the three approved SVGs with the catal
 
 ## Last local verification
 
-- F2/F2.1/F3/F3.1/F4 on macOS arm64 with Node 24.24.0, npm 11.21.3 and Playwright Chromium 1.66:
-  `npm run check` passed format, lint, `api:check`, type check, 22 Vitest files / 111 tests
-  and the Vite build. `npm run test:e2e` passed 33 browser tests (2 home smoke and 31 auth,
-  shell and teachers scenarios, including teacher list filters/pagination, create/edit,
-  one-time password copy/cleanup, block/activate/reset confirmations, anchored menus and
-  selects during scroll, modal veil and header-menu layering, immediate page transition
-  with list skeleton/logo loader during a pending request, workspace routes, page
-  transitions and paper/night review viewports). `npm run build-storybook` passed with 25
-  stories; `npm run test:foundations` passed 8 tests and `npm run test:components` passed
-  34 tests.
+- F5 on macOS arm64 with Node 24.24.0, npm 11.21.3 and Playwright Chromium 1.66:
+  `npm run check` passed format, lint, `api:check`, type check, 27 Vitest files / 125 tests
+  and the Vite build. `npm run test:e2e` passed 38 browser tests (2 home smoke, 31 auth,
+  shell and teachers scenarios, and 5 academic scenarios covering active-year summary,
+  filters/pagination/deep links, year lifecycle, term lifecycle with blockers and reopen
+  reasons, read-only multi-role teaching workspace and pending-list skeleton). The
+  regenerated OpenAPI types match the backend snapshot. `npm run build-storybook` passed
+  with 26 stories; `npm run test:foundations` passed 8 tests and `npm run test:components`
+  passed 35 tests.
+  F5 visual review covered Paper and Night at 1920×1080, 1440×900, 1366×768, 1024×768,
+  768×1024, 390×844 and 360×800 without horizontal overflow, a reduced-motion 1366×768
+  check, the create-year dialog at 1440×900 Paper and the blocking-offerings dialog at
+  390×844 Night. The review fixed cramped term cards in the split desktop layout and a
+  stretched filter reset button. `HkDatePicker` was inspected open in Paper and Night at
+  1440×900 and 390×844 plus a 360px coarse-pointer target check (44px cells) and bounded
+  min/max dates; no baselines were created.
   Login transition frames were inspected on desktop in Paper and on mobile in Night,
   including a scrolled 360×540 viewport. The prior login review covered both themes at
-  all seven review sizes with reduced motion.
-  All three illustrations were checked at 1366×768 with pointer movement and form focus.
-  No baselines were created.
+  all seven review sizes with reduced motion. All three illustrations were checked at
+  1366×768 with pointer movement and form focus.
+- F2/F2.1/F3/F3.1/F4 previously passed 22 Vitest files / 111 tests, 33 browser tests,
+  8 Foundations tests and 34 component suite tests.
 - F1.2 previously passed 53 Vitest tests, 2 application browser tests, 8 Foundations tests
   and 34 component suite tests; its screen subset passed after the contents highlight fix.
 - M0 is documentation-only. Node 24.24.0 and npm 11.21.3 matched

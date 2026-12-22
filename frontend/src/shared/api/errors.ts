@@ -7,6 +7,7 @@ export interface ApiErrorInit {
   messages: readonly string[]
   field?: string
   sessionExpired?: boolean
+  details?: unknown
   cause?: unknown
 }
 
@@ -19,6 +20,7 @@ export class ApiError extends Error {
   readonly messages: readonly string[]
   readonly field?: string
   readonly sessionExpired: boolean
+  readonly details?: unknown
 
   constructor(init: ApiErrorInit) {
     super(init.messages[0] || fallbackMessage, { cause: init.cause })
@@ -29,6 +31,7 @@ export class ApiError extends Error {
     this.messages = init.messages.length ? [...init.messages] : [fallbackMessage]
     this.field = init.field
     this.sessionExpired = init.sessionExpired ?? false
+    this.details = init.details
   }
 }
 
@@ -66,6 +69,7 @@ export function httpError(payload: unknown, response: Response): ApiError {
     statusCode,
     code,
     messages: messagesFrom(payload, response),
+    details: payload,
   })
 }
 
@@ -102,6 +106,7 @@ export function withApiErrorContext(
     messages: error.messages,
     field: context.field ?? error.field,
     sessionExpired: context.sessionExpired ?? error.sessionExpired,
+    details: error.details,
     cause: error,
   })
 }

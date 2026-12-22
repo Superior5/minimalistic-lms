@@ -4,7 +4,7 @@
 ship separately. The client serves a public home at `/`, `/login`, `/change-password`
 and protected workspaces at `/space/admin/**`, `/space/teacher/**` and
 `/space/student/**`; the richer LMS demo screens still live in Storybook. F2, F2.1, F3,
-F3.1 and F4 are implemented; **F5 Academic Structure is the next functional stage.**
+F3.1, F4 and F5 are implemented; **F6 Students Management is the next functional stage.**
 
 ## Start at the repository root
 
@@ -26,7 +26,7 @@ TypeScript, Vite, Tailwind 4, Vue Router, Pinia and TanStack Vue Query.
 | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [src/app](../../frontend/src/app/)                                              | Mount through src/main.ts. Create a router, Pinia and query client per application.                                                                                                 |
 | [src/pages](../../frontend/src/pages/)                                          | Compose routes and domain modules.                                                                                                                                                  |
-| `src/modules/<name>/`                                                           | Modules: `auth`, `settings`, `space` and `teachers` (authenticated API, query/filter models and UI). Expose index.ts, use relative internal imports and avoid sibling dependencies. |
+| `src/modules/<name>/`                                                           | Modules: `auth`, `settings`, `space`, `teachers` and `academic` (authenticated API, query/filter models and UI). Expose index.ts, use relative internal imports and avoid sibling dependencies. |
 | [src/shared](../../frontend/src/shared/)                                        | Configuration, API client, UI, brand and styles. Keep business behavior out.                                                                                                        |
 | [stories](../../frontend/stories/) and [.storybook](../../frontend/.storybook/) | Catalog, fictional fixtures, isolated preview and theme toolbar.                                                                                                                    |
 | [tooling](../../frontend/tooling/) and [e2e](../../frontend/e2e/)               | Layer checks, tooling tests and Playwright suites. Other Vitest tests live beside source.                                                                                           |
