@@ -37,6 +37,10 @@ watchPostEffect((cleanup) => {
   const host = dock.value
   const items = candidates.value
   if (!box || !host) return
+  if (typeof ResizeObserver === 'undefined') {
+    visible.value = items.slice(0, 4)
+    return
+  }
   const fit = () => {
     const top = box.getBoundingClientRect().top
     const count = Array.from(box.children).filter(
@@ -113,7 +117,7 @@ async function dismiss(item: Notice) {
 <style>
 .hk-dock {
   position: fixed;
-  z-index: 4;
+  z-index: var(--hk-z-toast);
   inset: auto var(--hk-space-4) var(--hk-space-4) auto;
   width: min(23rem, calc(100vw - var(--hk-space-8)));
   pointer-events: none;

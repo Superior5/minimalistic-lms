@@ -3,8 +3,8 @@
 Хикма manages teaching, groups and learning. The NestJS/PostgreSQL backend and Vue client
 ship separately. The client serves a public home at `/`, `/login`, `/change-password`
 and protected workspaces at `/space/admin/**`, `/space/teacher/**` and
-`/space/student/**`; the richer LMS demo screens still live in Storybook. F2, F2.1, F3
-and F3.1 are implemented; **F4 Teachers Management is the next functional stage.**
+`/space/student/**`; the richer LMS demo screens still live in Storybook. F2, F2.1, F3,
+F3.1 and F4 are implemented; **F5 Academic Structure is the next functional stage.**
 
 ## Start at the repository root
 
@@ -22,14 +22,14 @@ and F3.1 are implemented; **F4 Teachers Management is the next functional stage.
 Paths below are relative to [frontend](../../frontend/). The client uses Vue 3, strict
 TypeScript, Vite, Tailwind 4, Vue Router, Pinia and TanStack Vue Query.
 
-| Location                                                                        | Responsibility                                                                                                                                                                                                |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [src/app](../../frontend/src/app/)                                              | Mount through src/main.ts. Create a router, Pinia and query client per application.                                                                                                                           |
-| [src/pages](../../frontend/src/pages/)                                          | Compose routes and domain modules.                                                                                                                                                                            |
-| `src/modules/<name>/`                                                           | Modules: `auth` (api/model/ui), `settings` (theme/motion) and `space` (workspace/section metadata and last-workspace storage). Expose index.ts, use relative internal imports and avoid sibling dependencies. |
-| [src/shared](../../frontend/src/shared/)                                        | Configuration, API client, UI, brand and styles. Keep business behavior out.                                                                                                                                  |
-| [stories](../../frontend/stories/) and [.storybook](../../frontend/.storybook/) | Catalog, fictional fixtures, isolated preview and theme toolbar.                                                                                                                                              |
-| [tooling](../../frontend/tooling/) and [e2e](../../frontend/e2e/)               | Layer checks, tooling tests and Playwright suites. Other Vitest tests live beside source.                                                                                                                     |
+| Location                                                                        | Responsibility                                                                                                                                                                      |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [src/app](../../frontend/src/app/)                                              | Mount through src/main.ts. Create a router, Pinia and query client per application.                                                                                                 |
+| [src/pages](../../frontend/src/pages/)                                          | Compose routes and domain modules.                                                                                                                                                  |
+| `src/modules/<name>/`                                                           | Modules: `auth`, `settings`, `space` and `teachers` (authenticated API, query/filter models and UI). Expose index.ts, use relative internal imports and avoid sibling dependencies. |
+| [src/shared](../../frontend/src/shared/)                                        | Configuration, API client, UI, brand and styles. Keep business behavior out.                                                                                                        |
+| [stories](../../frontend/stories/) and [.storybook](../../frontend/.storybook/) | Catalog, fictional fixtures, isolated preview and theme toolbar.                                                                                                                    |
+| [tooling](../../frontend/tooling/) and [e2e](../../frontend/e2e/)               | Layer checks, tooling tests and Playwright suites. Other Vitest tests live beside source.                                                                                           |
 
 Import down app → pages → modules → shared. Keep transient view state local, shared client
 state in Pinia, remote data in Vue Query and workspace/list parameters in routes.
@@ -45,6 +45,10 @@ for tool-specific notes and review milestones.
 - [hikma-visual-review](../../.agents/skills/hikma-visual-review/SKILL.md) guides viewport review and approval.
 
 Use [Hikma UI family exports](design-system/components.md) first. Preserve «Библиотека и Эссе».
+For query-backed views follow [loading states](design-system/components.md#loading-states):
+mount the page immediately, use a layout-matching `HkSkeleton` list or detail placeholder
+with `HikmaLoader` status text for initial loads, and reserve `HikmaLoader` for
+indeterminate waits without a stable layout.
 Use semantic tokens in [src/shared/styles](../../frontend/src/shared/styles/) and follow
 [foundations and SVG rules](design-system/README.md). Keep demo covers local, namespaced
 and separate from brand artwork. Follow [motion](design-system/motion.md) for immediate
@@ -55,8 +59,9 @@ For API work read the [browser contract](../API.md#browser-integration-and-contr
 [auth](../modules/auth.md), [session decisions](ARCHITECTURE.md#api-client-and-session),
 [shell and settings](ARCHITECTURE.md#application-shell-and-settings),
 [ADR-009](../decisions/ADR-009-frontend-session-and-api-integration.md),
-[ADR-010](../decisions/ADR-010-application-shell-and-shared-settings.md) and
-[ADR-011](../decisions/ADR-011-workspace-model-and-navigation.md).
+[ADR-010](../decisions/ADR-010-application-shell-and-shared-settings.md),
+[ADR-011](../decisions/ADR-011-workspace-model-and-navigation.md) and
+[ADR-012](../decisions/ADR-012-authenticated-api-client-for-domain-modules.md).
 Use the same-revision [snapshot](../api/openapi.json). Respect server roles and ownership.
 Report gaps with the use case and expected behavior. Never invent endpoints or expose credentials or real student data.
 

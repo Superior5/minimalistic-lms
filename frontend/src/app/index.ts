@@ -5,6 +5,7 @@ import { createPinia } from 'pinia'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { createWebHistory } from 'vue-router'
 import { authKey, createAuthCoordinator, useAuthStore } from '@/modules/auth'
+import { apiKey, createAuthenticatedApi } from '@/shared/api'
 import {
   createSettingsController,
   settingsKey,
@@ -46,10 +47,17 @@ export function createApplication(
       options.storage ??
       (typeof window !== 'undefined' ? window.localStorage : undefined),
   })
+  const api = createAuthenticatedApi({
+    baseUrl: config.apiBaseUrl,
+    getContext: () => coordinator.getRequestContext(),
+    onUnauthorized: (snapshot) => coordinator.handleUnauthorized(snapshot),
+    onPasswordChangeRequired: (snapshot) => coordinator.handlePasswordChangeRequired(snapshot),
+  })
   const router = createAppRouter(history, coordinator, authStore)
   const app = createApp(App).use(pinia).use(router).use(VueQueryPlugin, { queryClient })
   app.provide(authKey, coordinator)
   app.provide(settingsKey, settings)
+  app.provide(apiKey, api)
   void coordinator.initialize()
 
   const stopWatch = watch(

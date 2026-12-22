@@ -148,6 +148,9 @@ it('returns to the requested workspace section after login', async () => {
         { status: 201 },
       ),
     ),
+    http.get(API + '/admin/teachers', () =>
+      HttpResponse.json({ items: [], page: 1, limit: 20, total: 0, totalPages: 0 }),
+    ),
   )
   const mounted = await mount('/space/admin/teachers', { apiBaseUrl: API })
   try {

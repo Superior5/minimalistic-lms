@@ -61,9 +61,12 @@ directly. The same timings apply in Paper and Night.
 
 The shared [page transition helper](../../../frontend/src/shared/motion/pageTransition.ts)
 animates only the incoming page view. The root `App.vue` router view and the nested
-`SpaceLayout` main router view use it; workspace child transitions key by `route.path`
-without query or hash, so filter/search parameter changes do not replay the entrance.
-The shell header, sidebar and controls stay mounted.
+`SpaceLayout` main router view use it, wrapping each routed view in one transition host
+element keyed by path. The host keeps the entrance working when a page composes a
+multi-root provider or fragment, and route views never wait for Vue Query data before
+mounting. Workspace child transitions key by `route.path` without query or hash, so
+filter/search parameter changes do not replay the entrance. The shell header, sidebar and
+controls stay mounted.
 
 A rising page starts at opacity 0 and `translateY(8px)` and settles to opacity 1 and
 `translateY(0)` over `--hk-time-panel` with `--hk-ease-out`; the optional fade variant

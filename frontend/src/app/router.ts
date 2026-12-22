@@ -15,6 +15,7 @@ import HomePage from '@/pages/common/HomePage.vue'
 import OverviewPage from '@/pages/space/OverviewPage.vue'
 import PlaceholderPage from '@/pages/space/PlaceholderPage.vue'
 import SpaceLayout from '@/pages/space/SpaceLayout.vue'
+import TeachersPage from '@/pages/space/TeachersPage.vue'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -49,7 +50,8 @@ const workspaceRoutes: RouteRecordRaw[] = workspaceDefinitions.flatMap((workspac
   ...workspace.sections.map((section) => ({
     path: `${workspace.id}/${section.id}`,
     name: section.name,
-    component: PlaceholderPage,
+    component:
+      workspace.id === 'admin' && section.id === 'teachers' ? TeachersPage : PlaceholderPage,
     meta: {
       requiresAuth: true,
       workspace: workspace.id,

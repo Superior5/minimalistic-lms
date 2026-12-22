@@ -11,17 +11,23 @@ let finishExit: (() => void) | undefined
 // Mount the destination immediately. Only the inert outgoing view stays for the wipe.
 function leave(element: Element, done: () => void) {
   finishExit?.()
-  if (!(element instanceof HTMLElement) || !element.hasAttribute('data-login-exit')) {
+  const exitRoot =
+    element instanceof HTMLElement
+      ? element.matches('[data-login-exit]')
+        ? element
+        : element.querySelector<HTMLElement>('[data-login-exit]')
+      : null
+  if (!exitRoot) {
     done()
     return
   }
 
   const scroll = window.scrollY
-  element.inert = true
-  element.setAttribute('aria-hidden', 'true')
-  element.classList.add('login-leaving')
-  element.scrollTop = scroll
-  const exit = element.getAnimations?.()[0]
+  exitRoot.inert = true
+  exitRoot.setAttribute('aria-hidden', 'true')
+  exitRoot.classList.add('login-leaving')
+  exitRoot.scrollTop = scroll
+  const exit = exitRoot.getAnimations?.()[0]
   if (!exit) {
     done()
     return
@@ -54,7 +60,9 @@ onBeforeUnmount(() => finishExit?.())
 <template>
   <RouterView v-slot="{ Component, route: currentRoute }">
     <Transition :css="false" @enter="enter" @leave="leave">
-      <component :is="Component" :key="currentRoute.matched[0]?.path ?? currentRoute.path" />
+      <div :key="currentRoute.matched[0]?.path ?? currentRoute.path" class="min-h-full">
+        <component :is="Component" />
+      </div>
     </Transition>
   </RouterView>
 </template>

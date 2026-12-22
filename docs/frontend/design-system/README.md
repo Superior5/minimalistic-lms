@@ -76,6 +76,9 @@ The static SVG favicon uses the same mark and adapts its two fills to browser ch
 Mount [HikmaLoader](../../../frontend/src/shared/brand/HikmaLoader.vue) only during
 indeterminate work. Pass visible status text through label. Remove it immediately on
 success or failure. Keep navigation independent of animation and show known progress separately.
+Use [loading states](components.md#loading-states) for the list/detail skeleton rules:
+skeletons mirror the final layout, while the animated logo loader supplies the visible
+status and covers waits whose shape is unknown.
 [HikmaBackdrop](../../../frontend/src/shared/brand/HikmaBackdrop.vue) is a decorative,
 aria-hidden seven-leaf watermark for public page backgrounds. Keep it behind positioned
 content, outside text hit areas; it enters once with the panel timing and stays static

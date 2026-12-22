@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const API = process.env.VITE_API_BASE_URL || 'http://127.0.0.1:3100'
 const TOKEN_KEY = 'hikma.accessToken'
@@ -31,6 +31,7 @@ type Reply = { status?: number; body?: unknown } | 'network-error'
 interface ApiRequest {
   method: string
   path: string
+  query: Record<string, string>
   body: unknown
   authorization: string | null
 }
@@ -58,6 +59,7 @@ async function mockApi(page: Page) {
       const entry: ApiRequest = {
         method: request.method(),
         path: url.pathname,
+        query: Object.fromEntries(url.searchParams),
         body,
         authorization: request.headers()['authorization'] ?? null,
       }
@@ -704,6 +706,441 @@ test('multi-role workspace switcher remembers the last workspace', async ({ page
   await expect(page.getByRole('heading', { level: 1, name: 'Преподавание' })).toBeVisible()
   await expect(sidebar.getByRole('link', { name: /Группы/ })).toBeVisible()
   await expect(sidebar.getByRole('link', { name: /Преподаватели/ })).toHaveCount(0)
+})
+
+const TEACHER_ID = '22222222-2222-4222-8222-222222222222'
+const OTHER_TEACHER_ID = '33333333-3333-4333-8333-333333333333'
+
+const teacherView = (overrides: Record<string, unknown> = {}) => ({
+  id: TEACHER_ID,
+  email: 'ivanov@example.test',
+  firstName: 'Иван',
+  lastName: 'Иванов',
+  middleName: 'Петрович',
+  isActive: true,
+  mustChangePassword: false,
+  roles: ['TEACHER'],
+  teacherProfile: {
+    department: 'Кафедра информатики',
+    position: 'Старший преподаватель',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  },
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+  ...overrides,
+})
+
+const otherTeacher = teacherView({
+  id: OTHER_TEACHER_ID,
+  email: 'petrov@example.test',
+  firstName: 'Пётр',
+  lastName: 'Петров',
+  middleName: 'Сергеевич',
+  isActive: false,
+  mustChangePassword: true,
+})
+
+async function seedAdmin(page: Page) {
+  const api = await mockApi(page)
+  api.on('GET', '/auth/me', () => ({
+    body: identity({ mustChangePassword: false, roles: ['ADMIN'] }),
+  }))
+  await page.goto('/')
+  await page.evaluate(
+    ([key, token]) => window.localStorage.setItem(key!, token!),
+    [TOKEN_KEY, 'admin-token'],
+  )
+  return api
+}
+
+test('teacher list supports search, status filter, pagination and deep links', async ({ page }) => {
+  const api = await seedAdmin(page)
+  api.on('GET', '/admin/teachers', (request) => {
+    if (request.query.page === '2') {
+      return {
+        body: {
+          items: [
+            teacherView({
+              id: '44444444-4444-4444-8444-444444444444',
+              email: 'sidorov@example.test',
+              firstName: 'Сидор',
+              lastName: 'Сидоров',
+              middleName: null,
+            }),
+          ],
+          page: 2,
+          limit: 20,
+          total: 25,
+          totalPages: 2,
+        },
+      }
+    }
+    if (request.query.search === 'Петров') {
+      return { body: { items: [otherTeacher], page: 1, limit: 20, total: 1, totalPages: 1 } }
+    }
+    if (request.query.isActive === 'false') {
+      return { body: { items: [otherTeacher], page: 1, limit: 20, total: 1, totalPages: 1 } }
+    }
+    return {
+      body: {
+        items: [teacherView(), otherTeacher],
+        page: 1,
+        limit: 20,
+        total: 25,
+        totalPages: 2,
+      },
+    }
+  })
+  await page.goto('/space/admin/teachers')
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Преподаватели' })).toBeVisible()
+  await expect(page.locator('table tbody tr')).toHaveCount(2)
+  await expect(page.getByText('Иванов Иван Петрович')).toBeVisible()
+  await expect(
+    page.locator('aside nav').getByRole('link', { name: /Преподаватели/ }),
+  ).not.toContainText('Скоро')
+  await expect(page.getByText('Страница 1 из 2 · всего 25')).toBeVisible()
+
+  await page.getByRole('searchbox', { name: 'Поиск' }).fill('Петров')
+  await page.getByRole('searchbox', { name: 'Поиск' }).press('Enter')
+  await expect(page).toHaveURL(/\/space\/admin\/teachers\?search=/)
+  await expect(page.locator('table tbody tr')).toHaveCount(1)
+  await expect(page.getByText('Петров Пётр Сергеевич')).toBeVisible()
+  expect(api.calls.filter((call) => call.path === '/admin/teachers').at(-1)?.query.search).toBe(
+    'Петров',
+  )
+
+  await page.getByRole('combobox', { name: 'Статус' }).click()
+  await page.getByRole('option', { name: 'Заблокированные' }).click()
+  await expect(page).toHaveURL(/isActive=false/)
+  expect(api.calls.filter((call) => call.path === '/admin/teachers').at(-1)?.query.isActive).toBe(
+    'false',
+  )
+
+  await page.getByRole('button', { name: 'Сбросить' }).click()
+  await expect(page).toHaveURL(/\/space\/admin\/teachers$/)
+  await expect(page.locator('table tbody tr')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Вперёд' }).click()
+  await expect(page).toHaveURL(/page=2/)
+  await expect(page.getByText('Сидоров Сидор')).toBeVisible()
+})
+
+test('admin creates a teacher and sees a one-time password only in the modal', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  const api = await seedAdmin(page)
+  const created = teacherView({
+    id: '55555555-5555-4555-8555-555555555555',
+    email: 'new@example.test',
+    firstName: 'Алексей',
+    lastName: 'Новиков',
+    middleName: null,
+    teacherProfile: {
+      department: 'Кафедра математики',
+      position: 'Ассистент',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    },
+  })
+  api.on('GET', '/admin/teachers', () => ({
+    body: { items: [], page: 1, limit: 20, total: 0, totalPages: 0 },
+  }))
+  api.on('POST', '/admin/teachers', () => ({
+    status: 201,
+    body: { user: created, temporaryPassword: 'Temp-Password-123' },
+  }))
+  await page.goto('/space/admin/teachers')
+
+  await expect(page.getByText('Преподаватели не найдены')).toBeVisible()
+  await page.getByRole('button', { name: 'Добавить преподавателя' }).click()
+  const form = page.getByRole('dialog')
+  await expect(form.getByRole('heading', { name: 'Новый преподаватель' })).toBeVisible()
+  await form.getByRole('button', { name: 'Создать' }).click()
+  await expect(form.getByText('Введите фамилию')).toBeVisible()
+  await expect(form.getByText('Введите имя')).toBeVisible()
+  await expect(form.getByText('Введите электронную почту')).toBeVisible()
+
+  await form.getByRole('textbox', { name: 'Фамилия' }).fill('Новиков')
+  await form.getByRole('textbox', { name: 'Имя' }).fill('Алексей')
+  await form.getByRole('textbox', { name: 'Электронная почта' }).fill('new@example.test')
+  await form.getByRole('textbox', { name: 'Подразделение' }).fill('Кафедра математики')
+  await form.getByRole('textbox', { name: 'Должность' }).fill('Ассистент')
+  await form.getByRole('button', { name: 'Создать' }).click()
+
+  const passwordDialog = page.getByRole('dialog')
+  await expect(passwordDialog.getByRole('heading', { name: 'Временный пароль' })).toBeVisible()
+  await expect(passwordDialog.getByText('Temp-Password-123')).toBeVisible()
+  expect(
+    await page.evaluate(() =>
+      Object.values(localStorage).some((value) => value?.includes('Temp-')),
+    ),
+  ).toBe(false)
+  await passwordDialog.getByRole('button', { name: 'Скопировать' }).click()
+  await expect(passwordDialog.getByText('Пароль скопирован.')).toBeVisible()
+  await passwordDialog.getByRole('button', { name: 'Готово' }).click()
+  await expect(page.getByText('Temp-Password-123')).toHaveCount(0)
+  await expect(page.locator('.hk-notice')).toContainText('Преподаватель создан')
+  const post = api.calls.find((call) => call.method === 'POST' && call.path === '/admin/teachers')
+  expect(post?.body).toMatchObject({
+    email: 'new@example.test',
+    firstName: 'Алексей',
+    lastName: 'Новиков',
+    middleName: null,
+    department: 'Кафедра математики',
+    position: 'Ассистент',
+  })
+})
+
+test('admin edits, blocks, activates and resets a teacher with confirmations', async ({ page }) => {
+  const api = await seedAdmin(page)
+  let current = teacherView()
+  api.on('GET', '/admin/teachers', () => ({
+    body: { items: [current], page: 1, limit: 20, total: 1, totalPages: 1 },
+  }))
+  api.on('GET', `/admin/teachers/${TEACHER_ID}`, () => ({ body: current }))
+  api.on('PATCH', `/admin/teachers/${TEACHER_ID}`, (request) => {
+    current = { ...current, ...(request.body as Record<string, unknown>) }
+    return { body: current }
+  })
+  api.on('PATCH', `/admin/teachers/${TEACHER_ID}/status`, (request) => {
+    const { isActive } = request.body as { isActive: boolean }
+    current = { ...current, isActive }
+    return { body: current }
+  })
+  api.on('POST', `/admin/teachers/${TEACHER_ID}/reset-password`, () => ({
+    status: 201,
+    body: { temporaryPassword: 'Reset-Password-456' },
+  }))
+  await page.goto('/space/admin/teachers')
+
+  await expect(page.getByText('Иванов Иван Петрович')).toBeVisible()
+  await page.getByRole('button', { name: 'Действия — Иванов Иван Петрович' }).click()
+  await page.getByRole('menuitem', { name: 'Редактировать' }).click()
+  const form = page.getByRole('dialog')
+  await expect(form.getByRole('heading', { name: 'Преподаватель' })).toBeVisible()
+  await expect(form.getByRole('textbox', { name: 'Имя' })).toHaveValue('Иван')
+  await form.getByRole('textbox', { name: 'Имя' }).fill('Иван Великий')
+  await form.getByRole('button', { name: 'Сохранить' }).click()
+  await expect(form).toHaveCount(0)
+  await expect(page.getByText('Иванов Иван Великий Петрович')).toBeVisible()
+  await expect(page.locator('.hk-notice')).toContainText('Изменения сохранены')
+
+  await page.getByRole('button', { name: 'Действия — Иванов Иван Великий Петрович' }).click()
+  await page.getByRole('menuitem', { name: 'Заблокировать' }).click()
+  const confirmBlock = page.getByRole('dialog')
+  await expect(
+    confirmBlock.getByRole('heading', { name: 'Заблокировать преподавателя?' }),
+  ).toBeVisible()
+  await confirmBlock.getByRole('button', { name: 'Заблокировать' }).click()
+  await expect(confirmBlock).toHaveCount(0)
+  await expect(page.getByText('Заблокирован', { exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Действия — Иванов Иван Великий Петрович' }).click()
+  await page.getByRole('menuitem', { name: 'Активировать' }).click()
+  await expect(page.getByText('Активен', { exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Действия — Иванов Иван Великий Петрович' }).click()
+  await page.getByRole('menuitem', { name: 'Сбросить пароль' }).click()
+  const confirmReset = page.getByRole('dialog')
+  await expect(confirmReset.getByRole('heading', { name: 'Сбросить пароль?' })).toBeVisible()
+  await confirmReset.getByRole('button', { name: 'Сбросить пароль' }).click()
+  await expect(page.getByRole('heading', { name: 'Временный пароль' })).toBeVisible()
+  await expect(page.getByText('Reset-Password-456')).toBeVisible()
+  await page.getByRole('button', { name: 'Готово' }).click()
+  await expect(page.getByText('Reset-Password-456')).toHaveCount(0)
+  expect(api.calls.filter((call) => call.path.endsWith('/reset-password')).length).toBeGreaterThan(
+    0,
+  )
+})
+
+test('open menus and selects stay anchored to their triggers while the page scrolls', async ({
+  page,
+}) => {
+  const api = await seedAdmin(page)
+  const roster = Array.from({ length: 20 }, (_, index) =>
+    teacherView({
+      id: `22222222-2222-4222-8222-${String(index + 1).padStart(12, '0')}`,
+      email: `teacher${index + 1}@example.test`,
+      firstName: `Имя${index + 1}`,
+      lastName: `Фамилия${index + 1}`,
+      middleName: null,
+    }),
+  )
+  api.on('GET', '/admin/teachers', () => ({
+    body: { items: roster, page: 1, limit: 20, total: 20, totalPages: 1 },
+  }))
+  await page.goto('/space/admin/teachers')
+  await expect(page.locator('table tbody tr')).toHaveCount(20)
+
+  const boxes = async (trigger: Locator, content: Locator) => {
+    const [triggerBox, contentBox] = await Promise.all([
+      trigger.boundingBox(),
+      content.boundingBox(),
+    ])
+    if (!triggerBox || !contentBox)
+      throw new Error('Expected the trigger and surface to be visible')
+    return {
+      triggerTop: triggerBox.y,
+      contentTop: contentBox.y,
+      gap: contentBox.y - (triggerBox.y + triggerBox.height),
+      right: triggerBox.x + triggerBox.width - (contentBox.x + contentBox.width),
+    }
+  }
+
+  const assertTracksScroll = async (trigger: Locator, content: Locator) => {
+    const before = await boxes(trigger, content)
+    await page.evaluate(() => window.scrollBy(0, 100))
+    await expect
+      .poll(async () => Math.round(before.triggerTop - (await boxes(trigger, content)).triggerTop))
+      .toBeGreaterThan(50)
+    await expect
+      .poll(async () => {
+        const after = await boxes(trigger, content)
+        return Math.max(
+          Math.abs(after.contentTop - before.contentTop - (after.triggerTop - before.triggerTop)),
+          Math.abs(after.gap - before.gap),
+          Math.abs(after.right),
+        )
+      })
+      .toBeLessThanOrEqual(1)
+  }
+
+  const status = page.locator('form button[role="combobox"]')
+  await status.click()
+  const listbox = page.getByRole('listbox')
+  await expect(listbox).toBeVisible()
+  await assertTracksScroll(status, listbox)
+  await page.keyboard.press('Escape')
+  await expect(listbox).toHaveCount(0)
+
+  const action = page.getByRole('button', { name: 'Действия — Фамилия5 Имя5' })
+  await action.evaluate((element) => {
+    const top = element.getBoundingClientRect().top + window.scrollY
+    window.scrollTo(0, top - 300)
+  })
+  await action.click()
+  const menu = page.getByRole('menu')
+  await expect(menu).toBeVisible()
+  await assertTracksScroll(action, menu)
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveCount(0)
+
+  const account = page.getByRole('button', { name: 'Меню аккаунта' })
+  await account.click()
+  const accountMenu = page.getByRole('menu')
+  await expect(accountMenu).toBeVisible()
+  const headerBefore = await boxes(account, accountMenu)
+  const scrollBefore = await page.evaluate(() => window.scrollY)
+  await page.evaluate(() => window.scrollBy(0, 100))
+  await expect
+    .poll(async () => Math.round(await page.evaluate(() => window.scrollY)))
+    .toBeGreaterThan(scrollBefore + 50)
+  const headerAfter = await boxes(account, accountMenu)
+  expect(Math.abs(headerAfter.gap - headerBefore.gap)).toBeLessThanOrEqual(1)
+  expect(Math.abs(headerAfter.contentTop - headerBefore.contentTop)).toBeLessThanOrEqual(1)
+})
+
+test('teachers page animates immediately and shows a list skeleton with the logo loader', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const original = Element.prototype.animate
+    const state = window as Window & { __pageAnimations?: number }
+    state.__pageAnimations = 0
+    Element.prototype.animate = function (
+      this: Element,
+      keyframes: Keyframe[] | PropertyIndexedKeyframes | null,
+      options?: number | KeyframeAnimationOptions,
+    ) {
+      const first = Array.isArray(keyframes) ? keyframes[0] : undefined
+      if (first && typeof first === 'object' && 'opacity' in first && first.opacity === 0) {
+        state.__pageAnimations = (state.__pageAnimations ?? 0) + 1
+      }
+      return original.call(this, keyframes, options)
+    } as typeof Element.prototype.animate
+  })
+  const api = await seedAdmin(page)
+  let release!: (reply: Reply) => void
+  const pending = new Promise<Reply>((resolve) => {
+    release = resolve
+  })
+  api.on('GET', '/admin/teachers', () => pending)
+  await page.goto('/space/admin')
+  await expect(page.getByRole('heading', { level: 1, name: 'Администрирование' })).toBeVisible()
+  await page.waitForTimeout(300)
+  const before = await page.evaluate(
+    () => (window as Window & { __pageAnimations?: number }).__pageAnimations ?? 0,
+  )
+  await page
+    .locator('aside')
+    .getByRole('link', { name: /Преподаватели/ })
+    .click()
+  await expect(page).toHaveURL(/\/space\/admin\/teachers$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Преподаватели' })).toBeVisible()
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as Window & { __pageAnimations?: number }).__pageAnimations ?? 0),
+    )
+    .toBeGreaterThan(before)
+
+  const status = page.getByRole('status').filter({ hasText: 'Загружаем преподавателей…' })
+  await expect(status).toBeVisible()
+  await expect(status.locator('.hk-loader .hk-leaf')).toHaveCount(7)
+  const skeleton = page.locator('table.teacher-skeleton')
+  await expect(skeleton).toBeVisible()
+  await expect(skeleton.locator('tbody tr')).toHaveCount(6)
+  await expect(page.locator('[aria-hidden="true"] table.teacher-skeleton')).toHaveCount(1)
+
+  release({ body: { items: [teacherView()], page: 1, limit: 20, total: 1, totalPages: 1 } })
+  await expect(page.locator('table.teachers-table tbody tr')).toHaveCount(1)
+  await expect(status).toHaveCount(0)
+  await expect(skeleton).toHaveCount(0)
+})
+
+test('overlays layer above the sticky header and its menus above the header', async ({ page }) => {
+  const api = await seedAdmin(page)
+  api.on('GET', '/admin/teachers', () => ({
+    body: { items: [teacherView()], page: 1, limit: 20, total: 1, totalPages: 1 },
+  }))
+  await page.goto('/space/admin/teachers')
+  await expect(page.locator('table tbody tr')).toHaveCount(1)
+
+  const header = page.locator('header').first()
+  const headerBox = await header.boundingBox()
+  if (!headerBox) throw new Error('Expected the header to be visible')
+  const account = page.getByRole('button', { name: 'Меню аккаунта' })
+  await account.click()
+  const menu = page.getByRole('menu')
+  await expect(menu).toBeVisible()
+  const menuBox = await menu.boundingBox()
+  if (!menuBox) throw new Error('Expected the account menu to be visible')
+  expect(menuBox.y).toBeLessThan(headerBox.y + headerBox.height)
+  expect(
+    await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x!, y!)?.closest('[role="menu"]') !== null,
+      [menuBox.x + menuBox.width / 2, menuBox.y + 2] as const,
+    ),
+  ).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Добавить преподавателя' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  const veil = page.locator('.hk-veil')
+  await expect(veil).toBeVisible()
+  const headerPoint = { x: 120, y: 32 }
+  await expect
+    .poll(() =>
+      page.evaluate(
+        ([x, y]) => document.elementFromPoint(x!, y!)?.classList.contains('hk-veil') ?? false,
+        [headerPoint.x, headerPoint.y] as const,
+      ),
+    )
+    .toBe(true)
+  await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())))
+  await veil.click({ position: headerPoint })
+  await expect(dialog).toHaveCount(0)
 })
 
 for (const theme of ['paper', 'night'] as const) {

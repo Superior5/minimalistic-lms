@@ -48,14 +48,14 @@ const { anchor, theme } = usePortalTheme()
 .veil {
   position: fixed;
   inset: 0;
-  z-index: 1;
+  z-index: var(--hk-z-dialog-veil);
   background: color-mix(in srgb, var(--hk-ref-inkstone) 45%, transparent);
 }
 .hk-flyout.modal {
   position: fixed;
   inset: 50% auto auto 50%;
   transform: translate(-50%, -50%);
-  z-index: 2;
+  z-index: var(--hk-z-dialog);
   display: flex;
   flex-direction: column;
   gap: var(--hk-space-6);

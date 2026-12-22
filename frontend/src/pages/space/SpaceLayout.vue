@@ -103,7 +103,7 @@ function enterChild(element: Element, done: () => void) {
   <div class="bg-page text-ink flex min-h-screen flex-col">
     <a href="#space-main" class="skip-link rounded-control">Перейти к содержимому</a>
 
-    <header class="border-line bg-page sticky top-0 z-20 border-b">
+    <header class="border-line bg-page sticky top-0 z-(--hk-z-header) border-b">
       <div
         class="mx-auto flex h-16 max-w-(--hk-content-max) items-center justify-between gap-3 px-(--hk-gutter)"
       >
@@ -175,7 +175,7 @@ function enterChild(element: Element, done: () => void) {
                     aria-hidden="true"
                   />
                   <span class="min-w-0 flex-1">{{ section.label }}</span>
-                  <HkBadge label="Скоро" />
+                  <HkBadge v-if="section.comingSoon" label="Скоро" />
                 </RouterLink>
               </nav>
               <div class="border-line mt-6 space-y-3 border-t pt-5">
@@ -224,7 +224,7 @@ function enterChild(element: Element, done: () => void) {
               <template #trailing><ChevronDown :size="16" /></template>
             </HkButton>
           </HkDropdownMenu>
-          <p v-else class="hk-section text-heading mt-2">{{ activeWorkspace.label }}</p>
+          <p v-else class="hk-table font-medium text-heading mt-2">{{ activeWorkspace.label }}</p>
           <p class="hk-caption text-muted-ink mt-2">{{ activeWorkspace.description }}</p>
         </div>
 
@@ -252,7 +252,7 @@ function enterChild(element: Element, done: () => void) {
               aria-hidden="true"
             />
             <span class="min-w-0 flex-1">{{ section.label }}</span>
-            <HkBadge label="Скоро" />
+            <HkBadge v-if="section.comingSoon" label="Скоро" />
           </RouterLink>
         </nav>
 
@@ -268,7 +268,9 @@ function enterChild(element: Element, done: () => void) {
       <main id="space-main" tabindex="-1" class="min-w-0 flex-1 py-8 lg:pl-10">
         <RouterView v-slot="{ Component, route: childRoute }">
           <Transition :css="false" @enter="enterChild">
-            <component :is="Component" :key="childRoute.path" />
+            <div :key="childRoute.path" class="min-w-0">
+              <component :is="Component" />
+            </div>
           </Transition>
         </RouterView>
       </main>
@@ -281,7 +283,7 @@ function enterChild(element: Element, done: () => void) {
   position: absolute;
   top: -8rem;
   left: var(--hk-space-4);
-  z-index: 50;
+  z-index: var(--hk-z-skip-link);
   padding: var(--hk-space-2) var(--hk-space-4);
   border: var(--hk-hairline) solid var(--hk-border-control);
   background: var(--hk-bg-surface);

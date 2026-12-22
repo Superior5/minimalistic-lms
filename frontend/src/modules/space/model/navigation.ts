@@ -9,6 +9,7 @@ export interface SpaceSection {
   label: string
   description: string
   stage: string
+  comingSoon: boolean
 }
 
 export interface SpaceWorkspace {
@@ -27,6 +28,7 @@ function section(
   label: string,
   description: string,
   stage: string,
+  comingSoon = true,
 ): SpaceSection {
   return {
     id,
@@ -35,6 +37,7 @@ function section(
     label,
     description,
     stage,
+    comingSoon,
   }
 }
 
@@ -69,6 +72,7 @@ export const workspaceDefinitions: readonly SpaceWorkspace[] = [
         'Преподаватели',
         'Управление преподавателями, профилями и доступом.',
         'F4',
+        false,
       ),
       section('admin', 'academic', 'Календарь', 'Учебные годы, семестры и их состояния.', 'F5'),
       section('admin', 'students', 'Студенты', 'Профили студентов и учебные группы.', 'F6'),

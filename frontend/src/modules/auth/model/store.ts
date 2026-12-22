@@ -42,6 +42,10 @@ export const useAuthStore = defineStore('auth', {
     setNotice(notice: SessionNotice) {
       this.notice = notice
     },
+    requirePasswordChange() {
+      this.status = 'password-change-required'
+      if (this.user) this.user = { ...this.user, mustChangePassword: true }
+    },
     clearNotice() {
       this.notice = null
     },

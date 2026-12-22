@@ -50,10 +50,12 @@ const fullName = computed(
         >
           <div class="flex items-start justify-between gap-3">
             <h3 class="hk-section text-heading">{{ section.label }}</h3>
-            <HkBadge label="Скоро" tone="neutral" />
+            <HkBadge v-if="section.comingSoon" label="Скоро" tone="neutral" />
           </div>
           <p class="hk-body text-muted-ink mt-2">{{ section.description }}</p>
-          <p class="hk-caption text-muted-ink mt-4">{{ section.stage }}</p>
+          <p v-if="section.comingSoon" class="hk-caption text-muted-ink mt-4">
+            {{ section.stage }}
+          </p>
           <RouterLink
             :to="section.path"
             class="hk-ui text-link mt-4 inline-flex underline underline-offset-4"

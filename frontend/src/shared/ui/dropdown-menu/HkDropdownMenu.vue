@@ -27,6 +27,8 @@ const { anchor, theme } = usePortalTheme()
     <DropdownMenuPortal
       ><DropdownMenuContent
         align="end"
+        position-strategy="fixed"
+        update-position-strategy="always"
         :side-offset="6"
         :collision-padding="12"
         class="hk-flyout menu hk-ui"

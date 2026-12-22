@@ -1,4 +1,20 @@
-export { bearerHeaders, createApiClient, isApiError, unwrap, type ApiClient } from './client'
+export {
+  bearerHeaders,
+  createApiClient,
+  isApiError,
+  unwrap,
+  type ApiClient,
+  type ApiResponse,
+} from './client'
+export {
+  apiKey,
+  createAuthenticatedApi,
+  useApi,
+  type ApiRequestContext,
+  type AuthenticatedApi,
+  type AuthenticatedApiOptions,
+  type AuthenticatedRequestHelpers,
+} from './authenticated'
 export {
   ApiError,
   httpError,

@@ -18,6 +18,8 @@ const { anchor, theme } = usePortalTheme()
       <TooltipPortal
         ><TooltipContent
           class="hk-flyout tip hk-caption"
+          position-strategy="fixed"
+          update-position-strategy="always"
           :data-theme="theme"
           :side-offset="8"
           :collision-padding="12"

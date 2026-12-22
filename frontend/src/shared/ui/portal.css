@@ -1,5 +1,5 @@
 .hk-flyout {
-  z-index: 3;
+  z-index: var(--hk-z-flyout);
   color: var(--hk-text-primary);
   background: var(--hk-bg-surface);
   border: var(--hk-hairline) solid var(--hk-border-subtle);

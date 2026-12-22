@@ -143,7 +143,7 @@ function onFocusOut(event: FocusEvent) {
     --wipe-duration: calc(5 * var(--hk-time-panel));
     position: fixed;
     inset: 0;
-    z-index: 20;
+    z-index: var(--hk-z-transition);
     overflow: hidden;
     pointer-events: none;
     background: var(--hk-bg-page);

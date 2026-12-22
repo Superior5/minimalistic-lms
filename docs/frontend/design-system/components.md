@@ -72,6 +72,9 @@ Escape. A menu executes commands. Select retains a value. Inside Dialog the firs
 Escape dismisses an open list and the second closes the dialog. Provide one focusable
 trigger. Put the intended initial focus target first in the content. The modal traps
 focus and scrolls internally on short screens. Closing returns focus to the trigger.
+Portalled dropdown menus, selects and tooltips use fixed positioning anchored to their
+trigger and update every animation frame while open, so they follow the trigger during
+page scroll, transitions and layout changes without detaching from it.
 
 ## Interaction states
 
@@ -87,13 +90,41 @@ options. Reka data-highlighted tracks focus independently of data-state.
 Keyboard navigation shows an inset ring and suppresses stale pointer hover.
 Disabled options stay muted. The same behavior applies inside Dialog.
 
+## Loading states
+
+Render route chrome and query-backed views immediately; never gate a page root or route
+transition on a pending request. A route change keys its transition host element, so the
+entrance runs even when the page renders a provider or fragment and the request is still
+pending.
+
+For initial list or detail loads with a known layout, compose `HkSkeleton` blocks into a
+layout-matching skeleton: reuse the real columns on desktop and the stacked card rhythm
+on mobile, keep stable row heights and reserve space with no layout shift. Hide the
+skeleton shapes from assistive technology and expose one status, for example the
+`HikmaLoader` label or visible status text. [TeacherListSkeleton](../../../frontend/src/modules/teachers/ui/TeacherListSkeleton.vue)
+is the reference implementation: it keeps the page header and filters interactive,
+shows the animated logo loader with «Загружаем преподавателей…» and mirrors the teacher
+table/card rows with six placeholders. Apply the same pattern to future students,
+groups, memberships and calendar lists.
+
+Use `HikmaLoader` for indeterminate waits where the content shape is unknown or compact
+(a dialog detail fetch, session check, retry outside a list). Its seven-leaf SVG logo
+runs the looping `hk-wave` animation and the status label is announced once. Remove the
+loader on success or error. Skeleton pulses respect reduced motion and remain static
+while the status stays programmatic. When existing rows are only refetching in the
+background, keep them visible with `aria-busy` instead of replacing them with a skeleton.
+
 ## Portals and feedback
 
 The shared portal helper mirrors the nearest data-theme from an in-place anchor onto
 the teleported surface. It observes ancestor theme changes and disconnects on unmount.
-Keep the document theme independent of examples. Layer order is veil (1), dialog (2),
-positioned list/menu/tooltip (3), notification viewport (4). Use the F1 flyout shadow
-and motion tokens. Tooltip appears on focus or hover and dismisses with Escape.
+Keep the document theme independent of examples. The `--hk-z-*` foundation tokens define
+the layer order: app header (20), skip link (30), dialog veil (40), dialog (50),
+positioned list/menu/tooltip (60), notification viewport (70), login transition (80).
+The modal veil therefore dims the header as backdrop as well, header menus render above
+the header, and lists or tooltips opened inside a dialog stay above the dialog. Use the
+F1 flyout shadow and motion tokens. Tooltip appears on focus or hover and dismisses with
+Escape.
 Keep essential instructions visible. Preserve native focus in forced colors and
 functional states when motion is reduced.
 

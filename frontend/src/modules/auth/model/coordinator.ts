@@ -3,6 +3,7 @@ import {
   ApiError,
   unconfiguredApiError,
   withApiErrorContext,
+  type ApiRequestContext,
   type ChangePasswordDto,
   type IdentityView,
   type SessionUser,
@@ -45,6 +46,9 @@ export interface AuthCoordinator {
   changePassword(currentPassword: string, newPassword: string): Promise<string>
   logout(): void
   hasStoredToken(): boolean
+  getRequestContext(): ApiRequestContext
+  handleUnauthorized(snapshot: { token: string | null; epoch: number }): Promise<void>
+  handlePasswordChangeRequired(snapshot: { token: string | null; epoch: number }): void
   dispose(): void
 }
 
@@ -286,6 +290,22 @@ export function createAuthCoordinator(options: AuthCoordinatorOptions): AuthCoor
     return currentToken !== null
   }
 
+  function getRequestContext(): ApiRequestContext {
+    return { token: currentToken, epoch, signal: abortController.signal }
+  }
+
+  async function handleUnauthorized(snapshot: { token: string | null; epoch: number }) {
+    if (!snapshot.token) return
+    if (snapshot.epoch !== epoch || snapshot.token !== currentToken) return
+    await expireSession({ epoch: snapshot.epoch, token: snapshot.token })
+  }
+
+  function handlePasswordChangeRequired(snapshot: { token: string | null; epoch: number }) {
+    if (!snapshot.token) return
+    if (snapshot.epoch !== epoch || snapshot.token !== currentToken) return
+    store.requirePasswordChange()
+  }
+
   function onFocus() {
     if (disposed || !api) return
     if (store.status === 'authenticated' || store.status === 'password-change-required') {
@@ -347,6 +367,9 @@ export function createAuthCoordinator(options: AuthCoordinatorOptions): AuthCoor
     changePassword,
     logout,
     hasStoredToken,
+    getRequestContext,
+    handleUnauthorized,
+    handlePasswordChangeRequired,
     dispose,
   }
 }

@@ -55,6 +55,8 @@ const { anchor, theme } = usePortalTheme()
     <SelectPortal>
       <SelectContent
         position="popper"
+        position-strategy="fixed"
+        update-position-strategy="always"
         :side-offset="6"
         :collision-padding="12"
         :data-theme="theme"

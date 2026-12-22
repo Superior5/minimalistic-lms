@@ -50,6 +50,13 @@
   --hk-time-panel: 240ms;
   --hk-ease-out: cubic-bezier(0.2, 0, 0, 1);
   --hk-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --hk-z-header: 20;
+  --hk-z-skip-link: 30;
+  --hk-z-dialog-veil: 40;
+  --hk-z-dialog: 50;
+  --hk-z-flyout: 60;
+  --hk-z-toast: 70;
+  --hk-z-transition: 80;
 }
 
 :root,
