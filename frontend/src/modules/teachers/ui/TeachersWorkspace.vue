@@ -22,6 +22,8 @@ import TeacherFormDialog from './TeacherFormDialog.vue'
 import TeacherListSkeleton from './TeacherListSkeleton.vue'
 import TeacherTable from './TeacherTable.vue'
 import TemporaryPasswordDialog from './TemporaryPasswordDialog.vue'
+import HikmaOrnament from '@/shared/brand/HikmaOrnament.vue'
+import HikmaEmptyState from '@/shared/brand/HikmaEmptyState.vue'
 import { HkButton } from '@/shared/ui/button'
 import { HkFormField } from '@/shared/ui/form-field'
 import { HkInput } from '@/shared/ui/input'
@@ -323,6 +325,7 @@ async function confirmCurrent() {
         Добавить преподавателя
       </HkButton>
     </header>
+    <HikmaOrnament />
 
     <form
       class="grid items-end gap-4 md:grid-cols-[minmax(0,1fr)_15rem_auto]"
@@ -363,15 +366,11 @@ async function confirmCurrent() {
     </div>
     <template v-else>
       <div v-if="!teachers.length" class="space-y-4">
-        <HkNote tone="note" title="Преподаватели не найдены">
-          <span class="hk-caption">
-            {{
-              hasFilters
-                ? 'Измените запрос или сбросьте фильтры.'
-                : 'Добавьте первого преподавателя.'
-            }}
-          </span>
-        </HkNote>
+        <HikmaEmptyState subject="teachers" title="Преподаватели не найдены">
+          {{
+            hasFilters ? 'Измените запрос или сбросьте фильтры.' : 'Добавьте первого преподавателя.'
+          }}
+        </HikmaEmptyState>
         <HkButton v-if="hasFilters" type="button" variant="secondary" @click="resetFilters">
           Сбросить фильтры
         </HkButton>

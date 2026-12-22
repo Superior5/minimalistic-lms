@@ -63,13 +63,43 @@ See [ADR-009](../decisions/ADR-009-frontend-session-and-api-integration.md) for 
 
 [ADR-010](../decisions/ADR-010-application-shell-and-shared-settings.md) defines the protected shell under the technical `/space` prefix without using "Пространство" as an interface label; [ADR-011](../decisions/ADR-011-workspace-model-and-navigation.md) defines the workspace model. [src/pages/space/SpaceLayout.vue](../../frontend/src/pages/space/SpaceLayout.vue) composes a sticky header with logo, theme/motion controls, account menu and mobile dialog navigation, a desktop sidebar with workspace switcher and role-scoped sections, and a shared main region. Workspaces are `admin` («Администрирование»), `teacher` («Преподавание») and `student` («Обучение»), with routes `/space/<workspace>` and `/space/<workspace>/<section>`. `/space` resolves the last stored workspace (`hikma.workspace`) or the priority conflict `ADMIN → TEACHER → STUDENT`; switching always opens the target workspace overview. [OverviewPage](../../frontend/src/pages/space/OverviewPage.vue) shows workspace greeting, description, account/roles and its planned-section cards without fake data. [PlaceholderPage](../../frontend/src/pages/space/PlaceholderPage.vue) includes a workspace breadcrumb and marks future sections "Скоро" with their roadmap stage. The public home remains available to every visitor; games and puzzles there are a deferred separate feature.
 
-[src/modules/settings](../../frontend/src/modules/settings/) owns Pinia theme/motion state and its controller. `hikma.theme` and `hikma.motion` live separately from `hikma.accessToken`; logout does not remove them. Theme applies to `document.documentElement` (paper default); motion follows `prefers-reduced-motion` until the user overrides it; storage events sync tabs. [src/modules/space](../../frontend/src/modules/space/) owns workspace/section metadata and the `hikma.workspace` preference. Route guards enforce `meta.requiresAuth`, workspace and role access, safe `/space` redirects and workspace-overview fallbacks; the role-change watcher moves a user out of a workspace that is no longer allowed, while the session watcher owns post-login navigation and keeps the login exit transition intact. Root and workspace child views use the shared page transition helper, each under a single keyed transition host element so pages with provider or fragment roots still animate and pending queries never gate the entrance; nested transitions key by route path without query so list/filter changes do not replay them, and `meta.pageTransition` can select `rise`, `fade` or `none`.
+[src/modules/settings](../../frontend/src/modules/settings/) owns Pinia appearance state and its controller. `hikma.theme`, `hikma.motion`, `hikma.border` and `hikma.flower` live separately from `hikma.accessToken`; logout does not remove them. Theme applies to `document.documentElement` (paper default); motion follows `prefers-reduced-motion` until the user overrides it; storage events sync tabs. [src/modules/space](../../frontend/src/modules/space/) owns workspace/section metadata and the `hikma.workspace` preference. Route guards enforce `meta.requiresAuth`, workspace and role access, safe `/space` redirects and workspace-overview fallbacks; the role-change watcher moves a user out of a workspace that is no longer allowed, while the session watcher owns post-login navigation and keeps the login exit transition intact. Root and workspace child views use the shared page transition helper, each under a single keyed transition host element so pages with provider or fragment roots still animate and pending queries never gate the entrance; nested transitions key by route path without query so list/filter changes do not replay them, and `meta.pageTransition` can select `rise`, `fade` or `none`.
+
+### Appearance settings
+
+Each protected workspace has a lazy `/space/<workspace>/settings` route with
+the same access rules as its overview. The sidebar footer and mobile navigation
+link to this page separately from academic sections. All controls share the
+existing settings store and controller. Border and flower values are validated
+against [the shared options](../../frontend/src/shared/brand/ornaments.ts).
+Missing or unsupported values fall back to braid and rosette independently.
+Storage events synchronize tabs. Preferences are browser-local across accounts
+and workspaces. When storage is unavailable, the current mount keeps its choices.
+The shell provides reactive flower and motion state via `ornamentKey` so domain
+modules can render dividers without importing the settings module.
+The root App provides a single bloom schedule per application instance.
+The first workspace mount starts both timers. The page divider gets a separate
+one-time entrance when it first appears, even after an overview without one.
+Route components replace their drawings without restarting either timer.
+See [workspace ornaments](design-system/README.md#workspace-ornaments).
 
 ## Domain modules and authenticated API
 
 [ADR-012](../decisions/ADR-012-authenticated-api-client-for-domain-modules.md) centralizes authenticated API access in [shared/api/authenticated.ts](../../frontend/src/shared/api/authenticated.ts) and provides it through `apiKey`. The auth coordinator exposes token/epoch/signal context and handles 401 expiry and `403 PASSWORD_CHANGE_REQUIRED`; domain modules wrap typed `openapi-fetch` calls with `AuthenticatedApi.request` instead of importing `modules/auth`. The first domain module is [src/modules/teachers](../../frontend/src/modules/teachers/): `/space/admin/teachers` uses Vue Query with route-backed `page`, `search` and `isActive` filters, Hkma dialogs for create/edit, block and reset confirmations, and a one-time temporary-password dialog. While the list is pending it renders `TeacherListSkeleton`, which pairs the animated `HikmaLoader` status with desktop/mobile-matched skeleton rows; dialog details use `HikmaLoader` directly. List endpoints and responses come from the backend OpenAPI contract.
 
 [src/modules/academic](../../frontend/src/modules/academic/) owns the F5 calendar API, query/validation/date/error models and UI. [AcademicPage](../../frontend/src/pages/space/AcademicPage.vue) composes it for `/space/admin/academic` and `/space/teacher/academic`; the administration workspace enables mutations for server-identity ADMIN, while the teaching workspace stays read-only for every account, including multi-role ADMIN+TEACHER accounts ([ADR-015](../decisions/ADR-015-frontend-academic-calendar-scope.md)). The master-detail screen keeps `status`, `page` and `year` in route query, shows the active year summary, reuses layout-matching year/term skeletons, and invalidates the `['academic']` Vue Query prefix after each mutation. `AcademicStatusDialog` shows server business errors by stable code and renders `blockingOfferings` from `ApiError.details`. Calendar date fields use the shared [HkDatePicker](../../frontend/src/shared/ui/date-picker/) family: a Russian-locale Reka UI Calendar popover with ISO `YYYY-MM-DD` string model, `дд.мм.гггг` display, optional `minDate`/`maxDate`, keyboard navigation, focus return and Paper/Night tokens.
+
+### Calendar presentation
+
+The selected year remains route-backed. Below the xl breakpoint the local year
+chooser collapses on selection and returns focus to its trigger. The timeline
+orders terms by start date independently of their numbers, uses inclusive UTC
+date arithmetic for widths and marks today in Europe/Moscow for the active year.
+Gaps have no inferred vacation status. The new-year shortcut shifts the selected
+year's dates by one calendar year into an editable draft. It never writes terms.
+Term drafts suggest a start after the last term and check overlaps against the
+loaded terms. The server still validates all writes. Activation waits for a
+successful active-year lookup with no active year. Closing remains explicit.
 
 ## F2 integration requirements
 

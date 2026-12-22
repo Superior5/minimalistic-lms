@@ -1,51 +1,41 @@
 <script setup lang="ts">
+import { Check } from 'lucide-vue-next'
 import type { YearView } from '../api/academicApi'
 import { formatDate } from '../model/dates'
 import { yearStatusLabels, yearStatusTones } from '../model/status'
 import { HkBadge } from '@/shared/ui/badge'
-import { HkButton } from '@/shared/ui/button'
 
-defineProps<{
-  years: readonly YearView[]
-  selectedId?: string | undefined
-}>()
-
+defineProps<{ years: readonly YearView[]; selectedId?: string | undefined }>()
 const emit = defineEmits<{ select: [year: YearView] }>()
 </script>
-
 <template>
-  <ul class="space-y-3">
-    <li
-      v-for="year in years"
-      :key="year.id"
-      class="rounded-panel border p-4 transition-colors"
-      :class="
-        year.id === selectedId
-          ? 'border-brand bg-selected'
-          : 'border-line bg-surface hover:border-brand'
-      "
-    >
-      <div class="flex flex-wrap items-start justify-between gap-4">
-        <div class="min-w-0 flex-1">
-          <div class="flex flex-wrap items-center gap-2">
-            <h3 class="hk-table font-medium text-heading">{{ year.name }}</h3>
-            <HkBadge :label="yearStatusLabels[year.status]" :tone="yearStatusTones[year.status]" />
-          </div>
-          <p class="hk-caption text-muted-ink mt-1">
-            {{ formatDate(year.startDate) }} — {{ formatDate(year.endDate) }}
-          </p>
-        </div>
-        <HkButton
-          type="button"
-          size="sm"
-          :variant="year.id === selectedId ? 'primary' : 'secondary'"
-          :aria-pressed="year.id === selectedId"
-          :aria-current="year.id === selectedId ? 'true' : undefined"
-          @click="emit('select', year)"
+  <ul class="divide-line divide-y">
+    <li v-for="year in years" :key="year.id">
+      <button
+        type="button"
+        class="block w-full cursor-pointer border-l-3 px-3 py-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-focus motion-reduce:transition-none"
+        :class="
+          year.id === selectedId
+            ? 'bg-selected border-brand rounded-r-panel'
+            : 'border-transparent hover:bg-subtle'
+        "
+        :aria-current="year.id === selectedId ? 'true' : undefined"
+        @click="emit('select', year)"
+      >
+        <span class="flex flex-wrap items-center gap-2">
+          <span class="hk-table text-heading font-medium wrap-anywhere">{{ year.name }}</span>
+          <HkBadge :label="yearStatusLabels[year.status]" :tone="yearStatusTones[year.status]" />
+          <Check
+            v-if="year.id === selectedId"
+            :size="17"
+            class="text-brand ml-auto"
+            aria-hidden="true"
+          />
+        </span>
+        <span class="hk-caption text-muted-ink mt-1 block"
+          >{{ formatDate(year.startDate) }} — {{ formatDate(year.endDate) }}</span
         >
-          {{ year.id === selectedId ? 'Выбран' : 'Открыть' }}
-        </HkButton>
-      </div>
+      </button>
     </li>
   </ul>
 </template>

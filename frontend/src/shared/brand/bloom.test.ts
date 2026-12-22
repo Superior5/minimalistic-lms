@@ -1,0 +1,88 @@
+import { afterEach, it, expect, vi } from 'vitest'
+import { createBloomSchedule } from './bloom'
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+it('separates the first two blooms and repeats every four and a half minutes', () => {
+  vi.useFakeTimers()
+  const schedule = createBloomSchedule()
+  const header = vi.fn(),
+    page = vi.fn()
+  schedule.register('header', header)
+  const leave = schedule.register('page', page)
+  schedule.start()
+  vi.advanceTimersByTime(239999)
+  expect(header).not.toHaveBeenCalled()
+  vi.advanceTimersByTime(1)
+  expect(header).toHaveBeenCalledTimes(1)
+  expect(page).not.toHaveBeenCalled()
+  vi.advanceTimersByTime(60000)
+  expect(page).toHaveBeenCalledTimes(1)
+  vi.advanceTimersByTime(210000)
+  expect(header).toHaveBeenCalledTimes(2)
+  expect(page).toHaveBeenCalledTimes(1)
+  vi.advanceTimersByTime(60000)
+  expect(page).toHaveBeenCalledTimes(2)
+  leave()
+  vi.advanceTimersByTime(270000)
+  expect(page).toHaveBeenCalledTimes(2)
+  schedule.stop()
+  expect(vi.getTimerCount()).toBe(0)
+})
+
+it('opens once and retains the global cadence across routes without a divider', () => {
+  vi.useFakeTimers()
+  const schedule = createBloomSchedule()
+  const initial = vi.fn(),
+    next = vi.fn()
+  const leave = schedule.register('page', initial)
+  schedule.open(true)
+  expect(initial).toHaveBeenCalledExactlyOnceWith(true)
+  leave()
+  vi.advanceTimersByTime(310000)
+  schedule.register('page', next)
+  schedule.open(true)
+  vi.advanceTimersByTime(259999)
+  expect(next).not.toHaveBeenCalled()
+  vi.advanceTimersByTime(1)
+  expect(next).toHaveBeenCalledExactlyOnceWith(false)
+  schedule.stop()
+})
+
+it('waits for the first page divider without moving the five minute deadline', () => {
+  vi.useFakeTimers()
+  const schedule = createBloomSchedule()
+  const header = vi.fn(),
+    first = vi.fn(),
+    second = vi.fn()
+  schedule.register('header', header)
+  schedule.open(true)
+  expect(header).toHaveBeenCalledExactlyOnceWith(true)
+  vi.advanceTimersByTime(60000)
+  const leave = schedule.register('page', first)
+  expect(first).toHaveBeenCalledExactlyOnceWith(true)
+  leave()
+  schedule.register('page', second)
+  vi.advanceTimersByTime(239999)
+  expect(second).not.toHaveBeenCalled()
+  vi.advanceTimersByTime(1)
+  expect(second).toHaveBeenCalledExactlyOnceWith(false)
+  schedule.stop()
+})
+
+it('hands a pending first bloom to the current divider after the header settles', () => {
+  vi.useFakeTimers()
+  const schedule = createBloomSchedule()
+  schedule.register('header', schedule.reserve)
+  schedule.open(true)
+  const old = vi.fn(),
+    current = vi.fn()
+  schedule.register('page', old)()
+  schedule.register('page', current)
+  expect(current).not.toHaveBeenCalled()
+  vi.advanceTimersByTime(2200)
+  expect(old).not.toHaveBeenCalled()
+  expect(current).toHaveBeenCalledExactlyOnceWith(true)
+  schedule.stop()
+})

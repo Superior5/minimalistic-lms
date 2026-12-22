@@ -13,5 +13,7 @@ export function useSettings() {
     setTheme: controller.setTheme,
     toggleTheme: controller.toggleTheme,
     setMotion: controller.setMotion,
+    setBorder: controller.setBorder,
+    setFlower: controller.setFlower,
   }
 }

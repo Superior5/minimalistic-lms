@@ -2,6 +2,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import type { TermView, YearView } from '../api/academicApi'
 import { formatDate } from '../model/dates'
+import { days, shiftDay } from '../model/timeline'
 import { validateTermForm, type TermFormPayload } from '../model/validation'
 import { HkButton } from '@/shared/ui/button'
 import { HkDatePicker } from '@/shared/ui/date-picker'
@@ -15,6 +16,7 @@ const props = defineProps<{
   term?: TermView | null
   year: Pick<YearView, 'startDate' | 'endDate'>
   suggestedNumber?: number
+  terms: readonly TermView[]
   saving?: boolean
   error?: string
 }>()
@@ -42,7 +44,15 @@ watch(
     if (mode === 'create') {
       fields.number = String(props.suggestedNumber ?? 1)
       fields.name = ''
-      fields.startDate = ''
+      const end = props.terms.reduce(
+        (last, item) => (item.endDate > last ? item.endDate : last),
+        '',
+      )
+      fields.startDate = !end
+        ? props.year.startDate
+        : days(end, props.year.endDate) >= 2
+          ? shiftDay(end, 1)
+          : ''
       fields.endDate = ''
     } else if (term) {
       fields.number = String(term.number)
@@ -54,7 +64,30 @@ watch(
   { immediate: true },
 )
 
-const errors = computed(() => validateTermForm(fields, props.year))
+const errors = computed(() => {
+  const result = validateTermForm(fields, props.year)
+  if (!result.startDate && !result.endDate && !result.period) {
+    const conflict = props.terms.find(
+      (t) =>
+        t.id !== props.term?.id && fields.startDate <= t.endDate && fields.endDate >= t.startDate,
+    )
+    if (conflict)
+      result.period =
+        'Даты пересекаются с семестром «' +
+        conflict.name +
+        '» (' +
+        formatDate(conflict.startDate) +
+        ' — ' +
+        formatDate(conflict.endDate) +
+        ').'
+  }
+  return result
+})
+const duration = computed(() =>
+  fields.startDate && fields.endDate && fields.endDate > fields.startDate
+    ? days(fields.startDate, fields.endDate) + 1
+    : 0,
+)
 const showErrors = computed(() => (submitted.value ? errors.value : {}))
 
 function submit() {
@@ -90,7 +123,13 @@ function submit() {
           <HkInput
             v-model="fields.name"
             name="name"
-            placeholder="Осенний семестр"
+            :placeholder="
+              fields.startDate
+                ? (Number(fields.startDate.slice(5, 7)) >= 8 ? 'Осенний' : 'Весенний') +
+                  ' семестр ' +
+                  fields.startDate.slice(0, 4)
+                : 'Название семестра'
+            "
             maxlength="100"
             :disabled="saving"
             :invalid="!!showErrors.name"
@@ -117,9 +156,12 @@ function submit() {
           :invalid="!!showErrors.endDate"
         />
       </HkFormField>
-      <HkNote v-if="showErrors.period" tone="danger" role="alert">
-        <span class="hk-caption">{{ showErrors.period }}</span>
+      <HkNote v-if="errors.period" tone="danger" role="alert">
+        <span class="hk-caption">{{ errors.period }}</span>
       </HkNote>
+      <p v-else-if="duration" class="hk-caption text-muted-ink" role="status">
+        Продолжительность в днях — {{ duration }}
+      </p>
       <div class="flex flex-wrap justify-end gap-3 pt-2">
         <HkButton type="button" variant="ghost" :disabled="saving" @click="open = false">
           Отмена

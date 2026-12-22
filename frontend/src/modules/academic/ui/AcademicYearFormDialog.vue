@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import type { YearView } from '../api/academicApi'
+import { parseDate } from '@internationalized/date'
 import { validateYearForm, type YearFormPayload } from '../model/validation'
 import { HkButton } from '@/shared/ui/button'
 import { HkDatePicker } from '@/shared/ui/date-picker'
@@ -12,6 +13,7 @@ import { HkNote } from '@/shared/ui/note'
 const props = defineProps<{
   mode: 'create' | 'edit'
   year?: YearView | null
+  example?: YearView | null
   saving?: boolean
   error?: string
 }>()
@@ -55,6 +57,14 @@ watch(
 const errors = computed(() => validateYearForm(fields, { datesLocked: datesLocked.value }))
 const showErrors = computed(() => (submitted.value ? errors.value : {}))
 
+function useExample(year: YearView) {
+  fields.startDate = parseDate(year.startDate).add({ years: 1 }).toString()
+  fields.endDate = parseDate(year.endDate).add({ years: 1 }).toString()
+  const start = fields.startDate.slice(0, 4)
+  const end = fields.endDate.slice(0, 4)
+  fields.name = start === end ? start : start + '/' + end
+}
+
 function submit() {
   submitted.value = true
   if (Object.keys(errors.value).length || props.saving) return
@@ -73,6 +83,21 @@ function submit() {
       <HkNote v-if="error" tone="danger" role="alert">
         <span class="hk-caption">{{ error }}</span>
       </HkNote>
+      <HkButton
+        v-if="
+          mode === 'create' &&
+          example &&
+          example.endDate < '9999-01-01' &&
+          !fields.startDate &&
+          !fields.endDate &&
+          !fields.name
+        "
+        variant="ghost"
+        size="sm"
+        :disabled="saving"
+        @click="useExample(example)"
+        >Следующий год по образцу {{ example.name }}</HkButton
+      >
       <HkFormField label="Название" :error="showErrors.name" required>
         <HkInput
           v-model="fields.name"

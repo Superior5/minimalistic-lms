@@ -127,3 +127,39 @@ intent delay and notification reading time are separate from transition timing.
 4. Check long Russian text and narrow screens. Cover behavior in Vitest and
    actual geometry, focus and time-dependent regressions in Chromium following
    the [test guide](../TESTING.md). Record any unverified states.
+
+## Workspace vignettes
+
+[HikmaOrnament](../../../frontend/src/shared/brand/HikmaOrnament.vue) uses
+a 1600ms opening sequence. The rosette grows eight petals in two staggered
+groups. The palmette opens its outer and inner leaves before revealing the
+central petal. The branch draws its stem, unfolds alternating leaves and opens
+the bud. SVG path geometry, normalized stroke lengths and fill opacity change
+together. Side flourishes trace outward. The final drawing matches the static
+state. A fine pointer entering an open SVG triggers one 820ms flutter. Petals
+rotate about their individual attachment points. The stem, side flourishes,
+flower group and SVG viewport remain fixed. Motion off cancels the flutter.
+
+The [application schedule](../../../frontend/src/shared/brand/bloom.ts) tracks
+the header and the first page divider independently. Loading the overview
+plays the header only. The first section with a divider plays its entrance
+once, waiting for the header to finish if necessary. Later sections share that
+first appearance. A direct load with both ornaments still staggers them.
+The header repeats four minutes after workspace entry and the page divider
+after five, regardless of which section first displayed it. Each then repeats
+every 270 seconds.
+A short guard separates overdue automatic runs. The application owns both clocks.
+A route change only replaces the current divider. If a scheduled slot has no
+divider, it is skipped without changing the next deadline. Navigating back does
+not replay the entrance. Hiding the tab stops both clocks and
+settles any active flowers. Returning starts fresh intervals without catch-up.
+A repeat or flower change first folds the current drawing over up to 320ms.
+Page entrance never waits for the header. Choice samples remain still and the
+settings preview has no idle timer. «Повторить анимацию» replays the divider
+and combined preview.
+
+Disabling motion cancels animation frames and delayed starts, restores the
+open drawing and disables replay. Reduced motion defaults to static until
+explicit opt-in. Forced colors suppress the bloom. Compare all three designs
+at full and enlarged scale in [Storybook](http://127.0.0.1:6006/?path=/story/foundations--blooms).
+Use «Замедлить в 4 раза» for slow playback and «Без движения» for static review.

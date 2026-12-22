@@ -2,7 +2,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createSettingsController } from './controller'
-import { MOTION_KEY, THEME_KEY } from './storage'
+import { MOTION_KEY, THEME_KEY, BORDER_KEY, FLOWER_KEY } from './storage'
 import { useSettingsStore } from './store'
 
 describe('application settings', () => {
@@ -23,6 +23,10 @@ describe('application settings', () => {
     expect(store.theme).toBe('paper')
     expect(document.documentElement.dataset.theme).toBe('paper')
 
+    expect(store.border).toBe('braid')
+    expect(store.flower).toBe('rosette')
+    settings.setBorder('diamonds')
+    settings.setFlower('bud')
     settings.setTheme('night')
     settings.setMotion(false)
     expect(window.localStorage.getItem(THEME_KEY)).toBe('night')
@@ -39,6 +43,13 @@ describe('application settings', () => {
     })
     expect(second.theme).toBe('night')
     expect(second.motion).toBe(false)
+    expect(second.border).toBe('diamonds')
+    expect(second.flower).toBe('bud')
+    window.localStorage.setItem(BORDER_KEY, 'constructor')
+    window.localStorage.setItem(FLOWER_KEY, 'palmette')
+    window.dispatchEvent(new StorageEvent('storage', { key: BORDER_KEY }))
+    expect(second.border).toBe('braid')
+    expect(second.flower).toBe('palmette')
     restored.dispose()
   })
 

@@ -27,20 +27,32 @@ export function readStoredMotion(storage: PreferenceStorage | undefined): boolea
   }
 }
 
-export function writeStoredTheme(storage: PreferenceStorage | undefined, theme: Theme): void {
-  if (!storage) return
+export function writePreference(
+  storage: PreferenceStorage | undefined,
+  key: string,
+  value: string,
+) {
   try {
-    storage.setItem(THEME_KEY, theme)
+    storage?.setItem(key, value)
   } catch {
-    // Storage can be unavailable; keep the preference for this mount.
+    // Keep the preference for this mount when storage is unavailable.
   }
 }
 
-export function writeStoredMotion(storage: PreferenceStorage | undefined, enabled: boolean): void {
-  if (!storage) return
+export const BORDER_KEY = 'hikma.border'
+export const FLOWER_KEY = 'hikma.flower'
+
+export function readDecoration<T extends string>(
+  storage: PreferenceStorage | undefined,
+  key: string,
+  choices: Record<T, string>,
+  fallback: T,
+): T {
   try {
-    storage.setItem(MOTION_KEY, String(enabled))
+    const value = storage?.getItem(key)
+    if (value && Object.hasOwn(choices, value)) return value as T
   } catch {
-    // Storage can be unavailable; keep the preference for this mount.
+    // Local storage may be blocked.
   }
+  return fallback
 }

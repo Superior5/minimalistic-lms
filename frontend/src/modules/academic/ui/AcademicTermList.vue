@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { Ellipsis, Pencil } from 'lucide-vue-next'
 import type { TermView } from '../api/academicApi'
 import { formatDate, formatDateTime } from '../model/dates'
 import { HkBadge } from '@/shared/ui/badge'
+import { HkDropdownMenu } from '@/shared/ui/dropdown-menu'
 import { HkButton } from '@/shared/ui/button'
 
 defineProps<{
@@ -18,11 +20,15 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <ul class="space-y-3">
-    <li v-for="term in terms" :key="term.id" class="border-line rounded-panel border p-4">
-      <div class="min-w-0">
+  <ul class="border-line divide-line divide-y border-t">
+    <li
+      v-for="term in terms"
+      :key="term.id"
+      class="flex flex-wrap items-center justify-between gap-3 py-4"
+    >
+      <div class="min-w-0 flex-[1_1_14rem] wrap-anywhere">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="hk-label text-muted-ink tracking-normal">Семестр {{ term.number }}</span>
+          <span class="hk-label text-editorial">Семестр {{ term.number }}</span>
           <HkBadge v-if="term.isCurrent" label="Текущий семестр" tone="success" />
           <HkBadge v-if="term.closedAt" label="Закрыт" tone="warning" />
         </div>
@@ -34,14 +40,20 @@ const emit = defineEmits<{
           Закрыт {{ formatDateTime(term.closedAt) }}
         </p>
       </div>
-      <div v-if="canManage && !yearClosed" class="mt-3 flex flex-wrap gap-2">
+      <div v-if="canManage && !yearClosed" class="flex flex-wrap gap-2">
         <template v-if="!term.closedAt">
-          <HkButton type="button" size="sm" variant="secondary" @click="emit('edit', term)">
+          <HkButton type="button" size="sm" variant="ghost" @click="emit('edit', term)">
+            <template #leading><Pencil /></template>
             Редактировать
           </HkButton>
-          <HkButton type="button" size="sm" variant="secondary" @click="emit('close', term)">
-            Закрыть семестр
-          </HkButton>
+          <HkDropdownMenu
+            :items="[{ id: 'close', label: 'Закрыть семестр' }]"
+            @select="emit('close', term)"
+          >
+            <HkButton size="sm" variant="ghost" :aria-label="'Действия с семестром ' + term.number"
+              ><Ellipsis aria-hidden="true" :size="20"
+            /></HkButton>
+          </HkDropdownMenu>
         </template>
         <HkButton v-else type="button" size="sm" variant="secondary" @click="emit('reopen', term)">
           Переоткрыть

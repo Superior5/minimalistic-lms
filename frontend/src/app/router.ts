@@ -54,6 +54,17 @@ const workspaceRoutes: RouteRecordRaw[] = workspaceDefinitions.flatMap((workspac
       roles: workspace.roles,
     },
   },
+  {
+    path: workspace.id + '/settings',
+    name: workspace.name + '-settings',
+    component: () => import('@/pages/space/SettingsPage.vue'),
+    meta: {
+      requiresAuth: true,
+      workspace: workspace.id,
+      roles: workspace.roles,
+      title: 'Настройки',
+    },
+  },
   ...workspace.sections.map((section) => ({
     path: `${workspace.id}/${section.id}`,
     name: section.name,

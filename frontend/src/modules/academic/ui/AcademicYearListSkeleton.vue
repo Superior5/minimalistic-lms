@@ -12,7 +12,7 @@ withDefaults(defineProps<{ rows?: number }>(), { rows: 3 })
       <div
         v-for="row in rows"
         :key="row"
-        class="border-line flex flex-wrap items-center justify-between gap-4 rounded-panel border p-4"
+        class="border-line flex flex-wrap items-center justify-between gap-4 border-t py-4"
       >
         <div class="min-w-0 flex-1 space-y-2">
           <HkSkeleton width="45%" height="1rem" />

@@ -142,3 +142,30 @@ Run the [duplicate cover test](../../../frontend/tooling/covers.test.ts) after c
 Use `motion:static` in story args for screenshots. Hover and focus drive the default
 reaction. Offscreen covers return to a static frame. Ambient cycles belong only to
 the explicit demo control. Keep the stop switch and reduced-motion behavior.
+
+### Workspace ornaments
+
+[Settings](../../../frontend/src/pages/space/SettingsPage.vue) is available from the
+bottom of the desktop sidebar and the mobile menu in every workspace. Theme,
+motion, border and vignette changes apply immediately. Each choice group uses
+native radio buttons with a visible keyboard focus ring. The preview combines
+the selected band and flower. All nine combinations are supported.
+
+| Setting | Default | Other options |
+| --- | --- | --- |
+| Орнамент границ | Плетёнка (`braid`) | Ромбовая вязь (`diamonds`), Вьющийся побег (`vine`) |
+| Виньетка | Розетка (`rosette`) | Пальметта (`palmette`), Ветка с бутоном (`bud`) |
+
+[HikmaBand](../../../frontend/src/shared/brand/HikmaBand.vue) repeats the same
+12px SVG strip horizontally beneath the header and vertically beside the desktop
+sidebar. Each pattern has its own ID. Forced colors use plain shell borders.
+[HikmaOrnament](../../../frontend/src/shared/brand/HikmaOrnament.vue) displays
+a compact flower at the junction (`joint`) and a wider divider on calendar,
+teachers and settings pages. Both components are decorative. Open flowers respond to hover when motion
+is enabled. The choice samples use explicit `flower` and `still` props. See
+[motion](motion.md#workspace-vignettes) for timing and cancellation.
+
+Use `HikmaEmptyState` for an empty list with a title
+and a short text slot. The temporary Lucide symbols for years, terms and teachers
+are isolated in `HikmaIllustration`. Replace them there when the artwork is ready.
+See Foundations → Разделители и иллюстрации in Storybook.

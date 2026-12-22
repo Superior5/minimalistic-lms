@@ -1175,3 +1175,126 @@ for (const theme of ['paper', 'night'] as const) {
     }
   })
 }
+
+test('appearance combines borders and flowers, switches motion and survives reload', async ({
+  page,
+}) => {
+  await seedAdmin(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/space/admin')
+  await page.locator('aside').getByRole('link', { name: 'Настройки' }).click()
+  await expect(page).toHaveURL(/admin\/settings$/)
+  const main = page.getByRole('main')
+  const radio = (name: string) => main.getByRole('radio', { name })
+  const motion = main.getByRole('switch', { name: 'Движение элементов' })
+  const replay = main.getByRole('button', { name: 'Повторить анимацию' })
+  await expect(radio('Плетёнка')).toBeChecked()
+  await expect(radio('Розетка')).toBeChecked()
+  await expect(motion).not.toBeChecked()
+  await expect(replay).toBeDisabled()
+  await page.evaluate(() => document.fonts.ready)
+  for (const [width, height] of [
+    [1440, 900],
+    [1366, 768],
+    [1920, 1080],
+    [1024, 768],
+    [768, 1024],
+    [390, 844],
+    [360, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    for (const theme of ['Бумага', 'Ночь']) {
+      await radio(theme).check()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      )
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await motion.click()
+  for (const [label, pattern] of [
+    ['Плетёнка', 'braid'],
+    ['Ромбовая вязь', 'diamonds'],
+    ['Вьющийся побег', 'vine'],
+  ] as const) {
+    await radio(label).check()
+    await expect(page.locator('header > .band,aside > .band')).toHaveCount(2)
+    await expect(page.locator('aside > .band')).toHaveAttribute('data-pattern', pattern)
+    for (const [name, flower] of [
+      ['Розетка', 'rosette'],
+      ['Пальметта', 'palmette'],
+      ['Ветка с бутоном', 'bud'],
+    ] as const) {
+      await radio(name).check()
+      const current = page.locator('main header + .rule [data-flower]')
+      await expect(current).toHaveAttribute('data-flower', flower)
+      await replay.click()
+      await expect(current).toHaveAttribute('data-blooming', 'true')
+    }
+  }
+  await motion.click()
+  await expect(page.locator('[data-blooming]')).toHaveCount(0)
+  await page.reload()
+  await expect(radio('Вьющийся побег')).toBeChecked()
+  await expect(radio('Ветка с бутоном')).toBeChecked()
+  await expect(radio('Ночь')).toBeChecked()
+  await expect(motion).not.toBeChecked()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/space/admin')
+  await page.getByRole('button', { name: 'Открыть меню' }).click()
+  await page.getByRole('dialog').getByRole('link', { name: 'Настройки' }).click()
+  await expect(main.getByRole('heading', { name: 'Настройки' })).toBeVisible()
+})
+
+test('idle blooms are staggered and motion cancels the next cycle', async ({ page }) => {
+  await seedAdmin(page)
+  await page.clock.install()
+  await page.goto('/space/admin/settings')
+  const header = page.locator('header .ornament [data-flower]')
+  const divider = page.locator('main header + .rule [data-flower]')
+  await expect(divider).toBeVisible()
+  await page.clock.fastForward(240000)
+  await expect(header).toHaveAttribute('data-blooming', 'true')
+  await expect(divider).not.toHaveAttribute('data-blooming', 'true')
+  await page.clock.fastForward(60000)
+  await expect(header).not.toHaveAttribute('data-blooming', 'true')
+  await expect(divider).toHaveAttribute('data-blooming', 'true')
+  await page.getByRole('main').getByRole('switch').click()
+  await page.clock.fastForward(270000)
+  await expect(page.locator('[data-blooming]')).toHaveCount(0)
+})
+
+test('navigation keeps the bloom clock and hover leaves the stem fixed', async ({ page }) => {
+  await seedAdmin(page)
+  await page.evaluate(() => localStorage.setItem('hikma.flower', 'bud'))
+  await page.clock.install()
+  await page.goto('/space/admin/settings')
+  const divider = page.locator('main header + .rule [data-flower]')
+  await expect(divider).toHaveAttribute('data-blooming', 'true')
+  await page.clock.fastForward(120000)
+  const sidebar = page.locator('aside')
+  await sidebar.getByRole('link', { name: 'Обзор' }).click()
+  await expect(divider).toHaveCount(0)
+  await sidebar.getByRole('link', { name: 'Настройки' }).click()
+  await expect(divider).toBeVisible()
+  await expect(page.locator('[data-blooming]')).toHaveCount(0)
+  const stem = divider.locator(':scope > path').first()
+  const leaf = divider.locator('g path').first()
+  await page.clock.fastForward(1000)
+  await page.evaluate(() => window.scrollTo(0, 0))
+  const base = await stem.boundingBox()
+  const resting = await leaf.getAttribute('transform')
+  await divider.locator('..').hover()
+  await page.clock.runFor(200)
+  expect(await leaf.getAttribute('transform')).not.toBe(resting)
+  expect(await stem.boundingBox()).toEqual(base)
+  await page.clock.runFor(900)
+  expect(await leaf.getAttribute('transform')).toBe(resting)
+  await page.clock.fastForward(118000)
+  await expect(page.locator('header .ornament [data-flower]')).toHaveAttribute(
+    'data-blooming',
+    'true',
+  )
+  await page.clock.fastForward(60000)
+  await expect(divider).toHaveAttribute('data-blooming', 'true')
+})

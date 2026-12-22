@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, provide, ref, inject, onMounted } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import {
   BookOpen,
@@ -12,6 +12,7 @@ import {
   Menu,
   Moon,
   Sun,
+  Settings,
   Users,
   UsersRound,
 } from 'lucide-vue-next'
@@ -24,6 +25,10 @@ import {
   type WorkspaceId,
 } from '@/modules/space'
 import { useSettings } from '@/modules/settings'
+import { bloomKey } from '@/shared/brand/bloom'
+import { ornamentKey } from '@/shared/brand/ornaments'
+import HikmaBand from '@/shared/brand/HikmaBand.vue'
+import HikmaOrnament from '@/shared/brand/HikmaOrnament.vue'
 import { enterPage } from '@/shared/motion'
 import HikmaLogo from '@/shared/brand/HikmaLogo.vue'
 import { HkBadge } from '@/shared/ui/badge'
@@ -37,6 +42,9 @@ const route = useRoute()
 const router = useRouter()
 const { state, logout } = useAuth()
 const settings = useSettings()
+provide(ornamentKey, settings.state)
+const blooms = inject(bloomKey)
+onMounted(() => blooms?.open(settings.state.motion && !document.hidden))
 const mobileOpen = ref(false)
 
 const icons = {
@@ -55,6 +63,7 @@ const activeWorkspace = computed(() => {
   const id = route.meta.workspace ?? (workspaceDefinitions[0]?.id as WorkspaceId)
   return workspaceById[id] ?? workspaceDefinitions[0]!
 })
+const settingsRoute = computed(() => ({ name: activeWorkspace.value.name + '-settings' }))
 const sections = computed(() => activeWorkspace.value.sections)
 const workspaceItems = computed(() =>
   availableWorkspaces.value.map((workspace) => ({ id: workspace.id, label: workspace.label })),
@@ -103,10 +112,15 @@ function enterChild(element: Element, done: () => void) {
   <div class="bg-page text-ink flex min-h-screen flex-col">
     <a href="#space-main" class="skip-link rounded-control">Перейти к содержимому</a>
 
-    <header class="border-line bg-page sticky top-0 z-(--hk-z-header) border-b">
+    <header class="bg-page sticky top-0 z-(--hk-z-header) forced-colors:border-b">
+      <HikmaBand class="absolute -bottom-1.5 left-0" :pattern="settings.state.border" />
       <div
-        class="mx-auto flex h-16 max-w-(--hk-content-max) items-center justify-between gap-3 px-(--hk-gutter)"
+        class="relative mx-auto flex h-16 max-w-(--hk-content-max) items-center justify-between gap-3 px-(--hk-gutter)"
       >
+        <HikmaOrnament
+          joint
+          class="bg-page absolute -bottom-4.5 left-[calc(var(--hk-gutter)+16rem)] size-9 -translate-x-1/2 max-lg:!hidden"
+        />
         <RouterLink
           to="/"
           class="hk-trigger inline-flex rounded-control py-2"
@@ -179,6 +193,13 @@ function enterChild(element: Element, done: () => void) {
                 </RouterLink>
               </nav>
               <div class="border-line mt-6 space-y-3 border-t pt-5">
+                <RouterLink
+                  :to="settingsRoute"
+                  active-class="is-current"
+                  class="space-nav-link"
+                  @click="closeMobile"
+                  ><Settings :size="18" aria-hidden="true" />Настройки</RouterLink
+                >
                 <p class="hk-table font-medium text-heading">{{ fullName }}</p>
                 <p class="hk-caption text-muted-ink">{{ state.user?.email }}</p>
                 <div class="flex flex-wrap gap-2">
@@ -204,9 +225,14 @@ function enterChild(element: Element, done: () => void) {
 
     <div class="mx-auto flex w-full max-w-(--hk-content-max) flex-1 gap-0 px-(--hk-gutter)">
       <aside
-        class="border-line hidden w-64 shrink-0 flex-col border-r py-8 pr-6 lg:flex"
+        class="relative hidden w-64 shrink-0 flex-col forced-colors:border-r py-8 pr-6 lg:flex"
         aria-label="Боковая навигация"
       >
+        <HikmaBand
+          vertical
+          class="absolute inset-y-0 -right-1.5"
+          :pattern="settings.state.border"
+        />
         <div class="border-line mb-6 border-b pb-5">
           <p class="hk-label text-editorial">Рабочая область</p>
           <HkDropdownMenu
@@ -257,6 +283,13 @@ function enterChild(element: Element, done: () => void) {
         </nav>
 
         <div class="border-line mt-auto space-y-2 border-t pt-5">
+          <RouterLink
+            :to="settingsRoute"
+            active-class="is-current"
+            class="space-nav-link"
+            @click="closeMobile"
+            ><Settings :size="18" aria-hidden="true" />Настройки</RouterLink
+          >
           <p class="hk-table font-medium text-heading">{{ fullName }}</p>
           <p class="hk-caption text-muted-ink">{{ state.user?.email }}</p>
           <div class="flex flex-wrap gap-2 pt-1">

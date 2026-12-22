@@ -1,11 +1,24 @@
 <script setup lang="ts">
-import { onBeforeUnmount } from 'vue'
+import { onBeforeUnmount, provide, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import { useSettings } from '@/modules/settings'
+import { createBloomSchedule, bloomKey } from '@/shared/brand/bloom'
 import { enterPage } from '@/shared/motion'
 
 const route = useRoute()
 const { state: settings } = useSettings()
+const blooms = createBloomSchedule()
+provide(bloomKey, blooms)
+function syncBlooms() {
+  blooms.sync(settings.motion && !document.hidden)
+}
+watch(() => settings.motion, syncBlooms)
+document.addEventListener('visibilitychange', syncBlooms)
+onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', syncBlooms)
+  blooms.stop()
+})
+
 let finishExit: (() => void) | undefined
 
 // Mount the destination immediately. Only the inert outgoing view stays for the wipe.

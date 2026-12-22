@@ -332,7 +332,9 @@ test('admin calendar shows active year, filters, pagination and deep links', asy
   await page.goto(`/space/admin/academic?status=CLOSED&year=${YEAR_PLANNED_ID}`)
   await expect(page.locator('#year-detail-title')).toHaveText('2027/2028')
   await expect(page.getByText('Запланирован', { exact: true }).last()).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Активировать' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Активировать' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Перейти к 2026/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Вперёд' })).toHaveCount(0)
   await expect(page.getByText('Семестров пока нет', { exact: true })).toBeVisible()
   expect(
     api.calls.some(
@@ -397,6 +399,9 @@ test('admin creates, edits, activates and closes a year', async ({ page }) => {
   await expect(form.getByText('Введите название учебного года')).toBeVisible()
   await expect(form.getByText('Укажите дату начала')).toBeVisible()
   await expect(form.getByText('Укажите дату окончания')).toBeVisible()
+  await form.getByRole('button', { name: /Следующий год по образцу/ }).click()
+  await expect(form.getByRole('textbox', { name: 'Название' })).toHaveValue('2028/2029')
+  await expect(form.getByRole('button', { name: /Дата начала/ })).toContainText('01.09.2028')
   await form.getByRole('textbox', { name: 'Название' }).fill('2028/2029')
   await pickDate(page, form.getByRole('button', { name: /Дата начала/ }), '2028-09-01')
   await pickDate(page, form.getByRole('button', { name: /Дата окончания/ }), '2029-06-30')
@@ -458,7 +463,7 @@ test('admin manages terms, blockers and reopen reasons', async ({ page }) => {
   const api = await mockApi(page)
   const state: CalendarState = {
     years: [activeYear()],
-    terms: { [YEAR_ACTIVE_ID]: [currentTerm(), springTerm()] },
+    terms: { [YEAR_ACTIVE_ID]: [currentTerm(), { ...springTerm(), endDate: '2027-05-31' }] },
   }
   registerCalendar(api, state)
   api.onPattern('POST', /^\/admin\/academic-years\/[0-9a-f-]+\/terms$/, (request) => {
@@ -539,8 +544,13 @@ test('admin manages terms, blockers and reopen reasons', async ({ page }) => {
   await expect(createForm.getByLabel('Номер')).toHaveValue('3')
   await createForm.getByRole('button', { name: 'Создать' }).click()
   await expect(createForm.getByText('Введите название семестра')).toBeVisible()
-  await createForm.getByRole('textbox', { name: 'Название' }).fill('Летний семестр')
+  await pickDate(page, createForm.getByRole('button', { name: /Дата окончания/ }), '2027-06-30')
+  await pickDate(page, createForm.getByRole('button', { name: /Дата начала/ }), '2027-05-31')
+  await expect(createForm.getByText(/Даты пересекаются/)).toBeVisible()
   await pickDate(page, createForm.getByRole('button', { name: /Дата начала/ }), '2027-06-01')
+  await expect(createForm.getByText(/Продолжительность в днях — 30/)).toBeVisible()
+  await createForm.getByRole('textbox', { name: 'Название' }).fill('Летний семестр')
+  await expect(createForm.getByRole('button', { name: /Дата начала/ })).toContainText('01.06.2027')
   await pickDate(page, createForm.getByRole('button', { name: /Дата окончания/ }), '2027-06-30')
   await createForm.getByRole('button', { name: /Дата окончания/ }).click()
   const bounded = page.locator('.hk-datepicker')
@@ -580,7 +590,8 @@ test('admin manages terms, blockers and reopen reasons', async ({ page }) => {
   ).toBeVisible()
 
   const currentCard = page.locator('li').filter({ hasText: 'Осенний семестр' })
-  await currentCard.getByRole('button', { name: 'Закрыть семестр' }).click()
+  await currentCard.getByRole('button', { name: /Действия с семестром/ }).click()
+  await page.getByRole('menuitem', { name: 'Закрыть семестр' }).click()
   const blockedDialog = page.getByRole('dialog')
   await expect(blockedDialog.getByRole('heading', { name: 'Закрыть семестр?' })).toBeVisible()
   await blockedDialog.getByRole('button', { name: 'Закрыть семестр' }).click()
@@ -597,7 +608,8 @@ test('admin manages terms, blockers and reopen reasons', async ({ page }) => {
   await expect(blockedDialog).toHaveCount(0)
 
   const updatedSpringCard = page.locator('li').filter({ hasText: 'Весенний семестр (обновлён)' })
-  await updatedSpringCard.getByRole('button', { name: 'Закрыть семестр' }).click()
+  await updatedSpringCard.getByRole('button', { name: /Действия с семестром/ }).click()
+  await page.getByRole('menuitem', { name: 'Закрыть семестр' }).click()
   const closeDialog = page.getByRole('dialog')
   await closeDialog.getByLabel('Причина закрытия').fill('Завершение семестра')
   await closeDialog.getByRole('button', { name: 'Закрыть семестр' }).click()
@@ -698,4 +710,70 @@ test('academic page shows calendar skeletons while the year list is pending', as
   await expect(page.locator('#year-detail-title')).toHaveText('2026/2027')
   await expect(page.getByText('2027/2028', { exact: true })).toBeVisible()
   await expect(status).toHaveCount(0)
+})
+test('calendar responsive selection and both themes', async ({ page }) => {
+  const api = await mockApi(page)
+  const state = defaultState()
+  registerCalendar(api, state)
+  await seedSession(page, api, ['ADMIN'])
+  await page.clock.setFixedTime(new Date('2026-12-22T09:00:00Z'))
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/space/admin/academic')
+  await expect(page.getByRole('group', { name: 'Распределение семестров' })).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  for (const [width, height] of [
+    [1440, 900],
+    [1366, 768],
+    [1920, 1080],
+    [1024, 768],
+    [768, 1024],
+    [390, 844],
+    [360, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    for (const theme of ['paper', 'night']) {
+      await page.locator('html').evaluate((el, value) => (el.dataset.theme = value), theme)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      )
+    }
+  }
+  const toggle = page.getByRole('button', { name: /Учебные годы ·/ })
+  await toggle.click()
+  await page.getByRole('button', { name: /2027\/2028 Запланирован/ }).press('Enter')
+  await expect(toggle).toBeFocused()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.locator('#year-detail-title')).toHaveText('2027/2028')
+  await page.getByRole('button', { name: /Перейти к 2026/ }).click()
+  await expect(page.locator('#year-detail-title')).toHaveText('2026/2027')
+})
+
+test('the first divider blooms after entering through the overview, once across sections', async ({
+  page,
+}) => {
+  const api = await mockApi(page)
+  registerCalendar(api, defaultState())
+  api.on('GET', '/admin/teachers', () => ({
+    body: { items: [], page: 1, limit: 10, total: 0, totalPages: 0 },
+  }))
+  await seedSession(page, api, ['ADMIN'])
+  await page.clock.install()
+  await page.goto('/space')
+  await expect(page.locator('header .ornament [data-flower]')).toHaveAttribute(
+    'data-blooming',
+    'true',
+  )
+  await page.clock.fastForward(60000)
+  const sidebar = page.locator('aside')
+  const divider = page.locator('main .rule [data-flower]')
+  await sidebar.getByRole('link', { name: /Преподаватели/ }).click()
+  await expect(divider).toHaveAttribute('data-blooming', 'true')
+  await page.clock.fastForward(3000)
+  await sidebar.getByRole('link', { name: /Календарь/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Календарь' })).toBeVisible()
+  await expect(divider).toBeVisible()
+  await expect(divider).not.toHaveAttribute('data-blooming', 'true')
+  await page.clock.fastForward(177000)
+  await page.clock.fastForward(60000)
+  await expect(divider).toHaveAttribute('data-blooming', 'true')
 })
