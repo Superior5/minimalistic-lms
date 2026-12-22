@@ -65,6 +65,7 @@ No visual baselines exist. Creating or updating them requires explicit approval.
   responses clear the session.
 - [Backend Stage 3.1](../CURRENT_STATE.md#stage-31--frontend-integration-readiness)
   verified local CORS. Production proxy behavior and CORS ownership need verification.
+- Backend Stage 4 routes are in the updated [OpenAPI snapshot](../api/openapi.json), but their frontend screens/modules are not connected yet. Local manual data and demo accounts are described in [backend README](../../backend/README.md#demo-data-for-local-development) and [Stage 4 demo scenarios](../modules/subjects-courses.md#local-demo-data); regenerate tracked API types with `npm run api:generate` before building those modules.
 - Chromium checks do not establish cross-browser support or accessibility conformance.
   See [portal diagnostics](TESTING.md#f11-components). Hosted CI and automatic skill
   discovery in other tools have not been verified here. Automated F2.1 viewport and

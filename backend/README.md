@@ -38,6 +38,24 @@ node --env-file=.env.test.local -r ts-node/register src/database/seeds/seed.ts
 npm run test:e2e:local
 ```
 
+## Demo data for local development
+
+With the development database migrated (`npm run migration:run`) and the base roles seeded (`npm run seed`), run:
+
+```bash
+npm run seed:demo
+```
+
+The idempotent script creates or updates a realistic synthetic dataset in the database selected by `backend/.env`: academic years and terms (including closed history), demo ADMIN/TEACHER/STUDENT accounts, teacher groups and membership history, subjects, courses in different statuses, offerings, group assignments, enrollment history/manual overrides and a pending enrollment diff case. Existing non-demo accounts are not modified. The generated credentials and dataset summary are written to the ignored local file `backend/seed-demo.local.md`; do not commit that file.
+
+Demo account emails (synthetic passwords stay in the local generated file):
+
+- ADMIN: `admin.demo@lms.test`
+- TEACHER: `teacher.demo@lms.test`, `teacher.demo2@lms.test`
+- STUDENT: `student.demo1@lms.test` through `student.demo8@lms.test`
+
+The Stage 4 scenario examples and data-model context are in [subjects and courses](../docs/modules/subjects-courses.md#local-demo-data).
+
 ## Database commands
 
 ```bash

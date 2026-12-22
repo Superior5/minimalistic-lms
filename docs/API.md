@@ -34,6 +34,18 @@ Successful GET and PATCH requests return 200. POST requests return 201. Errors f
 - Teacher creation requires `email`, `firstName` and `lastName`. Optional `middleName`, `department` and `position` allow null. Names allow up to 100 characters, department and position up to 255. PATCH accepts a subset of the same fields. Duplicate normalized email returns 409, including addresses reserved by soft-deleted accounts.
 - Teacher detail, list items and both PATCH responses contain the current identity fields plus `createdAt`, `updatedAt` and `teacherProfile` with `department`, `position` and its own timestamps. Unknown teacher IDs return 404. Creation wraps the teacher in `{ user, temporaryPassword }`. Reset returns only `{ temporaryPassword }`.
 
+## Stage 4 — subjects, courses and enrollment
+
+Detailed rules and error codes are in [subjects and courses](modules/subjects-courses.md). All routes require bearer authentication.
+
+- `ADMIN` manages `/admin/subjects`; `ADMIN`/`TEACHER` read `/subjects` and `/subjects/:subjectId`.
+- `/courses` lists courses scoped to the owner for `TEACHER` and all courses for `ADMIN`. `POST /courses` requires an active `TEACHER` role (including `ADMIN + TEACHER`); ADMIN-only gets `403 TEACHER_ROLE_REQUIRED`. Course actions are `/activate`, `/archive`, `/restore`. Archive is refused with `409 COURSE_HAS_OFFERINGS` while `DRAFT`/`ACTIVE` offerings exist; `subjectId` is locked after the first offering (`409 COURSE_SUBJECT_LOCKED`).
+- `/courses/:courseId/offerings` creates/reads/edits offerings and exposes `/activate`, `/complete`, `/archive`, `/reopen`. Offerings validate optional stream code uniqueness, `academicHours` 1–5000, `credits` 0.01–100 and unique `assessmentTypes` from the enum.
+- `/courses/:courseId/offerings/:offeringId/groups` assigns/list group links; `PATCH .../groups/:linkId/end` records end date, actor and reason; `DELETE .../groups/:linkId` deletes only in an open period with no attributable history.
+- `/courses/:courseId/offerings/:offeringId/enrollments` lists, manually adds, changes status (`PATCH .../:enrollmentId/status`) and clears manual override (`DELETE .../:enrollmentId/override`). `GET .../enrollment-diff` computes group/override-based additions/removals; `POST .../enrollment-sync` applies explicitly selected items transactionally with `confirm: true`.
+- `STUDENT` uses `GET /student/courses` for own current and historical enrollments.
+- Closed terms/years return `409 ACADEMIC_TERM_CLOSED`/`ACADEMIC_YEAR_CLOSED` for offering, group-link, enrollment and sync mutations. Enrollment history is append-only; no delete endpoint exists.
+
 ## OpenAPI and session policy
 
 [Swagger UI](http://127.0.0.1:3100/api/docs) and [OpenAPI JSON](http://127.0.0.1:3100/api/docs-json) describe the detailed contract. Set `SWAGGER_ENABLED=true` to enable or `false` to disable. When unset only NODE_ENV=development enables the routes. In production leave them disabled unless an access-controlled proxy protects both routes and assets and blocks direct upstream access. Only then set both `SWAGGER_ENABLED=true` and `SWAGGER_BEHIND_PROXY=true`. The latter acknowledges external protection and does not implement it.
@@ -42,7 +54,7 @@ Successful GET and PATCH requests return 200. POST requests return 201. Errors f
 
 ## Calendar and groups
 
-- [Calendar](modules/academic.md) reads under `/academic-years` and `/academic-terms` require ADMIN or TEACHER. Writes under `/admin/academic-years` and `/admin/academic-terms` require ADMIN.
+- [Calendar](modules/academic.md) reads under `/academic-years` and `/academic-terms` require ADMIN or TEACHER. Writes under `/admin/academic-years` and `/admin/academic-terms` require ADMIN. Term views include `closedAt`/`closedById`; `PATCH /admin/academic-terms/:id/close` and `/reopen` manage explicit term closure with audit reasons. Closing is refused with `409 ACADEMIC_TERM_HAS_OFFERINGS` and `blockingOfferings` while `DRAFT`/`ACTIVE` offerings exist; closing a year with open offerings returns `ACADEMIC_YEAR_HAS_OFFERINGS`.
 - [Personal groups](modules/groups.md) and nested history and roster paths under `/teacher/groups` require TEACHER and ownership. ADMIN alone has no access. Missing, foreign or mismatched parent and child IDs return 404.
 - Year, group and roster lists use the teacher pagination envelope. Group and roster filters default to ACTIVE. Term lists and annual history are ordered arrays.
 
@@ -103,6 +115,6 @@ On a rollover conflict refresh the preview. Conflicts may include membershipId a
 
 Use the [backend-owned OpenAPI snapshot](api/openapi.json) from the same revision. The base URL is `http://127.0.0.1:3100` locally and planned as `https://api.its-403.ru` in production. Business paths start at the root. Only documentation uses /api/docs and /api/docs-json. Frontend owns type generation, type checks, the HTTP client and query integration. The [backend instructions](../backend/README.md#openapi-snapshot) cover export and verification.
 
-The agreed development origin is `http://127.0.0.1:5174`. Production uses `https://lms.its-403.ru` subject to a separate proxy check. Nest accepts exact origins from CORS_ALLOWED_ORIGINS. The allowlist covers GET, POST, PATCH and OPTIONS with Authorization and Content-Type. Successful preflights return 204 with a 600-second lifetime. Browser requests use explicit Bearer tokens without cookies. A disallowed origin receives no Access-Control-Allow-Origin permission. A preflight status alone does not establish access.
+The agreed development origin is `http://127.0.0.1:5174`. Production uses `https://lms.its-403.ru` subject to a separate proxy check. Nest accepts exact origins from CORS_ALLOWED_ORIGINS. The allowlist covers GET, POST, PATCH, DELETE and OPTIONS with Authorization and Content-Type. Successful preflights return 204 with a 600-second lifetime. Browser requests use explicit Bearer tokens without cookies. A disallowed origin receives no Access-Control-Allow-Origin permission. A preflight status alone does not establish access.
 
 On 401, discard a revoked token. On 403, handle PASSWORD_CHANGE_REQUIRED separately from insufficient permissions. Follow [the forced-change flow](modules/auth.md) and log in again. ApiError.code stays optional and open-ended. Validation messages may be arrays. Both registration operations describe their 429 bodies and REGISTRATION_RATE_LIMIT. GroupView.currentAcademicYear and Candidate.student retain nullable allOf references; frontend F2 verifies the generated types allow null in `frontend/src/shared/api/contract.test.ts`.

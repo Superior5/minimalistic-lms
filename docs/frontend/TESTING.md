@@ -53,6 +53,10 @@ course filtering, lesson anchors, cover motion, search, empty results, Controls,
 rapid dialog reopening and saving. Vitest mounts duplicate copies of all three SVGs.
 Review temporary screenshots separately. Baselines require design approval.
 
+## Local demo data for backend Stage 4
+
+For manual checks against a real local API, seed the development database with `cd backend && npm run seed:demo`. The idempotent dataset, synthetic demo accounts and ignored credentials/ID file (`backend/seed-demo.local.md`) are documented in [backend README](../../backend/README.md#demo-data-for-local-development); Stage 4 scenarios are listed in [subjects and courses](../modules/subjects-courses.md#local-demo-data). Frontend screens for those entities are not implemented yet, so use Swagger or API calls until their modules are connected.
+
 ## OpenAPI contract checks
 
 Vitest checks in `frontend/tooling/openapi.test.ts` read the backend-owned `docs/api/openapi.json` snapshot offline. They require no server, database, network or extra dependencies, and run as part of `npm test` and `npm run check`. Use `npm test -- tooling/openapi.test.ts` for the focused check.

@@ -64,10 +64,19 @@ Both group enums have ACTIVE (default), ARCHIVED and GRADUATED. Membership statu
 
 Stage 3 uses existing entities and migrations without schema, index or constraint changes. PostgreSQL enforces the keys, checks and exclusions above. Services normalize email, check the STUDENT role, profile and account state before opening periods, enforce ownership and calendar compatibility, and preserve completed history. They lock group and state before writes. joinedAt starts the period and leftAt is the exclusive end. Transfer and rollover share one timestamp across closing and opening. See [locking and rollover](modules/academic-rollover.md).
 
+Stage 4 schema additions and invariants are listed in [subjects and courses](modules/subjects-courses.md). Existing tables are affected only by the `academic_terms` closure columns and audit events; all new historical foreign keys use `ON DELETE RESTRICT` and no historical records are cascade-deleted.
+
 ## Migration prerequisites and rollback
 
 Apply `1797379200000-AuthTokenVersion` before `1797379300000-AcademicStructure`. Provision `btree_gist` explicitly before the latter for equality on UUIDs in composite GiST exclusions. Application and CLI disable implicit extension installation. The existing initial migration still handles uuid-ossp. The academic rollback drops all five new tables and four enum types, preserving extensions. Rolling back auth drops the counter and loses revocation history. Exercise rollback only on disposable databases. Restore a verified backup and rotate signing credentials if revocation history is lost.
 
-## Planned schema
+## Stage 4 schema
 
-Future Course will reference AcademicTerm and CourseGroup will reference GroupAcademicYear. Course enrollment history and grade retention during transfers remain open decisions.
+Stage 4 is documented in [subjects and courses](modules/subjects-courses.md) and ADR-013/014. Migration `1797379400000-SubjectsAndCourses` adds:
+
+- `academic_terms.closed_at`, `closed_by_user_id` and `academic_term_status_events`;
+- `subjects`, `courses`, `course_offerings`, `course_offering_groups`;
+- `course_enrollments` unique by `(course_offering_id, student_id)`;
+- append-only `course_enrollment_status_events` and `course_enrollment_manual_decisions`.
+
+`Course` is reusable and has no direct term reference; `CourseOffering` references `AcademicTerm`; `CourseOfferingGroup` references `GroupAcademicYear`. All new foreign keys use `ON DELETE RESTRICT`, and PostgreSQL enum types/check constraints enforce statuses, archive metadata, hours/credits and group-link intervals. Section/revision material tables remain deferred to the learning-content stage (ADR-014).

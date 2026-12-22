@@ -55,3 +55,18 @@ export class CreateAcademicTermDto extends PeriodDto {
 export class UpdateAcademicTermDto extends PartialType(CreateAcademicTermDto, {
   skipNullProperties: false,
 }) {}
+export class CloseAcademicTermDto {
+  @ApiPropertyOptional({ minLength: 1, maxLength: 500 })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @Length(1, 500)
+  reason?: string;
+}
+export class ReopenAcademicTermDto {
+  @ApiProperty({ minLength: 1, maxLength: 500 })
+  @Transform(trim)
+  @IsString()
+  @Length(1, 500)
+  reason: string;
+}

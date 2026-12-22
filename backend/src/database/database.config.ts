@@ -1,9 +1,22 @@
-import { AcademicYear, AcademicTerm } from '../academic/academic.entity';
+import {
+  AcademicTermStatusEvent,
+  AcademicYear,
+  AcademicTerm,
+} from '../academic/academic.entity';
 import {
   Group,
   GroupAcademicYear,
   StudentGroupMembership,
 } from '../groups/groups.entity';
+import {
+  Subject,
+  Course,
+  CourseOffering,
+  CourseOfferingGroup,
+  CourseEnrollment,
+  CourseEnrollmentStatusEvent,
+  CourseEnrollmentManualDecision,
+} from '../courses/courses.entity';
 import { extname } from 'node:path';
 import { DataSourceOptions } from 'typeorm';
 import { entities } from '../users/entities';
@@ -40,6 +53,14 @@ export function getDatabaseOptions(): DataSourceOptions {
       Group,
       GroupAcademicYear,
       StudentGroupMembership,
+      AcademicTermStatusEvent,
+      Subject,
+      Course,
+      CourseOffering,
+      CourseOfferingGroup,
+      CourseEnrollment,
+      CourseEnrollmentStatusEvent,
+      CourseEnrollmentManualDecision,
     ],
     installExtensions: false,
     migrations: [__dirname + '/migrations/*' + extname(__filename)],

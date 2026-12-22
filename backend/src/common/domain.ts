@@ -20,6 +20,11 @@ const conflicts: Record<string, string> = {
   uq_group_year: 'GROUP_ACADEMIC_YEAR_ALREADY_EXISTS',
   ex_membership_period: 'MEMBERSHIP_PERIOD_OVERLAP',
   uq_student_group_memberships_open: 'MEMBERSHIP_ALREADY_OPEN',
+  uq_subject_code: 'SUBJECT_CODE_ALREADY_EXISTS',
+  uq_offering_code: 'COURSE_OFFERING_CODE_ALREADY_EXISTS',
+  uq_offering_group_open: 'COURSE_OFFERING_GROUP_ALREADY_ACTIVE',
+  ex_offering_group_period: 'COURSE_OFFERING_GROUP_PERIOD_OVERLAP',
+  uq_course_enrollment_pair: 'COURSE_ENROLLMENT_ALREADY_EXISTS',
 };
 export async function write<T>(
   db: DataSource,

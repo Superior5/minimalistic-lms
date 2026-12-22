@@ -22,7 +22,11 @@ import {
   UpdateAcademicYearDto,
   CreateAcademicTermDto,
   UpdateAcademicTermDto,
+  CloseAcademicTermDto,
+  ReopenAcademicTermDto,
 } from './academic.dto';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import type { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
 import { YearsPage, YearView, TermView } from './academic.response';
 import { AcademicService } from './academic.service';
 
@@ -155,5 +159,43 @@ export class AcademicController {
     @Body() dto: UpdateAcademicTermDto,
   ): Promise<TermView> {
     return this.service.updateTerm(id, dto);
+  }
+  @Patch('admin/academic-terms/:id/close')
+  @Roles(RoleCode.ADMIN)
+  @ApiTags('Academic Terms')
+  @ApiRoute(
+    'ADMIN — Close a term without open offerings, recording audit metadata',
+    TermView,
+    {
+      ids: ['id'],
+      conflict:
+        'ACADEMIC_YEAR_CLOSED or ACADEMIC_TERM_HAS_OFFERINGS with blockingOfferings',
+    },
+  )
+  closeTerm(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CloseAcademicTermDto,
+  ): Promise<TermView> {
+    return this.service.closeTerm(user.id, id, dto);
+  }
+  @Patch('admin/academic-terms/:id/reopen')
+  @Roles(RoleCode.ADMIN)
+  @ApiTags('Academic Terms')
+  @ApiRoute(
+    'ADMIN — Reopen a closed term in an open year with a mandatory audit reason',
+    TermView,
+    {
+      ids: ['id'],
+      conflict:
+        'ACADEMIC_YEAR_CLOSED or INVALID_ACADEMIC_TERM_STATUS_TRANSITION',
+    },
+  )
+  reopenTerm(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ReopenAcademicTermDto,
+  ): Promise<TermView> {
+    return this.service.reopenTerm(user.id, id, dto);
   }
 }

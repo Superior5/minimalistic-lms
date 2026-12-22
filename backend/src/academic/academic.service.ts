@@ -1,12 +1,18 @@
 import { lockedYear } from './locked-year';
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 import { fail, write } from '../common/domain';
 import { pagination, result } from '../common/page.dto';
 import { GroupAcademicYear } from '../groups/groups.entity';
 import {
+  CourseOffering,
+  CourseOfferingStatus,
+} from '../courses/courses.entity';
+import {
   AcademicYear,
   AcademicTerm,
+  AcademicTermStatusAction,
+  AcademicTermStatusEvent,
   AcademicYearStatus as Status,
 } from './academic.entity';
 import {
@@ -15,6 +21,8 @@ import {
   UpdateAcademicYearDto,
   CreateAcademicTermDto,
   UpdateAcademicTermDto,
+  CloseAcademicTermDto,
+  ReopenAcademicTermDto,
 } from './academic.dto';
 
 const calendar = new Intl.DateTimeFormat('sv-SE', {
@@ -96,13 +104,119 @@ export class AcademicService {
         target === Status.ACTIVE ? Status.PLANNED : Status.ACTIVE;
       if (year.status !== required)
         fail(409, 'INVALID_ACADEMIC_YEAR_STATUS_TRANSITION');
-      if (
-        target === Status.ACTIVE &&
-        (await m.existsBy(AcademicYear, { status: Status.ACTIVE }))
-      )
-        fail(409, 'ACTIVE_ACADEMIC_YEAR_EXISTS');
+      if (target === Status.ACTIVE) {
+        if (await m.existsBy(AcademicYear, { status: Status.ACTIVE }))
+          fail(409, 'ACTIVE_ACADEMIC_YEAR_EXISTS');
+      } else {
+        await this.assertNoOpenOfferings(m, { academicYearId: id });
+      }
       year.status = target;
       return m.save(year);
+    });
+  }
+  private async assertNoOpenOfferings(
+    m: EntityManager,
+    where: { academicYearId: string } | { academicTermId: string },
+  ) {
+    const query = m
+      .getRepository(CourseOffering)
+      .createQueryBuilder('offering')
+      .innerJoin('offering.academicTerm', 'term')
+      .select([
+        'offering.id',
+        'offering.courseId',
+        'offering.title',
+        'offering.code',
+        'offering.status',
+      ])
+      .where('offering.status IN (:...statuses)', {
+        statuses: [CourseOfferingStatus.DRAFT, CourseOfferingStatus.ACTIVE],
+      })
+      .orderBy('offering.id', 'ASC');
+    if ('academicYearId' in where)
+      query.andWhere('term.academicYearId = :academicYearId', {
+        academicYearId: where.academicYearId,
+      });
+    else
+      query.andWhere('offering.academicTermId = :academicTermId', {
+        academicTermId: where.academicTermId,
+      });
+    const rows = await query.getMany();
+    if (!rows.length) return;
+    const blockingOfferings = rows.map((row) => ({
+      id: row.id,
+      courseId: row.courseId,
+      title: row.title,
+      code: row.code,
+      status: row.status,
+    }));
+    const code =
+      'academicYearId' in where
+        ? 'ACADEMIC_YEAR_HAS_OFFERINGS'
+        : 'ACADEMIC_TERM_HAS_OFFERINGS';
+    throw new ConflictException({
+      statusCode: 409,
+      code,
+      message: code.toLowerCase().replaceAll('_', ' '),
+      blockingOfferings,
+    });
+  }
+  closeTerm(actorId: string, id: string, dto?: CloseAcademicTermDto) {
+    return write(this.db, async (m) => {
+      const ref =
+        (await m.findOneBy(AcademicTerm, { id })) ??
+        fail(404, 'ACADEMIC_TERM_NOT_FOUND');
+      const year = await lockedYear(m, ref.academicYearId);
+      const term = await m.findOneOrFail(AcademicTerm, {
+        where: { id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (year.status === Status.CLOSED) fail(409, 'ACADEMIC_YEAR_CLOSED');
+      if (term.closedAt) return { ...term, isCurrent: currentTerm(term, year) };
+      await this.assertNoOpenOfferings(m, { academicTermId: id });
+      const at = new Date();
+      term.closedAt = at;
+      term.closedById = actorId;
+      await m.save(term);
+      await m.save(
+        m.create(AcademicTermStatusEvent, {
+          academicTermId: id,
+          action: AcademicTermStatusAction.CLOSED,
+          actorUserId: actorId,
+          occurredAt: at,
+          reason: dto?.reason?.trim() || null,
+        }),
+      );
+      return { ...term, isCurrent: currentTerm(term, year) };
+    });
+  }
+  reopenTerm(actorId: string, id: string, dto: ReopenAcademicTermDto) {
+    return write(this.db, async (m) => {
+      const ref =
+        (await m.findOneBy(AcademicTerm, { id })) ??
+        fail(404, 'ACADEMIC_TERM_NOT_FOUND');
+      const year = await lockedYear(m, ref.academicYearId);
+      const term = await m.findOneOrFail(AcademicTerm, {
+        where: { id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (year.status === Status.CLOSED) fail(409, 'ACADEMIC_YEAR_CLOSED');
+      if (!term.closedAt) fail(409, 'INVALID_ACADEMIC_TERM_STATUS_TRANSITION');
+      const at = new Date();
+      const reason = dto.reason.trim();
+      term.closedAt = null;
+      term.closedById = null;
+      await m.save(term);
+      await m.save(
+        m.create(AcademicTermStatusEvent, {
+          academicTermId: id,
+          action: AcademicTermStatusAction.REOPENED,
+          actorUserId: actorId,
+          occurredAt: at,
+          reason,
+        }),
+      );
+      return { ...term, isCurrent: currentTerm(term, year) };
     });
   }
   async terms(academicYearId: string) {
@@ -154,6 +268,7 @@ export class AcademicService {
     term: AcademicTerm,
   ) {
     if (year.status === Status.CLOSED) fail(409, 'ACADEMIC_YEAR_CLOSED');
+    if (term.closedAt) fail(409, 'ACADEMIC_TERM_CLOSED');
     validateDates(term);
     within(term, year);
     return { ...(await m.save(term)), isCurrent: currentTerm(term, year) };

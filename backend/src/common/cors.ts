@@ -27,7 +27,7 @@ export function setupCors(
   if (!origin.length) return;
   app.enableCors({
     origin,
-    methods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Authorization', 'Content-Type'],
     credentials: false,
     optionsSuccessStatus: 204,

@@ -32,6 +32,11 @@ describe('Browser access', () => {
       'PATCH',
       'authorization,content-type',
     ],
+    [
+      '/courses/00000000-0000-4000-8000-000000000001/offerings/00000000-0000-4000-8000-000000000002/groups/00000000-0000-4000-8000-000000000003',
+      'DELETE',
+      'authorization,content-type',
+    ],
   ])('allows preflight without a JWT on %s', async (path, method, headers) => {
     const r = await http
       .options(path)
@@ -40,7 +45,7 @@ describe('Browser access', () => {
       .set('Access-Control-Request-Headers', headers)
       .expect(204)
       .expect('Access-Control-Allow-Origin', local)
-      .expect('Access-Control-Allow-Methods', 'GET,POST,PATCH,OPTIONS')
+      .expect('Access-Control-Allow-Methods', 'GET,POST,PATCH,DELETE,OPTIONS')
       .expect('Access-Control-Allow-Headers', 'Authorization,Content-Type')
       .expect('Access-Control-Max-Age', '600')
       .expect('Vary', /Origin/);

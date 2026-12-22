@@ -159,6 +159,18 @@
         ],
         "type": "object"
       },
+      "AssignOfferingGroupDto": {
+        "properties": {
+          "groupAcademicYearId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "groupAcademicYearId"
+        ],
+        "type": "object"
+      },
       "AssignStudentRoleDto": {
         "properties": {
           "studentNumber": {
@@ -235,6 +247,29 @@
         ],
         "type": "object"
       },
+      "ClearEnrollmentOverrideDto": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
+      "CloseAcademicTermDto": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "CloseMembershipDto": {
         "properties": {
           "status": {
@@ -250,6 +285,111 @@
         },
         "required": [
           "status"
+        ],
+        "type": "object"
+      },
+      "CourseView": {
+        "properties": {
+          "archivedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "color": {
+            "nullable": true,
+            "type": "string"
+          },
+          "coverId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdById": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "ownerId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "ACTIVE",
+              "ARCHIVED"
+            ],
+            "type": "string"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/SubjectSummary"
+          },
+          "subjectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "subjectId",
+          "ownerId",
+          "createdById",
+          "title",
+          "description",
+          "coverId",
+          "color",
+          "status",
+          "archivedAt",
+          "subject"
+        ],
+        "type": "object"
+      },
+      "CoursesPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CourseView"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "totalPages": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages",
+          "items"
         ],
         "type": "object"
       },
@@ -307,6 +447,89 @@
           "startDate",
           "endDate",
           "name"
+        ],
+        "type": "object"
+      },
+      "CreateCourseDto": {
+        "properties": {
+          "color": {
+            "maxLength": 50,
+            "nullable": true,
+            "type": "string"
+          },
+          "coverId": {
+            "maxLength": 100,
+            "nullable": true,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 5000,
+            "nullable": true,
+            "type": "string"
+          },
+          "subjectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "subjectId",
+          "title"
+        ],
+        "type": "object"
+      },
+      "CreateCourseOfferingDto": {
+        "properties": {
+          "academicHours": {
+            "maximum": 5000,
+            "minimum": 1,
+            "nullable": true,
+            "type": "integer"
+          },
+          "academicTermId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "assessmentTypes": {
+            "items": {
+              "enum": [
+                "EXAM",
+                "CREDIT",
+                "GRADED_CREDIT",
+                "COURSE_WORK",
+                "COURSE_PROJECT",
+                "OTHER"
+              ],
+              "type": "string"
+            },
+            "maxItems": 6,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "code": {
+            "maxLength": 50,
+            "nullable": true,
+            "type": "string"
+          },
+          "credits": {
+            "maximum": 100,
+            "minimum": 0.01,
+            "nullable": true,
+            "type": "number"
+          },
+          "title": {
+            "maxLength": 255,
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "academicTermId"
         ],
         "type": "object"
       },
@@ -368,6 +591,24 @@
           "admissionYear",
           "studyYear",
           "academicYearId"
+        ],
+        "type": "object"
+      },
+      "CreateManualEnrollmentDto": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "studentId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "reason"
         ],
         "type": "object"
       },
@@ -456,6 +697,30 @@
           "email",
           "firstName",
           "lastName"
+        ],
+        "type": "object"
+      },
+      "CreateSubjectDto": {
+        "properties": {
+          "code": {
+            "maxLength": 50,
+            "nullable": true,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 5000,
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "example": "Математика",
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
         ],
         "type": "object"
       },
@@ -580,6 +845,368 @@
         "required": [
           "temporaryPassword",
           "user"
+        ],
+        "type": "object"
+      },
+      "DeletedOfferingGroup": {
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "deleted"
+        ],
+        "type": "object"
+      },
+      "EndOfferingGroupDto": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "EnrollmentDiffItem": {
+        "properties": {
+          "currentStatus": {
+            "enum": [
+              "ACTIVE",
+              "COMPLETED",
+              "TRANSFERRED",
+              "WITHDRAWN"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "enrollmentId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "grounds": {
+            "items": {
+              "$ref": "#/components/schemas/EnrollmentGroundView"
+            },
+            "type": "array"
+          },
+          "manualOverride": {
+            "enum": [
+              "INCLUDE",
+              "EXCLUDE"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "proposedAction": {
+            "enum": [
+              "ADD",
+              "REMOVE",
+              "NONE"
+            ],
+            "type": "string"
+          },
+          "reason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "statusChangedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "student": {
+            "$ref": "#/components/schemas/StudentIdentity"
+          }
+        },
+        "required": [
+          "student",
+          "enrollmentId",
+          "currentStatus",
+          "statusChangedAt",
+          "grounds",
+          "manualOverride",
+          "proposedAction",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "EnrollmentDiffSummary": {
+        "properties": {
+          "add": {
+            "type": "integer"
+          },
+          "none": {
+            "type": "integer"
+          },
+          "remove": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "add",
+          "remove",
+          "none"
+        ],
+        "type": "object"
+      },
+      "EnrollmentDiffView": {
+        "properties": {
+          "generatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EnrollmentDiffItem"
+            },
+            "type": "array"
+          },
+          "offeringId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/EnrollmentDiffSummary"
+          }
+        },
+        "required": [
+          "offeringId",
+          "generatedAt",
+          "summary",
+          "items"
+        ],
+        "type": "object"
+      },
+      "EnrollmentGroundView": {
+        "properties": {
+          "courseOfferingGroupId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "groupAcademicYearId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "groupCode": {
+            "type": "string"
+          },
+          "groupId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "groupName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "courseOfferingGroupId",
+          "groupAcademicYearId",
+          "groupId",
+          "groupCode",
+          "groupName"
+        ],
+        "type": "object"
+      },
+      "EnrollmentSyncDto": {
+        "properties": {
+          "confirm": {
+            "enum": [
+              true
+            ],
+            "example": true,
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EnrollmentSyncItemDto"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "confirm"
+        ],
+        "type": "object"
+      },
+      "EnrollmentSyncItemDto": {
+        "properties": {
+          "action": {
+            "enum": [
+              "ADD",
+              "REMOVE"
+            ],
+            "type": "string"
+          },
+          "studentId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "action"
+        ],
+        "type": "object"
+      },
+      "EnrollmentSyncResult": {
+        "properties": {
+          "applied": {
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EnrollmentSyncResultItem"
+            },
+            "type": "array"
+          },
+          "offeringId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "offeringId",
+          "applied",
+          "items"
+        ],
+        "type": "object"
+      },
+      "EnrollmentSyncResultItem": {
+        "properties": {
+          "action": {
+            "enum": [
+              "ADD",
+              "REMOVE",
+              "NONE"
+            ],
+            "type": "string"
+          },
+          "enrollmentId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "COMPLETED",
+              "TRANSFERRED",
+              "WITHDRAWN"
+            ],
+            "type": "string"
+          },
+          "studentId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "action",
+          "enrollmentId",
+          "status"
+        ],
+        "type": "object"
+      },
+      "EnrollmentView": {
+        "properties": {
+          "courseOfferingId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "manualOverride": {
+            "description": "Standing manual override, null when absent or cleared",
+            "enum": [
+              "INCLUDE",
+              "EXCLUDE",
+              "CLEAR"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "COMPLETED",
+              "TRANSFERRED",
+              "WITHDRAWN"
+            ],
+            "type": "string"
+          },
+          "statusChangedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "student": {
+            "$ref": "#/components/schemas/StudentIdentity"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "courseOfferingId",
+          "student",
+          "status",
+          "statusChangedAt",
+          "manualOverride"
+        ],
+        "type": "object"
+      },
+      "EnrollmentsPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EnrollmentView"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "totalPages": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages",
+          "items"
         ],
         "type": "object"
       },
@@ -1132,6 +1759,289 @@
         ],
         "type": "object"
       },
+      "OfferingGroupAssignment": {
+        "properties": {
+          "academicYearId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "assignedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "assignedByUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "courseOfferingId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "endReason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "endedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "endedByUserId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "enrolledCount": {
+            "type": "integer"
+          },
+          "groupAcademicYearId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "groupCode": {
+            "type": "string"
+          },
+          "groupId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "groupName": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "studyYear": {
+            "type": "integer"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "courseOfferingId",
+          "groupAcademicYearId",
+          "groupId",
+          "groupCode",
+          "groupName",
+          "academicYearId",
+          "studyYear",
+          "assignedAt",
+          "assignedByUserId",
+          "endedAt",
+          "endedByUserId",
+          "endReason",
+          "enrolledCount"
+        ],
+        "type": "object"
+      },
+      "OfferingGroupView": {
+        "properties": {
+          "academicYearId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "assignedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "assignedByUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "courseOfferingId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "endReason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "endedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "endedByUserId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "groupAcademicYearId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "groupCode": {
+            "type": "string"
+          },
+          "groupId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "groupName": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "studyYear": {
+            "type": "integer"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "courseOfferingId",
+          "groupAcademicYearId",
+          "groupId",
+          "groupCode",
+          "groupName",
+          "academicYearId",
+          "studyYear",
+          "assignedAt",
+          "assignedByUserId",
+          "endedAt",
+          "endedByUserId",
+          "endReason"
+        ],
+        "type": "object"
+      },
+      "OfferingView": {
+        "properties": {
+          "academicHours": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "academicTerm": {
+            "$ref": "#/components/schemas/TermSummary"
+          },
+          "academicTermId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "archivedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "assessmentTypes": {
+            "items": {
+              "enum": [
+                "EXAM",
+                "CREDIT",
+                "GRADED_CREDIT",
+                "COURSE_WORK",
+                "COURSE_PROJECT",
+                "OTHER"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "code": {
+            "nullable": true,
+            "type": "string"
+          },
+          "courseId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "credits": {
+            "nullable": true,
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "ACTIVE",
+              "COMPLETED",
+              "ARCHIVED"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "courseId",
+          "academicTermId",
+          "title",
+          "code",
+          "academicHours",
+          "credits",
+          "assessmentTypes",
+          "status",
+          "archivedAt",
+          "academicTerm"
+        ],
+        "type": "object"
+      },
+      "OfferingsPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OfferingView"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "totalPages": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages",
+          "items"
+        ],
+        "type": "object"
+      },
       "PasswordChanged": {
         "properties": {
           "message": {
@@ -1167,6 +2077,19 @@
           "position",
           "createdAt",
           "updatedAt"
+        ],
+        "type": "object"
+      },
+      "ReopenAcademicTermDto": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
         ],
         "type": "object"
       },
@@ -1414,6 +2337,151 @@
         ],
         "type": "object"
       },
+      "StudentCourseCourse": {
+        "properties": {
+          "color": {
+            "nullable": true,
+            "type": "string"
+          },
+          "coverId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "coverId",
+          "color"
+        ],
+        "type": "object"
+      },
+      "StudentCourseView": {
+        "properties": {
+          "academicHours": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "academicTerm": {
+            "$ref": "#/components/schemas/TermSummary"
+          },
+          "assessmentTypes": {
+            "items": {
+              "enum": [
+                "EXAM",
+                "CREDIT",
+                "GRADED_CREDIT",
+                "COURSE_WORK",
+                "COURSE_PROJECT",
+                "OTHER"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "course": {
+            "$ref": "#/components/schemas/StudentCourseCourse"
+          },
+          "credits": {
+            "nullable": true,
+            "type": "number"
+          },
+          "enrollmentId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "offeringCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "offeringId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "offeringStatus": {
+            "enum": [
+              "DRAFT",
+              "ACTIVE",
+              "COMPLETED",
+              "ARCHIVED"
+            ],
+            "type": "string"
+          },
+          "offeringTitle": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "COMPLETED",
+              "TRANSFERRED",
+              "WITHDRAWN"
+            ],
+            "type": "string"
+          },
+          "statusChangedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/SubjectSummary"
+          }
+        },
+        "required": [
+          "enrollmentId",
+          "status",
+          "statusChangedAt",
+          "course",
+          "subject",
+          "offeringId",
+          "offeringTitle",
+          "offeringCode",
+          "offeringStatus",
+          "academicHours",
+          "credits",
+          "assessmentTypes",
+          "academicTerm"
+        ],
+        "type": "object"
+      },
+      "StudentCoursesPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StudentCourseView"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "totalPages": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages",
+          "items"
+        ],
+        "type": "object"
+      },
       "StudentIdentity": {
         "properties": {
           "email": {
@@ -1470,6 +2538,93 @@
           "items": {
             "items": {
               "$ref": "#/components/schemas/MembershipView"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "totalPages": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages",
+          "items"
+        ],
+        "type": "object"
+      },
+      "SubjectSummary": {
+        "properties": {
+          "code": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "code"
+        ],
+        "type": "object"
+      },
+      "SubjectView": {
+        "properties": {
+          "code": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "name",
+          "code",
+          "description"
+        ],
+        "type": "object"
+      },
+      "SubjectsPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SubjectView"
             },
             "type": "array"
           },
@@ -1677,10 +2832,61 @@
         ],
         "type": "object"
       },
+      "TermSummary": {
+        "properties": {
+          "academicYearId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "closedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "endDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer"
+          },
+          "startDate": {
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "academicYearId",
+          "number",
+          "name",
+          "startDate",
+          "endDate",
+          "closedAt"
+        ],
+        "type": "object"
+      },
       "TermView": {
         "properties": {
           "academicYearId": {
             "format": "uuid",
+            "type": "string"
+          },
+          "closedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "closedById": {
+            "format": "uuid",
+            "nullable": true,
             "type": "string"
           },
           "createdAt": {
@@ -1723,7 +2929,9 @@
           "endDate",
           "academicYearId",
           "number",
-          "isCurrent"
+          "isCurrent",
+          "closedAt",
+          "closedById"
         ],
         "type": "object"
       },
@@ -1805,6 +3013,101 @@
         },
         "type": "object"
       },
+      "UpdateCourseDto": {
+        "properties": {
+          "color": {
+            "maxLength": 50,
+            "nullable": true,
+            "type": "string"
+          },
+          "coverId": {
+            "maxLength": 100,
+            "nullable": true,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 5000,
+            "nullable": true,
+            "type": "string"
+          },
+          "subjectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateCourseOfferingDto": {
+        "properties": {
+          "academicHours": {
+            "maximum": 5000,
+            "minimum": 1,
+            "nullable": true,
+            "type": "integer"
+          },
+          "assessmentTypes": {
+            "items": {
+              "enum": [
+                "EXAM",
+                "CREDIT",
+                "GRADED_CREDIT",
+                "COURSE_WORK",
+                "COURSE_PROJECT",
+                "OTHER"
+              ],
+              "type": "string"
+            },
+            "maxItems": 6,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "code": {
+            "maxLength": 50,
+            "nullable": true,
+            "type": "string"
+          },
+          "credits": {
+            "maximum": 100,
+            "minimum": 0.01,
+            "nullable": true,
+            "type": "number"
+          },
+          "title": {
+            "maxLength": 255,
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateEnrollmentStatusDto": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "COMPLETED",
+              "TRANSFERRED",
+              "WITHDRAWN"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "reason"
+        ],
+        "type": "object"
+      },
       "UpdateGroupAcademicYearDto": {
         "properties": {
           "studyYear": {
@@ -1875,6 +3178,27 @@
             "example": "20260001",
             "maxLength": 100,
             "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateSubjectDto": {
+        "properties": {
+          "code": {
+            "maxLength": 50,
+            "nullable": true,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 5000,
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "example": "Математика",
+            "maxLength": 255,
+            "minLength": 1,
             "type": "string"
           }
         },
@@ -2683,6 +4007,244 @@
           }
         ],
         "summary": "ADMIN — Edit dates, number or name within the same year",
+        "tags": [
+          "Academic Terms"
+        ]
+      }
+    },
+    "/admin/academic-terms/{id}/close": {
+      "patch": {
+        "operationId": "AcademicController_closeTerm",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseAcademicTermDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "ACADEMIC_YEAR_CLOSED or ACADEMIC_TERM_HAS_OFFERINGS with blockingOfferings"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN — Close a term without open offerings, recording audit metadata",
+        "tags": [
+          "Academic Terms"
+        ]
+      }
+    },
+    "/admin/academic-terms/{id}/reopen": {
+      "patch": {
+        "operationId": "AcademicController_reopenTerm",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReopenAcademicTermDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "ACADEMIC_YEAR_CLOSED or INVALID_ACADEMIC_TERM_STATUS_TRANSITION"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN — Reopen a closed term in an open year with a mandatory audit reason",
         "tags": [
           "Academic Terms"
         ]
@@ -3932,6 +5494,431 @@
         ]
       }
     },
+    "/admin/subjects": {
+      "get": {
+        "operationId": "SubjectsController_adminList",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectsPage"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN — List global subjects",
+        "tags": [
+          "Subjects"
+        ]
+      },
+      "post": {
+        "operationId": "SubjectsController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSubjectDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "SUBJECT_CODE_ALREADY_EXISTS"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN — Create a global subject",
+        "tags": [
+          "Subjects"
+        ]
+      }
+    },
+    "/admin/subjects/{subjectId}": {
+      "get": {
+        "operationId": "SubjectsController_adminDetail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subjectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN — Read a global subject",
+        "tags": [
+          "Subjects"
+        ]
+      },
+      "patch": {
+        "operationId": "SubjectsController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subjectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSubjectDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "SUBJECT_CODE_ALREADY_EXISTS"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN — Edit a global subject",
+        "tags": [
+          "Subjects"
+        ]
+      }
+    },
     "/admin/teachers": {
       "get": {
         "operationId": "TeachersController_findAll",
@@ -4879,6 +6866,3451 @@
         "summary": "Any authenticated account, including temporary passwords",
         "tags": [
           "Auth"
+        ]
+      }
+    },
+    "/courses": {
+      "get": {
+        "operationId": "CoursesController_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "DRAFT",
+                "ACTIVE",
+                "ARCHIVED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subjectId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ownerId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoursesPage"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER — List courses; TEACHER sees own courses only",
+        "tags": [
+          "Courses"
+        ]
+      },
+      "post": {
+        "operationId": "CoursesController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCourseDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "SUBJECT_NOT_FOUND"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "TEACHER (owner or ADMIN with TEACHER) — Create a reusable DRAFT course",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/courses/{courseId}": {
+      "get": {
+        "operationId": "CoursesController_detail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — Read a course",
+        "tags": [
+          "Courses"
+        ]
+      },
+      "patch": {
+        "operationId": "CoursesController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCourseDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "COURSE_ARCHIVED or COURSE_SUBJECT_LOCKED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — Edit an active or draft course; archived is read-only",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/courses/{courseId}/activate": {
+      "patch": {
+        "operationId": "CoursesController_activate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "INVALID_COURSE_STATUS_TRANSITION"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — Move a DRAFT course to ACTIVE",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/courses/{courseId}/archive": {
+      "patch": {
+        "operationId": "CoursesController_archive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "COURSE_HAS_OFFERINGS or INVALID_COURSE_STATUS_TRANSITION"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — Archive without DRAFT/ACTIVE offerings",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/courses/{courseId}/offerings": {
+      "get": {
+        "operationId": "CoursesController_offeringsList",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "DRAFT",
+                "ACTIVE",
+                "COMPLETED",
+                "ARCHIVED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "academicTermId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferingsPage"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — List offerings of a course",
+        "tags": [
+          "Course Offerings"
+        ]
+      },
+      "post": {
+        "operationId": "CoursesController_createOffering",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCourseOfferingDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferingView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "COURSE_ARCHIVED, ACADEMIC_TERM_CLOSED, ACADEMIC_YEAR_CLOSED or COURSE_OFFERING_CODE_ALREADY_EXISTS"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — Create a DRAFT offering in an open term",
+        "tags": [
+          "Course Offerings"
+        ]
+      }
+    },
+    "/courses/{courseId}/offerings/{offeringId}": {
+      "get": {
+        "operationId": "CoursesController_offeringDetail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "offeringId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferingView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — Read one offering",
+        "tags": [
+          "Course Offerings"
+        ]
+      },
+      "patch": {
+        "operationId": "CoursesController_updateOffering",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "offeringId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCourseOfferingDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferingView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "ACADEMIC_YEAR_CLOSED, ACADEMIC_TERM_CLOSED, COURSE_ARCHIVED or COURSE_OFFERING_ARCHIVED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — Edit an offering in an open period",
+        "tags": [
+          "Course Offerings"
+        ]
+      }
+    },
+    "/courses/{courseId}/offerings/{offeringId}/activate": {
+      "patch": {
+        "operationId": "CoursesController_activateOffering",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "offeringId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferingView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "INVALID_COURSE_OFFERING_STATUS_TRANSITION, COURSE_NOT_ACTIVE, ACADEMIC_YEAR_CLOSED or ACADEMIC_TERM_CLOSED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — Activate a DRAFT offering",
+        "tags": [
+          "Course Offerings"
+        ]
+      }
+    },
+    "/courses/{courseId}/offerings/{offeringId}/archive": {
+      "patch": {
+        "operationId": "CoursesController_archiveOffering",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "offeringId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferingView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "INVALID_COURSE_OFFERING_STATUS_TRANSITION, ACADEMIC_YEAR_CLOSED or ACADEMIC_TERM_CLOSED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — Archive a DRAFT or COMPLETED offering",
+        "tags": [
+          "Course Offerings"
+        ]
+      }
+    },
+    "/courses/{courseId}/offerings/{offeringId}/complete": {
+      "patch": {
+        "operationId": "CoursesController_completeOffering",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "offeringId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferingView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "INVALID_COURSE_OFFERING_STATUS_TRANSITION, ACADEMIC_YEAR_CLOSED or ACADEMIC_TERM_CLOSED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — Complete an ACTIVE offering",
+        "tags": [
+          "Course Offerings"
+        ]
+      }
+    },
+    "/courses/{courseId}/offerings/{offeringId}/enrollment-diff": {
+      "get": {
+        "operationId": "CoursesController_enrollmentDiff",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "offeringId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrollmentDiffView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — Compute enrollment additions/removals from active grounds without writes",
+        "tags": [
+          "Course Enrollments"
+        ]
+      }
+    },
+    "/courses/{courseId}/offerings/{offeringId}/enrollment-sync": {
+      "post": {
+        "operationId": "CoursesController_enrollmentSync",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "offeringId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollmentSyncDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrollmentSyncResult"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "ENROLLMENT_SYNC_CONFLICT, closed period or COURSE_OFFERING_NOT_OPEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — Apply explicitly confirmed selected enrollment diff changes transactionally",
+        "tags": [
+          "Course Enrollments"
+        ]
+      }
+    },
+    "/courses/{courseId}/offerings/{offeringId}/enrollments": {
+      "get": {
+        "operationId": "CoursesController_enrollmentList",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "offeringId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ACTIVE",
+                "COMPLETED",
+                "TRANSFERRED",
+                "WITHDRAWN"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrollmentsPage"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — List course enrollments and manual overrides",
+        "tags": [
+          "Course Enrollments"
+        ]
+      },
+      "post": {
+        "operationId": "CoursesController_createManualEnrollment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "offeringId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateManualEnrollmentDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrollmentView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "COURSE_ENROLLMENT_ALREADY_ACTIVE, STUDENT_ACCOUNT_UNAVAILABLE or closed period"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — Manually enroll a student with a standing INCLUDE decision",
+        "tags": [
+          "Course Enrollments"
+        ]
+      }
+    },
+    "/courses/{courseId}/offerings/{offeringId}/enrollments/{enrollmentId}/override": {
+      "delete": {
+        "operationId": "CoursesController_clearEnrollmentOverride",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "offeringId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "enrollmentId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClearEnrollmentOverrideDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrollmentView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "ENROLLMENT_OVERRIDE_NOT_FOUND or closed period"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — Clear a standing manual decision so sync may manage the enrollment again",
+        "tags": [
+          "Course Enrollments"
+        ]
+      }
+    },
+    "/courses/{courseId}/offerings/{offeringId}/enrollments/{enrollmentId}/status": {
+      "patch": {
+        "operationId": "CoursesController_changeEnrollmentStatus",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "offeringId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "enrollmentId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEnrollmentStatusDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrollmentView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "INVALID_COURSE_ENROLLMENT_STATUS_TRANSITION, COURSE_OFFERING_NOT_ACTIVE or closed period"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — Manually transition enrollment status with reason and standing override",
+        "tags": [
+          "Course Enrollments"
+        ]
+      }
+    },
+    "/courses/{courseId}/offerings/{offeringId}/groups": {
+      "get": {
+        "operationId": "CoursesController_offeringGroups",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "offeringId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OfferingGroupView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — List group links of an offering",
+        "tags": [
+          "Course Offering Groups"
+        ]
+      },
+      "post": {
+        "operationId": "CoursesController_assignGroup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "offeringId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignOfferingGroupDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferingGroupAssignment"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "GROUP_ACADEMIC_YEAR_MISMATCH, GROUP_NOT_ACTIVE, GROUP_ACADEMIC_YEAR_NOT_ACTIVE, COURSE_OFFERING_GROUP_ALREADY_ACTIVE or closed period"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — Assign an owned group-year and auto-enroll active group members",
+        "tags": [
+          "Course Offering Groups"
+        ]
+      }
+    },
+    "/courses/{courseId}/offerings/{offeringId}/groups/{linkId}": {
+      "delete": {
+        "operationId": "CoursesController_deleteGroup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "offeringId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "linkId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedOfferingGroup"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "COURSE_OFFERING_GROUP_HAS_HISTORY, ACADEMIC_YEAR_CLOSED, ACADEMIC_TERM_CLOSED or COURSE_OFFERING_ARCHIVED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — Physically delete a group link only with no enrollment history in an open period",
+        "tags": [
+          "Course Offering Groups"
+        ]
+      }
+    },
+    "/courses/{courseId}/offerings/{offeringId}/groups/{linkId}/end": {
+      "patch": {
+        "operationId": "CoursesController_endGroup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "offeringId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "linkId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndOfferingGroupDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferingGroupView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "ACADEMIC_YEAR_CLOSED, ACADEMIC_TERM_CLOSED or COURSE_OFFERING_ARCHIVED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — End group participation with date and actor",
+        "tags": [
+          "Course Offering Groups"
+        ]
+      }
+    },
+    "/courses/{courseId}/offerings/{offeringId}/reopen": {
+      "patch": {
+        "operationId": "CoursesController_reopenOffering",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "offeringId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferingView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "INVALID_COURSE_OFFERING_STATUS_TRANSITION, COURSE_NOT_ACTIVE, ACADEMIC_YEAR_CLOSED or ACADEMIC_TERM_CLOSED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — Reopen a COMPLETED offering in an open period with an ACTIVE course",
+        "tags": [
+          "Course Offerings"
+        ]
+      }
+    },
+    "/courses/{courseId}/restore": {
+      "patch": {
+        "operationId": "CoursesController_restore",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "INVALID_COURSE_STATUS_TRANSITION"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER (owner) — Restore an archived course to DRAFT",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/student/courses": {
+      "get": {
+        "operationId": "StudentCoursesController_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ACTIVE",
+                "COMPLETED",
+                "TRANSFERRED",
+                "WITHDRAWN"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentCoursesPage"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "STUDENT — List own current and historical course enrollments",
+        "tags": [
+          "Student / Courses"
+        ]
+      }
+    },
+    "/subjects": {
+      "get": {
+        "operationId": "SubjectsController_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectsPage"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER — List global subjects",
+        "tags": [
+          "Subjects"
+        ]
+      }
+    },
+    "/subjects/{subjectId}": {
+      "get": {
+        "operationId": "SubjectsController_detail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subjectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid fields, parameters or calendar bounds"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing, expired or revoked JWT, or invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "passwordChange": {
+                    "summary": "Temporary password",
+                    "value": {
+                      "code": "PASSWORD_CHANGE_REQUIRED",
+                      "message": "Password change is required",
+                      "statusCode": 403
+                    }
+                  },
+                  "role": {
+                    "summary": "Insufficient role",
+                    "value": {
+                      "error": "Forbidden",
+                      "message": "Forbidden resource",
+                      "statusCode": 403
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found or outside the caller’s groups"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ADMIN or TEACHER — Read a global subject",
+        "tags": [
+          "Subjects"
         ]
       }
     },

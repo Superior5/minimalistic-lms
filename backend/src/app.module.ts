@@ -1,5 +1,6 @@
 import { validationOptions } from './common/validation';
 import { StudentsModule } from './students/students.module';
+import { CoursesModule } from './courses/courses.module';
 import { AcademicModule } from './academic/academic.module';
 import { GroupsModule } from './groups/groups.module';
 import { APP_PIPE } from '@nestjs/core';
@@ -23,6 +24,7 @@ import { UsersModule } from './users/users.module';
     AcademicModule,
     GroupsModule,
     StudentsModule,
+    CoursesModule,
   ],
   controllers: [AppController],
   providers: [

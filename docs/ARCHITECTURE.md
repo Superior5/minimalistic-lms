@@ -22,7 +22,7 @@ A global AcademicYear contains AcademicTerms. Each Group belongs to one teacher.
 
 Group operations require object ownership in addition to role checks. A nested ID is valid only under its actual parent. JwtAuthGuard enforces mustChangePassword after authentication. The database tokenVersion invalidates issued JWTs. Swagger/OpenAPI is the detailed contract for public response shapes and access requirements.
 
-Future Course references AcademicTerm. CourseGroup must reference GroupAcademicYear. Before implementing courses and gradebooks, decide how a mid-semester transfer affects individual course enrollment, historical rosters and retained grades.
+Stage 4 separates reusable teacher-owned `Course` from term-bound `CourseOffering`. `CourseOfferingGroup` references `GroupAcademicYear`, while `CourseEnrollment` is unique per offering/student and keeps immutable status history plus manual decisions. Group assignment enrolls active members transactionally; later changes use on-demand diff and explicitly confirmed sync. `AcademicTerm` has explicit close/reopen audit state, and closed years block every child term. See [the Stage 4 specification](modules/subjects-courses.md), [ADR-013](decisions/ADR-013-subjects-courses-and-offerings.md) and [ADR-014](decisions/ADR-014-versioned-course-materials.md). Published material revisions remain immutable; section tables are deferred.
 
 ## Module boundaries
 
@@ -31,6 +31,7 @@ Future Course references AcademicTerm. CourseGroup must reference GroupAcademicY
 - `TeachersModule` owns ADMIN teacher-management use cases and transactions.
 - `AcademicModule` owns the global calendar and its transitions.
 - `GroupsModule` owns teacher groups, yearly states and roster reads.
+- `SubjectsCoursesModule` (`backend/src/courses`) owns subjects, reusable courses, offerings, group links and course enrollments; course access checks are centralized in `CourseAccessPolicy`.
 - `database/` owns shared connection configuration, CLI DataSource, migrations, and explicit seeds.
 
 ## Students and authorization

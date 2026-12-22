@@ -1,6 +1,6 @@
 # ADR-002: Global years and terms
 
-Status: Accepted
+Status: Superseded by [ADR-013](ADR-013-subjects-courses-and-offerings.md) for the course-term relationship; the global calendar model remains in force.
 
 ## Context
 

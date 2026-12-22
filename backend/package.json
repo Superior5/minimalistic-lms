@@ -29,7 +29,8 @@
     "migration:revert": "npm run typeorm -- migration:revert -d src/database/data-source.ts",
     "migration:show": "npm run typeorm -- migration:show -d src/database/data-source.ts",
     "seed": "ts-node src/database/seeds/seed.ts",
-    "seed:roles": "npm run seed"
+    "seed:roles": "npm run seed",
+    "seed:demo": "ts-node src/database/seeds/stage4-demo.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

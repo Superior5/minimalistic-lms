@@ -83,7 +83,7 @@ describe('OpenAPI', () => {
       expect(json.text).not.toMatch(/passwordHash|tokenVersion/);
       expect(
         Object.values(doc.paths).flatMap((path) => Object.keys(path)),
-      ).toHaveLength(49);
+      ).toHaveLength(83);
       for (const url of [
         '/auth/login',
         '/auth/me',
@@ -92,10 +92,57 @@ describe('OpenAPI', () => {
         '/admin/teachers/{id}/reset-password',
         '/academic-years/active',
         '/admin/academic-years/{yearId}/terms',
+        '/admin/academic-terms/{id}/close',
+        '/admin/academic-terms/{id}/reopen',
         '/teacher/groups',
         '/teacher/groups/{groupId}/academic-years/{groupYearId}/students',
+        '/subjects',
+        '/admin/subjects',
+        '/courses',
+        '/courses/{courseId}/offerings/{offeringId}',
+        '/courses/{courseId}/offerings/{offeringId}/groups',
+        '/courses/{courseId}/offerings/{offeringId}/groups/{linkId}',
+        '/courses/{courseId}/offerings/{offeringId}/enrollments',
+        '/courses/{courseId}/offerings/{offeringId}/enrollment-diff',
+        '/courses/{courseId}/offerings/{offeringId}/enrollment-sync',
+        '/student/courses',
       ])
         expect(doc.paths[url]).toBeDefined();
+      expect(doc.paths['/courses'].post?.security).toEqual([{ bearer: [] }]);
+      expect(doc.paths['/courses'].post?.responses['403']).toBeDefined();
+      expect(
+        doc.paths['/courses/{courseId}/offerings/{offeringId}/enrollment-sync']
+          .post?.responses['409'],
+      ).toBeDefined();
+      expect(doc.components?.schemas?.EnrollmentSyncDto).toMatchObject({
+        properties: {
+          confirm: { type: 'boolean', enum: [true] },
+          items: { minItems: 1, maxItems: 500 },
+        },
+        required: ['items', 'confirm'],
+      });
+      expect(doc.components?.schemas?.EnrollmentDiffItem).toMatchObject({
+        properties: {
+          proposedAction: { enum: ['ADD', 'REMOVE', 'NONE'] },
+        },
+      });
+      expect(doc.components?.schemas?.CourseOfferingView).toBeUndefined();
+      expect(doc.components?.schemas?.OfferingView).toMatchObject({
+        properties: {
+          status: {
+            enum: ['DRAFT', 'ACTIVE', 'COMPLETED', 'ARCHIVED'],
+          },
+        },
+      });
+      expect(doc.components?.schemas?.CreateCourseOfferingDto).toMatchObject({
+        required: ['academicTermId'],
+      });
+      expect(doc.components?.schemas?.TermView).toMatchObject({
+        properties: {
+          closedAt: { nullable: true, format: 'date-time' },
+          closedById: { nullable: true, format: 'uuid' },
+        },
+      });
       expect(doc.paths['/teacher/groups'].post?.responses[409]).toBeDefined();
       expect(doc.paths['/academic-years'].get?.security).toEqual([
         { bearer: [] },

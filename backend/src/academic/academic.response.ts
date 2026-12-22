@@ -19,4 +19,8 @@ export class TermView extends PeriodView {
     description: 'Within inclusive dates in Europe/Moscow and parent ACTIVE',
   })
   isCurrent: boolean;
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  closedAt: Date | null;
+  @ApiProperty({ type: String, format: 'uuid', nullable: true })
+  closedById: string | null;
 }
