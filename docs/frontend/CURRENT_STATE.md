@@ -1,7 +1,8 @@
 # Frontend state
 
-Updated 2026-12-22. **Next functional stage — F6 Students Management.** F3, F3.1, F4
-Teachers Management and F5 Academic Structure are implemented; the
+Updated 2026-12-25. **Next functional stage — F7 Subjects & Courses.** F3, F3.1, F4
+Teachers Management, F5 Academic Structure, F6 Students Management, F6.1 Groups
+Management and F6.2 Memberships are implemented; the
 [shared state](../CURRENT_STATE.md) tracks backend stages independently. See
 [API client and session](ARCHITECTURE.md#api-client-and-session),
 [application shell and settings](ARCHITECTURE.md#application-shell-and-settings),
@@ -27,6 +28,9 @@ Teachers Management and F5 Academic Structure are implemented; the
 | F3.1  | Workspace model and routes `/space/admin/…`, `/space/teacher/…`, `/space/student/…`; workspace switcher in desktop sidebar and mobile dialog; `/space` resolves last stored `hikma.workspace` or role priority; per-workspace overview and section guards; role-change recovery; breadcrumb and workspace context; shared page transitions animate route appearance while login keeps its custom wipe. |
 | F4    | Teachers Management at `/space/admin/teachers`: route-backed search/status filters and pagination, responsive table, create/edit dialogs with validation, block/reactivate and reset confirmation dialogs, one-time temporary-password modal with copy, layout-matching list skeleton with animated logo loader, error/loading/empty states and centralized authenticated API client.                  |
 | F5    | Academic Structure at `/space/admin/academic` and `/space/teacher/academic`: master-detail calendar with route-backed `status`, `page` and `year` parameters, compact active-year link, responsive year chooser, proportional term timeline, editable next-year draft, overlap feedback, layout-matching year and term skeletons, year create/edit/activate/close, term create/edit/close with optional reason and reopen with mandatory reason, blocking-offering feedback from Stage 4 conflicts, Russian date formatting and read-only teaching workspace even for multi-role ADMIN+TEACHER accounts. Adds the reusable 17th Hikma UI family `HkDatePicker` with Russian `дд.мм.гггг` display, ISO model, min/max bounds, keyboard navigation and touch targets. See [ADR-015](../decisions/ADR-015-frontend-academic-calendar-scope.md). |
+| F6    | Students Management at `/space/admin/students` and `/space/teacher/students`: ADMIN global student directory with route-backed `page`, `search` and `isActive` filters, create without enrollment, edit profile, block/reactivate, reset password with one-time password modal, and profile details dialog with actions. TEACHER read-only directory of own-group students with route-backed account, group, academic year and membership-status filters, plus a details dialog with scoped membership history filters and pagination. Layout-matching student skeleton, empty/error/loading states, localized stable-code messages and no enrollment/transfer actions (deferred to F6.2). |
+| F6.1  | Groups Management at `/space/teacher/groups`: route-backed `page`, `search`, `status`, `academicYearId` and `studyYear` filters, responsive group table with current annual state, create group together with its first annual state, edit active group, archive with confirmation, details dialog with calendar-ordered annual states history, add annual state with manual study year, edit study year before memberships exist, and archive an annual state when no open memberships remain. Archived groups and states stay read-only; conflicts use stable server codes. Uses the shared academic-year lookup, `HkNote` and existing Hikma UI only, plus a dedicated group list skeleton. |
+| F6.2  | Memberships at `/space/teacher/memberships`: route-backed group and annual-state context (`group`, `state`, `panel`, `target`, `search`, `status`, `page`) with automatic canonical defaults, roster search/status/pagination, enrollment dialog with explicit `CREATE_NEW` and `EXISTING` modes (one-time temporary password only for a new account), membership details dialog, close and restore confirmations, transfer dialog limited to active own groups in the same open academic year, and a route-backed `?panel=rollover` panel with target state selection, preview summary and blocking reasons, eligible candidate selection, execution confirmation, conflict details and preview refresh. Archived/inactive contexts keep closing available while disabling enrollment, transfer and restore. All mutations invalidate `['memberships']` and student caches. |
 
 Use the [public Storybook](https://hikma-storybook.opendeploy.ru/) as an additional
 visual reference. Its revision may differ. Use repository code and documentation for
@@ -56,11 +60,29 @@ No visual baselines exist. Creating or updating them requires explicit approval.
 
 ## Deferred work and limitations
 
-- F2, F2.1, F3, F3.1, F4 and F5 provide API integration, session ownership,
+- F2, F2.1, F3, F3.1, F4, F5, F6, F6.1 and F6.2 provide API integration, session ownership,
   authentication screens, forced password change, a role-aware protected shell, explicit
-  workspace navigation, teachers administration and the academic calendar. Remaining
-  academic screens belong to F6–F6.2 and later stages. The public `/` home is intentionally available to everyone and is
-  reserved for future optional games and puzzles as a separate feature.
+  workspace navigation, teachers administration, the academic calendar, student
+  directories, teacher group management and membership workflows. Academic management
+  F6–F6.2 is complete; the next roadmap stage is F7 Subjects & Courses. The public `/` home
+  is intentionally available to everyone and is reserved for future optional games and
+  puzzles as a separate feature.
+- F6 student details are modal dialogs rather than standalone routes, so a detailed student
+  URL is not deep-linkable. Teacher membership-history filters and pagination stay local to
+  the details dialog; the directory filters remain route-backed. The contract has no admin
+  student membership-history operation, so the ADMIN details dialog shows profile metadata
+  and account state only.
+- F6.1 group details and its create/edit/archive flows are modal dialogs; only the group
+  directory filters are route-backed. Archiving a group or an annual state is irreversible
+  through the UI because the backend has no restore operation. Annual-state editing and
+  archiving surface membership constraints from the server.
+- F6.2 enroll, close, transfer and restore operations use dialogs, while rollover uses a
+  route-backed panel inside `/space/teacher/memberships?panel=rollover`. Rollover requires an
+  active target annual state for the next registered calendar year and a closed source
+  academic year; the preview does not reserve places and a conflict refreshes the preview
+  and requires a new confirmation. Enrollment is limited to 60 attempts per authenticated
+  actor per minute per process and does not verify email ownership or request consent; the
+  backend contract has no global student lookup.
 - There is no refresh token or server logout endpoint; local logout clears the token,
   Pinia state and Vue Query cache. The token lives in localStorage and remains exposed
   to same-origin script execution. Password change uses the backend-owned
@@ -95,6 +117,42 @@ application build. The login route shares the three approved SVGs with the catal
 
 ## Last local verification
 
+- F6.2 on macOS arm64 with Node 24.24.0, npm 11.21.3 and Playwright Chromium 1.66:
+  `npm run check` passed format, lint, `api:check`, type check, 38 Vitest files / 157 tests
+  and the Vite build. `npm run test:e2e` passed 61 browser tests, including 7 new
+  `e2e/memberships.spec.ts` scenarios covering context selection, roster filters and deep
+  links, explicit new/existing enrollment with one-time password cleanup and conflict
+  handling, close/restore confirmations, transfer targets and request payload, blocked
+  rollover preview, rollover selection/conflict refresh/completion, and context/roster
+  skeletons with animations. Full visual acceptance covered 1920×1080, 1440×900,
+  1366×768, 1024×768, 768×1024, 390×844 and 360×800 in Paper and Night for the roster and
+  rollover panel, with enrollment, detail, close and transfer dialogs at 1440×900 and
+  390×844 in both themes, plus reduced-motion roster (1366×768 Paper) and rollover
+  (390×844 Night). No horizontal overflow occurred; dialogs fit the viewport and scroll
+  internally on short mobile screens. No visual baselines were created; human design
+  sign-off remains separate.
+- F6.1 on macOS arm64 with Node 24.24.0, npm 11.21.3 and Playwright Chromium 1.66:
+  `npm run check` passed format, lint, `api:check`, type check, 34 Vitest files / 144 tests
+  and the Vite build. `npm run test:e2e` passed 54 browser tests, including 5 new
+  `e2e/groups.spec.ts` scenarios covering directory filters/deep links/pagination, group
+  creation with first annual state and validation, details/edit/archive/read-only
+  archived state, annual-state add/edit/archive conflicts, and the animated group list
+  skeleton with logo loader. Focused visual checks covered Paper and Night at 1440×900,
+  1366×768 and 390×844 for the group directory, group details dialog and create-group
+  form without horizontal overflow; tall mobile dialogs scroll inside their viewport
+  bounds. No baselines were created; full visual acceptance remains on F6.2.
+- F6 on macOS arm64 with Node 24.24.0, npm 11.21.3 and Playwright Chromium 1.66:
+  `npm run check` passed format, lint, `api:check`, type check, 31 Vitest files / 136 tests
+  and the Vite build. `npm run test:e2e` passed 49 browser tests, including 6 new
+  `e2e/students.spec.ts` scenarios covering admin list search/filter/pagination/deep links,
+  create validation with one-time password copy and cleanup, details/edit/block/activate/
+  reset confirmations, the animated students skeleton with logo loader, teacher directory
+  filters backed by owned groups and years, and read-only membership history filters and
+  pagination. Focused visual checks covered Paper and Night at 1440×900, 1366×768 and
+  390×844 for admin list, admin details dialog, admin create form, teacher list and teacher
+  details dialog without horizontal overflow. The teacher filter search placeholder was
+  shortened after the 1366×768 check. No baselines were created; F6 does not require full
+  visual acceptance (the F6.2 gate remains pending).
 - F5 on macOS arm64 with Node 24.24.0, npm 11.21.3 and Playwright Chromium 1.66:
   `npm run check` passed format, lint, `api:check`, type check, 27 Vitest files / 125 tests
   and the Vite build. `npm run test:e2e` passed 38 browser tests (2 home smoke, 31 auth,

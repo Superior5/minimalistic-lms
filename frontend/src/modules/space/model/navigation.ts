@@ -82,7 +82,7 @@ export const workspaceDefinitions: readonly SpaceWorkspace[] = [
         'F5',
         false,
       ),
-      section('admin', 'students', 'Студенты', 'Профили студентов и учебные группы.', 'F6'),
+      section('admin', 'students', 'Студенты', 'Профили студентов и учебные группы.', 'F6', false),
     ],
   ),
   workspace(
@@ -99,13 +99,14 @@ export const workspaceDefinitions: readonly SpaceWorkspace[] = [
         'F5',
         false,
       ),
-      section('teacher', 'students', 'Студенты', 'Студенты ваших учебных групп.', 'F6'),
+      section('teacher', 'students', 'Студенты', 'Студенты ваших учебных групп.', 'F6', false),
       section(
         'teacher',
         'groups',
         'Группы',
         'Личные группы преподавателя и их годовые составы.',
         'F6.1',
+        false,
       ),
       section(
         'teacher',
@@ -113,6 +114,7 @@ export const workspaceDefinitions: readonly SpaceWorkspace[] = [
         'Зачисления',
         'Периоды обучения, переводы и восстановления.',
         'F6.2',
+        false,
       ),
     ],
   ),

@@ -574,7 +574,7 @@ test('anonymous deep link returns to the requested section and forbidden roles r
   await page.getByRole('button', { name: 'Войти' }).click()
   await expect(page).toHaveURL(/\/space\/teacher\/groups$/)
   await expect(page.getByRole('heading', { level: 1, name: 'Группы' })).toBeVisible()
-  await expect(page.getByText('Раздел в разработке')).toBeVisible()
+  await expect(page.getByRole('searchbox', { name: 'Поиск' })).toBeVisible()
 
   await page.goto('/space/admin/teachers')
   await expect(page).toHaveURL(/\/space\/teacher\?denied=1$/)

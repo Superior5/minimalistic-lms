@@ -1,8 +1,22 @@
 <script setup lang="ts">
-import { BookOpen, CalendarDays, Users } from 'lucide-vue-next'
+import {
+  BookOpen,
+  CalendarDays,
+  ClipboardList,
+  GraduationCap,
+  Users,
+  UsersRound,
+} from 'lucide-vue-next'
 
 // Temporary artwork until the illustrated plates are ready.
-const placeholders = { years: CalendarDays, terms: BookOpen, teachers: Users }
+const placeholders = {
+  years: CalendarDays,
+  terms: BookOpen,
+  teachers: Users,
+  students: GraduationCap,
+  groups: UsersRound,
+  memberships: ClipboardList,
+}
 defineProps<{ subject: keyof typeof placeholders }>()
 </script>
 

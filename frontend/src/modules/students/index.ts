@@ -1,0 +1,35 @@
+export {
+  createStudentsApi,
+  useStudentsApi,
+  type AdminStudent,
+  type AdminStudentListQuery,
+  type AdminStudentsPage,
+  type CreateStudentDto,
+  type CreatedStudent,
+  type GroupView,
+  type HistoryPage,
+  type HistoryRecord,
+  type MembershipStatus,
+  type ResetStudentPassword,
+  type StateView,
+  type StudentHistoryQuery,
+  type TeacherStudent,
+  type TeacherStudentListQuery,
+  type TeacherStudentsPage,
+  type UpdateStudentDto,
+} from './api/studentsApi'
+export { studentErrorMessage } from './model/errors'
+export {
+  adminStudentListQuery,
+  adminStudentQuery,
+  parseStudentQuery,
+  STUDENT_HISTORY_PAGE_SIZE,
+  STUDENTS_PAGE_SIZE,
+  studentHistoryQuery,
+  teacherStudentListQuery,
+  teacherStudentQuery,
+  type StudentFormPayload,
+  type StudentHistoryFilters,
+  type StudentListFilters,
+} from './model/query'
+export { default as StudentsWorkspace } from './ui/StudentsWorkspace.vue'

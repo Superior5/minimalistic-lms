@@ -105,8 +105,13 @@ skeleton shapes from assistive technology and expose one status, for example the
 `HikmaLoader` label or visible status text. [TeacherListSkeleton](../../../frontend/src/modules/teachers/ui/TeacherListSkeleton.vue)
 is the reference implementation: it keeps the page header and filters interactive,
 shows the animated logo loader with «Загружаем преподавателей…» and mirrors the teacher
-table/card rows with six placeholders. Apply the same pattern to future students,
-groups, memberships and calendar lists.
+table/card rows with six placeholders. [StudentListSkeleton](../../../frontend/src/modules/students/ui/StudentListSkeleton.vue)
+applies the same pattern to student directories with «Загружаем студентов…»,
+[GroupListSkeleton](../../../frontend/src/modules/groups/ui/GroupListSkeleton.vue) does the
+same for groups with «Загружаем группы…», and
+[MembershipListSkeleton](../../../frontend/src/modules/memberships/ui/MembershipListSkeleton.vue)
+does it for membership rosters with «Загружаем студентов состава…». Apply it to future
+calendar lists as well.
 
 Use `HikmaLoader` for indeterminate waits where the content shape is unknown or compact
 (a dialog detail fetch, session check, retry outside a list). Its seven-leaf SVG logo

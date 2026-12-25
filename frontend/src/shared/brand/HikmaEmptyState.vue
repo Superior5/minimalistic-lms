@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import HikmaIllustration from './HikmaIllustration.vue'
-defineProps<{ subject: 'years' | 'terms' | 'teachers'; title: string }>()
+defineProps<{
+  subject: 'years' | 'terms' | 'teachers' | 'students' | 'groups' | 'memberships'
+  title: string
+}>()
 </script>
 <template>
   <div class="border-line border-t px-3 py-6 text-center">
