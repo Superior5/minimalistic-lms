@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import { useStudentsApi } from '../api/studentsApi'
 import { studentErrorMessage } from '../model/errors'
@@ -12,6 +13,7 @@ import { HkButton } from '@/shared/ui/button'
 import { HkDialog } from '@/shared/ui/dialog'
 import { HkFormField } from '@/shared/ui/form-field'
 import { HkNote } from '@/shared/ui/note'
+import { HkLoadingRegion } from '@/shared/ui/loading-region'
 import { HkSelect } from '@/shared/ui/select'
 
 const props = defineProps<{
@@ -39,6 +41,7 @@ const studentError = computed(() =>
   studentQuery.isError.value ? studentErrorMessage(studentQuery.error.value) : '',
 )
 
+const showFilters = ref(false)
 const historyPage = ref(1)
 const historyGroup = ref('all')
 const historyYear = ref('all')
@@ -48,6 +51,7 @@ watch(
   [open, () => props.studentId],
   ([isOpen]) => {
     if (!isOpen) return
+    showFilters.value = false
     historyPage.value = 1
     historyGroup.value = 'all'
     historyYear.value = 'all'
@@ -139,9 +143,13 @@ function yearLabel(id: string) {
 </script>
 
 <template>
-  <HkDialog v-model:open="open" title="Студент">
-    <HikmaLoader v-if="studentLoading" label="Загружаем данные студента…" />
-    <div v-else-if="studentError" class="space-y-4">
+  <HkDialog
+    :pending="studentLoading"
+    v-model:open="open"
+    :title="student ? studentFullName(student) : 'Студент'"
+  >
+    <template #loading><HikmaLoader label="Загружаем данные студента…" /></template>
+    <div v-if="studentError" class="space-y-4">
       <HkNote tone="danger" role="alert" title="Не удалось загрузить студента">
         <span class="hk-caption">{{ studentError }}</span>
       </HkNote>
@@ -151,8 +159,7 @@ function yearLabel(id: string) {
     </div>
     <div v-else-if="student" class="space-y-5">
       <div>
-        <p class="hk-section text-heading">{{ studentFullName(student) }}</p>
-        <div class="mt-3 flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-2">
           <HkBadge
             :label="student.isActive ? 'Активен' : 'Заблокирован'"
             :tone="student.isActive ? 'success' : 'danger'"
@@ -178,7 +185,15 @@ function yearLabel(id: string) {
           </p>
         </div>
 
-        <div class="grid gap-3 sm:grid-cols-2">
+        <HkButton
+          size="sm"
+          variant="secondary"
+          :aria-expanded="showFilters"
+          aria-controls="history-filters"
+          @click="showFilters = !showFilters"
+          >Фильтры истории{{ historyHasFilters ? ' · применены' : '' }}</HkButton
+        >
+        <div v-show="showFilters" id="history-filters" class="grid gap-3 sm:grid-cols-2">
           <HkFormField label="Группа">
             <HkSelect
               :model-value="historyGroup"
@@ -193,7 +208,7 @@ function yearLabel(id: string) {
               @update:model-value="setHistoryYear"
             />
           </HkFormField>
-          <HkFormField label="Статус периода">
+          <HkFormField label="Статус обучения">
             <HkSelect
               :model-value="historyStatus"
               :options="historyStatusOptions"
@@ -213,78 +228,90 @@ function yearLabel(id: string) {
           </div>
         </div>
 
-        <HikmaLoader v-if="historyLoading" label="Загружаем историю обучения…" />
-        <div v-else-if="historyError" class="space-y-3">
-          <HkNote tone="danger" role="alert">
-            <span class="hk-caption">{{ historyError }}</span>
-          </HkNote>
-          <HkButton type="button" variant="secondary" size="sm" @click="historyQuery.refetch()">
-            Повторить
-          </HkButton>
-        </div>
-        <p v-else-if="!records.length" class="hk-caption text-muted-ink">
-          {{
-            historyHasFilters
-              ? 'По выбранным фильтрам периодов не найдено.'
-              : 'Записей об обучении в ваших группах пока нет.'
-          }}
-        </p>
-        <div v-else class="space-y-3" :aria-busy="historyFetching">
-          <ul class="space-y-3">
-            <li
-              v-for="record in records"
-              :key="record.id"
-              class="border-line rounded-control space-y-2 border p-3"
+        <HkLoadingRegion :pending="historyLoading">
+          <template #loading><HikmaLoader label="Загружаем историю обучения…" /></template>
+          <div v-if="historyError" class="space-y-3">
+            <HkNote tone="danger" role="alert">
+              <span class="hk-caption">{{ historyError }}</span>
+            </HkNote>
+            <HkButton type="button" variant="secondary" size="sm" @click="historyQuery.refetch()">
+              Повторить
+            </HkButton>
+          </div>
+          <p v-else-if="!records.length" class="hk-caption text-muted-ink">
+            {{
+              historyHasFilters
+                ? 'По выбранным фильтрам периодов не найдено.'
+                : 'Записей об обучении в ваших группах пока нет.'
+            }}
+          </p>
+          <div v-else class="space-y-3" :aria-busy="historyFetching">
+            <ul class="space-y-3">
+              <li
+                v-for="record in records"
+                :key="record.id"
+                class="border-line space-y-2 border-l-2 pl-4 pb-3"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <RouterLink
+                    class="hk-table text-link underline underline-offset-4 font-medium"
+                    :to="{
+                      name: 'space-teacher-memberships',
+                      query: {
+                        group: record.groupId,
+                        state: record.groupAcademicYearId,
+                        status: record.status,
+                      },
+                    }"
+                  >
+                    Группа {{ record.groupCode }} · {{ record.studyYear }} курс
+                  </RouterLink>
+                  <HkBadge
+                    :label="membershipStatusLabels[record.status]"
+                    :tone="membershipStatusTones[record.status]"
+                  />
+                </div>
+                <p class="hk-caption text-muted-ink">{{ yearLabel(record.academicYearId) }}</p>
+                <dl class="hk-caption grid grid-cols-2 gap-2">
+                  <div>
+                    <dt class="text-muted-ink">Зачислен</dt>
+                    <dd>{{ formatDateTime(record.joinedAt) }}</dd>
+                  </div>
+                  <div v-if="record.leftAt">
+                    <dt class="text-muted-ink">Выбыл</dt>
+                    <dd>{{ record.leftAt ? formatDateTime(record.leftAt) : '—' }}</dd>
+                  </div>
+                </dl>
+              </li>
+            </ul>
+            <div
+              v-if="historyTotalPages > 1"
+              class="border-line flex flex-wrap items-center justify-between gap-3 border-t pt-3"
             >
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <p class="hk-table font-medium text-heading">
-                  Группа {{ record.groupCode }} · {{ record.studyYear }} курс
-                </p>
-                <HkBadge
-                  :label="membershipStatusLabels[record.status]"
-                  :tone="membershipStatusTones[record.status]"
-                />
+              <p class="hk-caption">{{ historyPageLabel }}</p>
+              <div class="flex flex-wrap gap-2">
+                <HkButton
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  :disabled="historyPage <= 1"
+                  @click="changeHistoryPage(historyPage - 1)"
+                >
+                  Назад
+                </HkButton>
+                <HkButton
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  :disabled="historyPage >= Math.max(1, historyTotalPages)"
+                  @click="changeHistoryPage(historyPage + 1)"
+                >
+                  Вперёд
+                </HkButton>
               </div>
-              <p class="hk-caption text-muted-ink">{{ yearLabel(record.academicYearId) }}</p>
-              <dl class="hk-caption grid grid-cols-2 gap-2">
-                <div>
-                  <dt class="text-muted-ink">Зачислен</dt>
-                  <dd>{{ formatDateTime(record.joinedAt) }}</dd>
-                </div>
-                <div>
-                  <dt class="text-muted-ink">Выбыл</dt>
-                  <dd>{{ record.leftAt ? formatDateTime(record.leftAt) : '—' }}</dd>
-                </div>
-              </dl>
-            </li>
-          </ul>
-          <div
-            v-if="historyTotalPages > 1"
-            class="border-line flex flex-wrap items-center justify-between gap-3 border-t pt-3"
-          >
-            <p class="hk-caption">{{ historyPageLabel }}</p>
-            <div class="flex flex-wrap gap-2">
-              <HkButton
-                type="button"
-                variant="secondary"
-                size="sm"
-                :disabled="historyPage <= 1"
-                @click="changeHistoryPage(historyPage - 1)"
-              >
-                Назад
-              </HkButton>
-              <HkButton
-                type="button"
-                variant="secondary"
-                size="sm"
-                :disabled="historyPage >= Math.max(1, historyTotalPages)"
-                @click="changeHistoryPage(historyPage + 1)"
-              >
-                Вперёд
-              </HkButton>
             </div>
           </div>
-        </div>
+        </HkLoadingRegion>
       </section>
     </div>
     <template #actions>

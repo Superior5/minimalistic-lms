@@ -6,10 +6,12 @@ withDefaults(defineProps<{ rows?: number }>(), { rows: 6 })
 </script>
 
 <template>
-  <div class="space-y-4" aria-busy="true">
-    <HikmaLoader label="Загружаем преподавателей…" />
+  <div class="relative" aria-busy="true">
+    <HikmaLoader overlay label="Загружаем преподавателей…" />
     <div aria-hidden="true" class="overflow-x-auto">
-      <table class="teacher-skeleton hk-table w-full text-left">
+      <table
+        class="teacher-skeleton hk-table w-full table-fixed [overflow-wrap:anywhere] text-left"
+      >
         <thead class="text-muted-ink">
           <tr class="border-line border-b">
             <th scope="col" class="py-3 pr-4 font-medium">Преподаватель</th>

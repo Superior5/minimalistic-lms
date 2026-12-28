@@ -5,6 +5,8 @@ import { HkSwitch } from '@/shared/ui/switch'
 import { HkSelect } from '@/shared/ui/select'
 import { HkFormField } from '@/shared/ui/form-field'
 import { HkBadge } from '@/shared/ui/badge'
+import HikmaLoader from '@/shared/brand/HikmaLoader.vue'
+import { HkLoadingRegion } from '@/shared/ui/loading-region'
 import { HkSkeleton } from '@/shared/ui/skeleton'
 import { HkNote } from '@/shared/ui/note'
 import { HkButton } from '@/shared/ui/button'
@@ -85,12 +87,14 @@ const scores = [
     <HkButton variant="secondary" @click="busy = !busy">{{
       busy ? 'Завершить загрузку' : 'Повторить загрузку'
     }}</HkButton>
-    <div role="status" class="space-y-4">
-      <span>{{ busy ? 'Загружаем главу…' : 'Глава доступна' }}</span>
-      <template v-if="busy"
-        ><HkSkeleton height="8rem" /><HkSkeleton :lines="3" height="1rem"
-      /></template>
-      <p v-else class="hk-section">Бинарный поиск</p>
-    </div>
+    <HkLoadingRegion :pending="busy" class="space-y-4">
+      <template #loading>
+        <HikmaLoader label="Загружаем главу…" />
+        <HkSkeleton height="8rem" />
+        <HkSkeleton :lines="3" height="1rem" />
+      </template>
+      <span role="status">Глава доступна</span>
+      <p class="hk-section">Бинарный поиск</p>
+    </HkLoadingRegion>
   </div>
 </template>

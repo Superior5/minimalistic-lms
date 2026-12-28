@@ -23,3 +23,8 @@ export interface StudentName {
 export function studentFullName(student: StudentName): string {
   return [student.lastName, student.firstName, student.middleName].filter(Boolean).join(' ')
 }
+
+const dateFormatter = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow' })
+export function formatDate(value: string | null): string {
+  return value ? dateFormatter.format(new Date(value)) : '—'
+}

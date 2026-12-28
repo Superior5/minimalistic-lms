@@ -12,10 +12,17 @@ const props = defineProps<{
 }>()
 
 const open = defineModel<boolean>('open', { default: false })
+const closing = ref(false)
+function requestClose(value: boolean) {
+  if (value) return
+  if (copied.value) open.value = false
+  else closing.value = true
+}
 const copied = ref(false)
 const copyError = ref('')
 
 watch(open, (value) => {
+  closing.value = false
   if (value) return
   copied.value = false
   copyError.value = ''
@@ -45,7 +52,7 @@ async function copyPassword() {
 </script>
 
 <template>
-  <HkDialog v-model:open="open" title="Временный пароль">
+  <HkDialog :open="open" @update:open="requestClose" title="Временный пароль">
     <div class="space-y-4">
       <HkNote tone="warning" title="Пароль показывается один раз">
         <span class="hk-caption">
@@ -63,12 +70,16 @@ async function copyPassword() {
       <p v-if="copied" role="status" class="hk-caption text-success-ink">Пароль скопирован.</p>
       <p v-if="copyError" role="alert" class="hk-caption text-danger-ink">{{ copyError }}</p>
     </div>
+    <HkNote v-if="closing && !copied" tone="warning" role="alert">
+      Вы сохранили пароль? После закрытия его нельзя посмотреть снова.
+    </HkNote>
     <template #actions>
       <HkButton type="button" variant="secondary" @click="copyPassword">
         <template #leading> <Check v-if="copied" /><Copy v-else /> </template>
         Скопировать
       </HkButton>
-      <HkButton type="button" @click="open = false">Готово</HkButton>
+      <HkButton v-if="closing && !copied" @click="open = false">Да, закрыть</HkButton>
+      <HkButton v-else @click="open = false">Готово</HkButton>
     </template>
   </HkDialog>
 </template>

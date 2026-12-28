@@ -163,3 +163,40 @@ open drawing and disables replay. Reduced motion defaults to static until
 explicit opt-in. Forced colors suppress the bloom. Compare all three designs
 at full and enlarged scale in [Storybook](http://127.0.0.1:6006/?path=/story/foundations--blooms).
 Use «Замедлить в 4 раза» for slow playback and «Без движения» for static review.
+
+## Workspace navigation icons
+
+[SpaceNavIcon](../../../frontend/src/pages/space/SpaceNavIcon.vue) draws the eight
+workspace symbols inline. Both menus pass the section ID, `overview` or `settings`
+as `name`, and the current motion setting as `motion`. The containing link owns
+focus, navigation and the accessible name. The decorative SVG occupies a fixed
+22px square and uses the link color with an editorial accent for the current,
+hovered or keyboard-focused item.
+
+Hover anywhere on a link with a hover-capable pointer or tab to it to move the
+internal parts over one panel duration. Leaving the link reverses the transition
+from its current position. There is no idle loop. The motion switch, reduced
+motion and forced colors all suppress travel and stroke drawing. Touch navigation
+needs no preliminary tap. Try all eight symbols in the
+[section icon gallery](http://127.0.0.1:6006/?path=/story/foundations--space-icons).
+
+## Loading regions
+
+[HkLoadingRegion](../../../frontend/src/shared/ui/loading-region/HkLoadingRegion.vue)
+reserves its layout immediately and fades in for one base duration. A mounted
+placeholder stays for at least 360ms from its first appearance, including the entrance.
+After both the minimum and the request have finished, the placeholder fades out
+for one fast duration. The incoming slot fades in while the wrapper moves from its
+measured height to the new height over one base duration. Keyboard focus inside the
+result finishes this visual step immediately.
+
+An uninterrupted wait uses one clock. A new request during the minimum cancels the
+pending handoff. During exit it reverses the fade. A fresh request after the result
+appears starts a fresh interval. Unmounting releases both the timer and animation.
+Already available data renders immediately. Keep background refreshes, mutations,
+navigation and session redirects independent of the display interval.
+
+The motion switch, reduced motion and forced colors disable the fades, size animation,
+leaf wave and skeleton pulse. The static placeholder keeps its minimum to prevent
+flashes. The [skeleton story](http://127.0.0.1:6006/?path=/story/components--skeleton)
+allows repeated start and finish actions.

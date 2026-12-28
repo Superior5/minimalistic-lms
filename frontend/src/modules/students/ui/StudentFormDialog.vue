@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import type { AdminStudent } from '../api/studentsApi'
 import type { StudentFormPayload } from '../model/query'
 import HikmaLoader from '@/shared/brand/HikmaLoader.vue'
@@ -79,7 +79,8 @@ const studentNumberError = computed(() =>
   fields.studentNumber.trim().length > 100 ? 'Не более 100 символов' : '',
 )
 
-function submit() {
+function submit(event: SubmitEvent) {
+  const form = event.currentTarget as HTMLFormElement
   submitted.value = true
   if (
     emailError.value ||
@@ -88,8 +89,10 @@ function submit() {
     middleNameError.value ||
     studentNumberError.value ||
     props.saving
-  )
+  ) {
+    void nextTick(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
     return
+  }
   emit('submit', {
     email: fields.email.trim(),
     firstName: fields.firstName.trim(),
@@ -101,12 +104,15 @@ function submit() {
 </script>
 
 <template>
-  <HkDialog v-model:open="open" :title="title">
-    <HikmaLoader v-if="loading" label="Загружаем данные…" />
-    <form v-else class="space-y-5" novalidate @submit.prevent="submit">
+  <HkDialog :pending="loading" v-model:open="open" :title="title">
+    <template #loading><HikmaLoader label="Загружаем данные…" /></template>
+    <form class="space-y-5" novalidate @submit.prevent="submit">
       <HkNote v-if="error" tone="danger" role="alert">
         <span class="hk-caption">{{ error }}</span>
       </HkNote>
+      <p v-if="mode === 'create'" class="hk-caption text-muted-ink">
+        Создайте аккаунт без группы. Зачислить студента в группу сможет преподаватель.
+      </p>
       <div class="grid gap-5 sm:grid-cols-2">
         <HkFormField label="Фамилия" :error="lastNameError" required>
           <HkInput

@@ -115,9 +115,9 @@ function submit() {
 </script>
 
 <template>
-  <HkDialog v-model:open="open" :title="title">
-    <HikmaLoader v-if="loading" label="Загружаем данные…" />
-    <form v-else class="space-y-5" novalidate @submit.prevent="submit">
+  <HkDialog :pending="loading" v-model:open="open" :title="title">
+    <template #loading><HikmaLoader label="Загружаем данные…" /></template>
+    <form class="space-y-5" novalidate @submit.prevent="submit">
       <HkNote v-if="error" tone="danger" role="alert">
         <span class="hk-caption">{{ error }}</span>
       </HkNote>

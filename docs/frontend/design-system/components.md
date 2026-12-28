@@ -24,7 +24,7 @@ Keep internal CSS, injection keys and helpers private. Each link opens a live ex
 | [HkBadge](http://127.0.0.1:6006/?path=/story/components--badge)                  | `@/shared/ui/badge`          | Required text label. Tone defaults to neutral, also success, info, warning and danger.                                                                                                                                                                        |
 | [HkNote](http://127.0.0.1:6006/?path=/story/components--note)                    | `@/shared/ui/note`           | Informational block with required slot content, optional title and role note/status/alert. Tone defaults to note, also info, success, warning and danger. A decorative aria-hidden Hikma mark sits in the corner; callers keep essential text in the content. |
 | [HkSkeleton](http://127.0.0.1:6006/?path=/story/components--skeleton)            | `@/shared/ui/skeleton`       | Positive lines count, CSS width and height per row. Defaults to one 100% × 1em rectangle. Provide one status on the enclosing region.                                                                                                                         |
-| [HkDialog](http://127.0.0.1:6006/?path=/story/components--dialog)                | `@/shared/ui/dialog`         | v-model:open, title, optional description, trigger/default/actions slots. The caller manages draft and commit.                                                                                                                                                |
+| [HkDialog](http://127.0.0.1:6006/?path=/story/components--dialog)                | `@/shared/ui/dialog`         | v-model:open, title, optional description, trigger/default/actions slots. Use pending with a loading slot for asynchronous content. The caller manages draft and commit.                                                                                                                                                |
 | [HkDropdownMenu](http://127.0.0.1:6006/?path=/story/components--dropdown-menu)   | `@/shared/ui/dropdown-menu`  | Default trigger slot. Each item has id, label and optional disabled, separatorBefore or danger. Emits select with the command id.                                                                                                                             |
 | [HkTooltip](http://127.0.0.1:6006/?path=/story/components--tooltip)              | `@/shared/ui/tooltip`        | Short supplementary text. Place one focusable, independently named control in the default slot.                                                                                                                                                               |
 | [HkToastProvider](http://127.0.0.1:6006/?path=/story/components--toast)          | `@/shared/ui/toast`          | Slot function notify(message) queues a short text. Duration defaults to 5000ms. Mount once per application or independent example.                                                                                                                            |
@@ -98,6 +98,14 @@ transition on a pending request. A route change keys its transition host element
 entrance runs even when the page renders a provider or fragment and the request is still
 pending.
 
+[HkLoadingRegion](http://127.0.0.1:6006/?path=/story/components--skeleton)
+from `@/shared/ui/loading-region` takes a boolean `pending`, a `loading` slot and a
+default slot for content, empty state or retry. Place filters and independent actions
+outside the region. Bind the real initial query state. A [minimum display interval](motion.md#loading-regions)
+belongs to the view and must never affect query state or button availability.
+For an asynchronous `HkDialog`, pass `pending` and provide the `loading` slot.
+The title and close button remain available while the body and footer wait together.
+
 For initial list or detail loads with a known layout, compose `HkSkeleton` blocks into a
 layout-matching skeleton: reuse the real columns on desktop and the stacked card rhythm
 on mobile, keep stable row heights and reserve space with no layout shift. Hide the
@@ -111,7 +119,8 @@ applies the same pattern to student directories with «Загружаем сту
 same for groups with «Загружаем группы…», and
 [MembershipListSkeleton](../../../frontend/src/modules/memberships/ui/MembershipListSkeleton.vue)
 does it for membership rosters with «Загружаем студентов состава…». Apply it to future
-calendar lists as well.
+calendar lists as well. Use `overlay` on the loader inside a relative skeleton to
+keep the table header in its final position. Use the same column widths for both tables.
 
 Use `HikmaLoader` for indeterminate waits where the content shape is unknown or compact
 (a dialog detail fetch, session check, retry outside a list). Its seven-leaf SVG logo

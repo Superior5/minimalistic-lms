@@ -21,6 +21,7 @@ const emit = defineEmits<{ confirm: [] }>()
     <HkNote v-if="error" tone="danger" role="alert">
       <span class="hk-caption">{{ error }}</span>
     </HkNote>
+    <slot />
     <template #actions>
       <HkButton type="button" variant="ghost" :disabled="loading" @click="open = false">
         Отмена

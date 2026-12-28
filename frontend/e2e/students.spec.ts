@@ -269,7 +269,7 @@ test('admin student directory supports search, status filter, pagination and dee
     'Петрова',
   )
 
-  await page.getByRole('combobox', { name: 'Статус' }).click()
+  await page.getByRole('combobox', { name: 'Доступ' }).click()
   await page.getByRole('option', { name: 'Заблокированные' }).click()
   await expect(page).toHaveURL(/isActive=false/)
   expect(api.calls.filter((call) => call.path === '/admin/students').at(-1)?.query.isActive).toBe(
@@ -316,7 +316,7 @@ test('admin creates a student and sees a one-time password only in the modal', a
   await page.goto('/space/admin/students')
 
   await expect(page.getByText('Студенты не найдены')).toBeVisible()
-  await page.getByRole('button', { name: 'Добавить студента' }).click()
+  await page.getByRole('button', { name: 'Создать аккаунт студента' }).click()
   const form = page.getByRole('dialog')
   await expect(form.getByRole('heading', { name: 'Новый студент' })).toBeVisible()
   await form.getByRole('button', { name: 'Создать' }).click()
@@ -338,6 +338,8 @@ test('admin creates a student and sees a one-time password only in the modal', a
       Object.values(localStorage).some((value) => value?.includes('Temp-')),
     ),
   ).toBe(false)
+  await page.keyboard.press('Escape')
+  await expect(passwordDialog.getByText(/Вы сохранили пароль/)).toBeVisible()
   await passwordDialog.getByRole('button', { name: 'Скопировать' }).click()
   await expect(passwordDialog.getByText('Пароль скопирован.')).toBeVisible()
   await passwordDialog.getByRole('button', { name: 'Готово' }).click()
@@ -382,7 +384,7 @@ test('admin views details, edits, blocks, activates and resets a student', async
   await expect(page.getByText('Иванов Иван Петрович')).toBeVisible()
   await page.getByRole('button', { name: 'Иванов Иван Петрович', exact: true }).click()
   const detail = page.getByRole('dialog')
-  await expect(detail.getByRole('heading', { name: 'Студент' })).toBeVisible()
+  await expect(detail.getByRole('heading', { name: 'Иванов Иван Петрович' })).toBeVisible()
   await expect(detail.getByText('ivanov@example.test')).toBeVisible()
   await expect(detail.getByText('20260001')).toBeVisible()
   await expect(detail.getByText('15.09.2026, 13:30')).toBeVisible()
@@ -412,8 +414,11 @@ test('admin views details, edits, blocks, activates and resets a student', async
 
   await page.getByRole('button', { name: 'Иванов-Смирнов Иван Петрович', exact: true }).click()
   const detailAgain = page.getByRole('dialog')
-  await expect(detailAgain.getByRole('heading', { name: 'Студент' })).toBeVisible()
-  await detailAgain.getByRole('button', { name: 'Сбросить пароль' }).click()
+  await expect(
+    detailAgain.getByRole('heading', { name: 'Иванов-Смирнов Иван Петрович' }),
+  ).toBeVisible()
+  await detailAgain.getByRole('button', { name: 'Управление доступом' }).click()
+  await page.getByRole('menuitem', { name: 'Сбросить пароль' }).click()
   const confirmReset = page.getByRole('dialog')
   await expect(confirmReset.getByRole('heading', { name: 'Сбросить пароль?' })).toBeVisible()
   await confirmReset.getByRole('button', { name: 'Сбросить пароль' }).click()
@@ -523,7 +528,7 @@ test('teacher student directory filters by owned groups, years and membership st
   await page.goto('/space/teacher/students')
 
   await expect(page.getByRole('heading', { level: 1, name: 'Студенты' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Добавить студента' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Создать аккаунт студента' })).toHaveCount(0)
   await expect(page.getByText('Иванов Иван Петрович')).toBeVisible()
   const initialRequest = api.calls.filter((call) => call.path === '/teacher/students').at(-1)
   expect(initialRequest?.query).toMatchObject({
@@ -532,6 +537,7 @@ test('teacher student directory filters by owned groups, years and membership st
     membershipStatus: 'ACTIVE',
   })
 
+  await page.getByRole('button', { name: 'Фильтры' }).click()
   await page.getByRole('combobox', { name: 'Статус аккаунта' }).click()
   await page.getByRole('option', { name: 'Заблокированные' }).click()
   await expect(page).toHaveURL(/isActive=false/)
@@ -546,7 +552,7 @@ test('teacher student directory filters by owned groups, years and membership st
     GROUP_ID,
   )
 
-  await page.getByRole('combobox', { name: 'Статус периода' }).click()
+  await page.getByRole('combobox', { name: 'Статус обучения' }).click()
   await page.getByRole('option', { name: 'Переведён' }).click()
   await expect(page).toHaveURL(/membershipStatus=TRANSFERRED/)
   expect(
@@ -656,9 +662,9 @@ test('teacher student details show read-only membership history with filters and
   })
   await page.goto('/space/teacher/students')
 
-  await page.getByRole('button', { name: 'Подробнее — Иванов Иван Петрович' }).click()
+  await page.getByRole('button', { name: 'Иванов Иван Петрович' }).click()
   const dialog = page.getByRole('dialog')
-  await expect(dialog.getByRole('heading', { name: 'Студент' })).toBeVisible()
+  await expect(dialog.getByRole('heading', { name: 'Иванов Иван Петрович' })).toBeVisible()
   await expect(dialog.getByRole('heading', { name: 'История обучения' })).toBeVisible()
   await expect(dialog.getByText('ivanov@example.test')).toBeVisible()
   await expect(dialog.getByText('Группа ИВТ-24 · 2 курс')).toBeVisible()
@@ -669,7 +675,12 @@ test('teacher student details show read-only membership history with filters and
     .at(-1)
   expect(initialHistory?.query).toEqual({ page: '1', limit: '10' })
 
-  await dialog.getByRole('combobox', { name: 'Статус периода' }).click()
+  await expect(dialog.getByRole('link', { name: 'Группа ИВТ-24 · 2 курс' })).toHaveAttribute(
+    'href',
+    new RegExp(`group=${GROUP_ID}.*state=${STATE_ID}`),
+  )
+  await dialog.getByRole('button', { name: 'Фильтры истории' }).click()
+  await dialog.getByRole('combobox', { name: 'Статус обучения' }).click()
   await page.getByRole('option', { name: 'Отчислен' }).click()
   await expect
     .poll(

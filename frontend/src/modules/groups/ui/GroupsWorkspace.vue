@@ -2,8 +2,8 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { Plus, RotateCcw } from 'lucide-vue-next'
-import { useGroupsApi, type GroupView, type StateView } from '../api/groupsApi'
+import { Plus, RotateCcw, SlidersHorizontal } from 'lucide-vue-next'
+import { useGroupsApi, type CreatedGroup, type GroupView, type StateView } from '../api/groupsApi'
 import { groupErrorMessage } from '../model/errors'
 import { groupListQuery, groupQuery, parseGroupQuery, type GroupListFilters } from '../model/query'
 import { groupStatusLabels, groupStatuses } from '../model/status'
@@ -14,12 +14,12 @@ import GroupFormDialog from './GroupFormDialog.vue'
 import GroupListSkeleton from './GroupListSkeleton.vue'
 import GroupTable from './GroupTable.vue'
 import GroupYearFormDialog from './GroupYearFormDialog.vue'
-import HikmaOrnament from '@/shared/brand/HikmaOrnament.vue'
 import HikmaEmptyState from '@/shared/brand/HikmaEmptyState.vue'
 import { HkButton } from '@/shared/ui/button'
 import { HkFormField } from '@/shared/ui/form-field'
 import { HkInput } from '@/shared/ui/input'
 import { HkNote } from '@/shared/ui/note'
+import { HkLoadingRegion } from '@/shared/ui/loading-region'
 import { HkSelect } from '@/shared/ui/select'
 
 const props = defineProps<{
@@ -52,7 +52,7 @@ watch(
 )
 
 function applyFilters(next: Partial<GroupListFilters>) {
-  const merged = { ...filters.value, ...next }
+  const merged = { ...filters.value, search: searchInput.value, ...next }
   void router.replace({ query: groupQuery(merged) })
 }
 
@@ -71,8 +71,8 @@ function parseStudyYear(value: string): number | undefined {
 }
 
 watch(searchInput, (value) => {
-  if (value === filters.value.search) return
   if (searchTimer) clearTimeout(searchTimer)
+  if (value === filters.value.search) return
   searchTimer = setTimeout(() => {
     searchTimer = undefined
     if (value !== filters.value.search) applyFilters({ search: value, page: 1 })
@@ -81,8 +81,8 @@ watch(searchInput, (value) => {
 
 watch(studyYearInput, (value) => {
   const next = parseStudyYear(value)
-  if (next === filters.value.studyYear) return
   if (studyTimer) clearTimeout(studyTimer)
+  if (next === filters.value.studyYear) return
   studyTimer = setTimeout(() => {
     studyTimer = undefined
     if (next !== filters.value.studyYear) applyFilters({ studyYear: next, page: 1 })
@@ -143,6 +143,11 @@ const hasFilters = computed(
     filters.value.studyYear !== undefined,
 )
 
+const extraCount = computed(
+  () => Number(!!filters.value.academicYearId) + Number(filters.value.studyYear !== undefined),
+)
+const expanded = ref(extraCount.value > 0)
+
 function resetFilters() {
   clearTimers()
   searchInput.value = ''
@@ -172,6 +177,12 @@ const pageLabel = computed(() =>
     : '',
 )
 
+watch(data, (page) => {
+  if (page && page.page > Math.max(1, page.totalPages) && !page.items.length) {
+    applyFilters({ page: Math.max(1, page.totalPages) })
+  }
+})
+
 function changePage(page: number) {
   if (page < 1 || page > totalPages.value) return
   applyFilters({ page })
@@ -180,11 +191,26 @@ function changePage(page: number) {
 async function refreshGroups() {
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: ['groups'] }),
+    queryClient.invalidateQueries({ queryKey: ['memberships'] }),
     queryClient.invalidateQueries({ queryKey: ['students'] }),
   ])
 }
 
+const created = ref<CreatedGroup | null>(null)
 const detailId = ref<string | null>(null)
+watch(
+  () => route.query.group,
+  (group) => {
+    if (typeof group === 'string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(group)) {
+      detailId.value = group
+      void router.replace({ query: groupQuery(filters.value) })
+    }
+  },
+  { immediate: true },
+)
+watch(filters, () => {
+  created.value = null
+})
 const detailOpen = computed({
   get: () => !!detailId.value,
   set: (value: boolean) => {
@@ -265,7 +291,7 @@ function openEditGroup(group: GroupView, fromDetail = false) {
 async function submitGroupForm(payload: GroupFormPayload) {
   try {
     if (groupFormMode.value === 'create') {
-      await createGroupMutation.mutateAsync(payload)
+      created.value = await createGroupMutation.mutateAsync(payload)
       groupFormOpen.value = false
       await refreshGroups()
       props.notify('Группа создана')
@@ -461,7 +487,7 @@ async function confirmCurrent() {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-4 md:space-y-5">
     <header class="flex flex-wrap items-start justify-between gap-4">
       <div>
         <nav aria-label="Навигационная цепочка" class="hk-caption text-muted-ink">
@@ -474,43 +500,63 @@ async function confirmCurrent() {
           <span aria-hidden="true"> / </span>
           <span>Группы</span>
         </nav>
-        <h1 class="hk-display text-heading mt-3">Группы</h1>
-        <p class="hk-reading text-muted-ink mt-3 max-w-(--hk-reading-max)">
-          Личные учебные группы и их годовые составы.
-        </p>
+        <h1 class="hk-title text-heading mt-2">
+          Группы<span v-if="total" class="hk-ui text-muted-ink ml-2 align-middle"
+            >· {{ total }}</span
+          >
+        </h1>
       </div>
       <HkButton type="button" @click="openCreateGroup">
         <template #leading><Plus /></template>
         Добавить группу
       </HkButton>
     </header>
-    <HikmaOrnament />
 
     <form class="space-y-4" role="search" @submit.prevent="submitSearch">
-      <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div
+        class="grid gap-3 items-end md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.65fr)_auto]"
+      >
         <HkFormField label="Поиск">
           <HkInput
             v-model="searchInput"
             name="search"
             type="search"
             placeholder="Код или название группы"
-          />
-        </HkFormField>
-        <HkFormField label="Статус группы">
+          /> </HkFormField
+        ><HkFormField label="Статус группы">
           <HkSelect
             :model-value="filters.status"
             :options="statusOptions"
             @update:model-value="setStatus"
           />
         </HkFormField>
+        <div class="flex flex-wrap gap-2">
+          <HkButton
+            variant="secondary"
+            :aria-expanded="expanded"
+            aria-controls="extra-filters"
+            @click="expanded = !expanded"
+            ><template #leading><SlidersHorizontal /></template>Фильтры{{
+              extraCount ? ' · ' + extraCount : ''
+            }}</HkButton
+          >
+          <HkButton v-if="hasFilters" variant="ghost" @click="resetFilters">
+            <template #leading><RotateCcw /></template>Сбросить
+          </HkButton>
+        </div>
+      </div>
+      <div
+        v-show="expanded"
+        id="extra-filters"
+        class="grid gap-3 sm:grid-cols-2 bg-subtle rounded-panel p-3"
+      >
         <HkFormField label="Учебный год">
           <HkSelect
             :model-value="filters.academicYearId ?? 'all'"
             :options="yearFilterOptions"
             @update:model-value="setAcademicYear"
-          />
-        </HkFormField>
-        <HkFormField label="Курс">
+          /> </HkFormField
+        ><HkFormField label="Курс">
           <HkInput
             v-model="studyYearInput"
             name="studyYear"
@@ -520,70 +566,80 @@ async function confirmCurrent() {
           />
         </HkFormField>
       </div>
-      <div class="flex justify-end">
-        <HkButton type="button" variant="ghost" :disabled="!hasFilters" @click="resetFilters">
-          <template #leading><RotateCcw /></template>
-          Сбросить
-        </HkButton>
-      </div>
     </form>
 
-    <GroupListSkeleton v-if="listLoading" />
-    <div v-else-if="isError" class="space-y-4">
-      <HkNote tone="danger" role="alert" title="Не удалось загрузить группы">
-        <span class="hk-caption">{{ listError }}</span>
-      </HkNote>
-      <HkButton type="button" variant="secondary" @click="refetch()">Повторить</HkButton>
-    </div>
-    <template v-else>
-      <div v-if="!groups.length" class="space-y-4">
-        <HikmaEmptyState subject="groups" title="Группы не найдены">
-          {{
-            hasFilters ? 'Измените запрос или сбросьте фильтры.' : 'Создайте первую учебную группу.'
-          }}
-        </HikmaEmptyState>
-        <HkButton v-if="hasFilters" type="button" variant="secondary" @click="resetFilters">
-          Сбросить фильтры
-        </HkButton>
+    <HkNote v-if="created" tone="success" role="status">
+      Группа {{ created.code }} создана.
+      <RouterLink
+        class="text-link underline underline-offset-4"
+        :to="{
+          name: 'space-teacher-memberships',
+          query: { group: created.id, state: created.initialAcademicYear.id },
+        }"
+        >Перейти к зачислению студентов</RouterLink
+      >
+    </HkNote>
+    <HkLoadingRegion :pending="listLoading">
+      <template #loading><GroupListSkeleton /></template>
+      <div v-if="isError" class="space-y-4">
+        <HkNote tone="danger" role="alert" title="Не удалось загрузить группы">
+          <span class="hk-caption">{{ listError }}</span>
+        </HkNote>
+        <HkButton type="button" variant="secondary" @click="refetch()">Повторить</HkButton>
       </div>
-      <div v-else :aria-busy="isFetching">
-        <GroupTable
-          :groups="groups"
-          @details="openDetail"
-          @edit="openEditGroup($event)"
-          @archive="openArchiveGroup($event)"
-        />
-        <div
-          class="border-line text-muted-ink mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4"
-        >
-          <p class="hk-caption">{{ pageLabel }}</p>
-          <div class="flex flex-wrap gap-2">
-            <HkButton
-              type="button"
-              variant="secondary"
-              size="sm"
-              :disabled="filters.page <= 1"
-              @click="changePage(filters.page - 1)"
-            >
-              Назад
-            </HkButton>
-            <HkButton
-              type="button"
-              variant="secondary"
-              size="sm"
-              :disabled="filters.page >= Math.max(1, totalPages)"
-              @click="changePage(filters.page + 1)"
-            >
-              Вперёд
-            </HkButton>
+      <template v-else>
+        <div v-if="!groups.length" class="space-y-4">
+          <HikmaEmptyState subject="groups" title="Группы не найдены">
+            {{
+              hasFilters
+                ? 'Измените запрос или сбросьте фильтры.'
+                : 'Создайте первую учебную группу.'
+            }}
+          </HikmaEmptyState>
+          <HkButton v-if="hasFilters" type="button" variant="secondary" @click="resetFilters">
+            Сбросить фильтры
+          </HkButton>
+        </div>
+        <div v-else :aria-busy="isFetching">
+          <GroupTable
+            :groups="groups"
+            @details="openDetail"
+            @edit="openEditGroup($event)"
+            @archive="openArchiveGroup($event)"
+          />
+          <div
+            v-if="totalPages > 1"
+            class="border-line text-muted-ink mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4"
+          >
+            <p class="hk-caption">{{ pageLabel }}</p>
+            <div class="flex flex-wrap gap-2">
+              <HkButton
+                type="button"
+                variant="secondary"
+                size="sm"
+                :disabled="filters.page <= 1"
+                @click="changePage(filters.page - 1)"
+              >
+                Назад
+              </HkButton>
+              <HkButton
+                type="button"
+                variant="secondary"
+                size="sm"
+                :disabled="filters.page >= Math.max(1, totalPages)"
+                @click="changePage(filters.page + 1)"
+              >
+                Вперёд
+              </HkButton>
+            </div>
           </div>
         </div>
-      </div>
-    </template>
-
+      </template>
+    </HkLoadingRegion>
     <GroupDetailDialog
       v-model:open="detailOpen"
       :group-id="detailId"
+      :academic-year-id="filters.academicYearId"
       @edit="openEditGroup($event, true)"
       @archive="openArchiveGroup($event, true)"
       @add-state="openAddState($event, true)"
@@ -625,6 +681,16 @@ async function confirmCurrent() {
       :loading="confirmLoading"
       :error="confirmError"
       @confirm="confirmCurrent"
-    />
+    >
+      <RouterLink
+        v-if="confirmState?.kind === 'archive-state'"
+        class="text-link block underline underline-offset-4 hk-label"
+        :to="{
+          name: 'space-teacher-memberships',
+          query: { group: confirmState.group.id, state: confirmState.state.id },
+        }"
+        >Открыть состав</RouterLink
+      >
+    </ConfirmDialog>
   </div>
 </template>

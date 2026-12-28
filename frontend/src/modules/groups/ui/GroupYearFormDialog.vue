@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import type { GroupView, StateView, YearView } from '../api/groupsApi'
 import { yearStatusLabels } from '../model/status'
 import { validateStateForm, type StateFormPayload } from '../model/validation'
@@ -78,9 +78,14 @@ const hint = computed(() =>
 const errors = computed(() => validateStateForm(fields, { create: props.mode === 'create' }))
 const showErrors = computed(() => (submitted.value ? errors.value : {}))
 
-function submit() {
+function submit(event: SubmitEvent) {
+  const form = event.currentTarget as HTMLFormElement
   submitted.value = true
-  if (Object.keys(errors.value).length || props.saving) return
+  if (props.saving) return
+  if (Object.keys(errors.value).length) {
+    void nextTick(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
+    return
+  }
   const payload: StateFormPayload = { studyYear: Number(fields.studyYear.trim()) }
   if (props.mode === 'create') payload.academicYearId = fields.academicYearId
   emit('submit', payload)

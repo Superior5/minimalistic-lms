@@ -22,8 +22,7 @@ const conflictMessages: Record<string, string> = {
   SOURCE_ACADEMIC_YEAR_NOT_CLOSED: 'Исходный учебный год ещё не закрыт.',
   INVALID_ROLLOVER_TARGET: 'Целевой годовой состав недоступен для этого перехода.',
   ROLLOVER_TARGET_NOT_AVAILABLE: 'Целевой годовой состав недоступен для перевода.',
-  ROLLOVER_MEMBERSHIP_CONFLICT:
-    'Часть выбранных периодов изменилась. Предпросмотр обновлён: проверьте выбор перед повтором.',
+  ROLLOVER_MEMBERSHIP_CONFLICT: 'Список изменился, проверьте выбор перед повтором.',
 }
 
 const notFoundMessages: Record<string, string> = {

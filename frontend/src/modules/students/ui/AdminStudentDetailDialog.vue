@@ -5,12 +5,14 @@ import { useStudentsApi, type AdminStudent } from '../api/studentsApi'
 import { studentErrorMessage } from '../model/errors'
 import { formatDateTime, studentFullName } from '../model/format'
 import HikmaLoader from '@/shared/brand/HikmaLoader.vue'
+import { HkDropdownMenu } from '@/shared/ui/dropdown-menu'
 import { HkBadge } from '@/shared/ui/badge'
 import { HkButton } from '@/shared/ui/button'
 import { HkDialog } from '@/shared/ui/dialog'
 import { HkNote } from '@/shared/ui/note'
 
 const props = defineProps<{
+  currentUserId?: string
   studentId: string | null
 }>()
 
@@ -41,9 +43,13 @@ const errorText = computed(() =>
 </script>
 
 <template>
-  <HkDialog v-model:open="open" title="Студент">
-    <HikmaLoader v-if="loading" label="Загружаем данные студента…" />
-    <div v-else-if="errorText" class="space-y-4">
+  <HkDialog
+    :pending="loading"
+    v-model:open="open"
+    :title="student ? studentFullName(student) : 'Студент'"
+  >
+    <template #loading><HikmaLoader label="Загружаем данные студента…" /></template>
+    <div v-if="errorText" class="space-y-4">
       <HkNote tone="danger" role="alert" title="Не удалось загрузить студента">
         <span class="hk-caption">{{ errorText }}</span>
       </HkNote>
@@ -53,13 +59,12 @@ const errorText = computed(() =>
     </div>
     <div v-else-if="student" class="space-y-5">
       <div>
-        <p class="hk-section text-heading">{{ studentFullName(student) }}</p>
-        <div class="mt-3 flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-2">
           <HkBadge
             :label="student.isActive ? 'Активен' : 'Заблокирован'"
             :tone="student.isActive ? 'success' : 'danger'"
           />
-          <HkBadge v-if="student.mustChangePassword" label="Временный пароль" tone="warning" />
+          <HkBadge v-if="student.mustChangePassword" label="Нужна смена пароля" tone="warning" />
         </div>
       </div>
       <dl class="space-y-3">
@@ -86,20 +91,22 @@ const errorText = computed(() =>
       </dl>
     </div>
     <template v-if="student" #actions>
-      <HkButton type="button" variant="ghost" @click="open = false">Закрыть</HkButton>
-      <HkButton type="button" variant="secondary" @click="emit('edit', student)">
-        Редактировать
-      </HkButton>
-      <HkButton type="button" variant="secondary" @click="emit('reset', student)">
-        Сбросить пароль
-      </HkButton>
-      <HkButton
-        type="button"
-        :variant="student.isActive ? 'danger' : 'primary'"
-        @click="emit('status', student)"
+      <HkDropdownMenu
+        :items="[
+          { id: 'reset', label: 'Сбросить пароль' },
+          {
+            id: 'status',
+            label: student.isActive ? 'Заблокировать' : 'Активировать',
+            danger: student.isActive,
+            disabled: student.isActive && student.id === props.currentUserId,
+            separatorBefore: true,
+          },
+        ]"
+        @select="$event === 'reset' ? emit('reset', student) : emit('status', student)"
       >
-        {{ student.isActive ? 'Заблокировать' : 'Активировать' }}
-      </HkButton>
+        <HkButton variant="secondary">Управление доступом</HkButton>
+      </HkDropdownMenu>
+      <HkButton @click="emit('edit', student)">Редактировать</HkButton>
     </template>
   </HkDialog>
 </template>

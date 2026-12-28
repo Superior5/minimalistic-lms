@@ -184,3 +184,22 @@ test('утилиты Tailwind используют семантические р
     }
   }
 })
+
+test('значки разделов реагируют на всю строку и сохраняют положение текста', async ({ page }) => {
+  for (const theme of ['paper', 'night']) {
+    await openStory(page, 'space-icons', theme)
+    const icons = page.locator('svg[data-icon]')
+    await expect(icons).toHaveCount(8)
+    for (const icon of await icons.all()) {
+      const row = icon.locator('..')
+      const part = icon.locator('.move').first()
+      const rest = await part.evaluate((el) => getComputedStyle(el).transform)
+      const bounds = await row.boundingBox()
+      await row.hover({ position: { x: 120, y: 16 } })
+      await expect(part).not.toHaveCSS('transform', rest)
+      await page.mouse.move(1, 1)
+      await expect(part).toHaveCSS('transform', rest)
+      expect(await row.boundingBox()).toEqual(bounds)
+    }
+  }
+})

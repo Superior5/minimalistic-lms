@@ -12,6 +12,7 @@ import { HkDialog } from '@/shared/ui/dialog'
 import { HkNote } from '@/shared/ui/note'
 
 const props = defineProps<{
+  sourceLabel: string
   groupId: string | null
   stateId: string | null
   membershipId: string | null
@@ -56,9 +57,9 @@ const errorText = computed(() =>
 </script>
 
 <template>
-  <HkDialog v-model:open="open" title="Период обучения">
-    <HikmaLoader v-if="loading" label="Загружаем период обучения…" />
-    <div v-else-if="errorText" class="space-y-4">
+  <HkDialog :pending="loading" v-model:open="open" title="Период обучения">
+    <template #loading><HikmaLoader label="Загружаем период обучения…" /></template>
+    <div v-if="errorText" class="space-y-4">
       <HkNote tone="danger" role="alert" title="Не удалось загрузить период">
         <span class="hk-caption">{{ errorText }}</span>
       </HkNote>
@@ -68,6 +69,7 @@ const errorText = computed(() =>
     </div>
     <div v-else-if="detail" class="space-y-5">
       <div>
+        <p class="hk-caption text-muted-ink mb-2">{{ sourceLabel }}</p>
         <p class="hk-section text-heading">{{ studentFullName(detail.student) }}</p>
         <div class="mt-3 flex flex-wrap gap-2">
           <HkBadge
@@ -106,7 +108,6 @@ const errorText = computed(() =>
       </HkNote>
     </div>
     <template v-if="detail" #actions>
-      <HkButton type="button" variant="ghost" @click="open = false">Закрыть</HkButton>
       <template v-if="detail.status === 'ACTIVE'">
         <HkButton
           type="button"
@@ -114,10 +115,10 @@ const errorText = computed(() =>
           :disabled="!canManage"
           @click="emit('transfer', detail)"
         >
-          Перевести
+          Перевести в другую группу
         </HkButton>
         <HkButton type="button" variant="danger" @click="emit('closeMembership', detail)">
-          Закрыть период
+          Завершить обучение в группе
         </HkButton>
       </template>
       <HkButton v-else type="button" :disabled="!canManage" @click="emit('restore', detail)">

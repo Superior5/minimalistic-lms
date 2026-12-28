@@ -20,12 +20,12 @@ import ConfirmDialog from './ConfirmDialog.vue'
 import StudentFormDialog from './StudentFormDialog.vue'
 import StudentListSkeleton from './StudentListSkeleton.vue'
 import TemporaryPasswordDialog from './TemporaryPasswordDialog.vue'
-import HikmaOrnament from '@/shared/brand/HikmaOrnament.vue'
 import HikmaEmptyState from '@/shared/brand/HikmaEmptyState.vue'
 import { HkButton } from '@/shared/ui/button'
 import { HkFormField } from '@/shared/ui/form-field'
 import { HkInput } from '@/shared/ui/input'
 import { HkNote } from '@/shared/ui/note'
+import { HkLoadingRegion } from '@/shared/ui/loading-region'
 import { HkSelect } from '@/shared/ui/select'
 
 const props = defineProps<{
@@ -52,13 +52,13 @@ watch(
 function applyFilters(next: Partial<StudentListFilters>) {
   if (searchTimer) clearTimeout(searchTimer)
   searchTimer = undefined
-  const merged = { ...filters.value, ...next }
+  const merged = { ...filters.value, search: searchInput.value, ...next }
   void router.replace({ query: adminStudentQuery(merged) })
 }
 
 watch(searchInput, (value) => {
-  if (value === filters.value.search) return
   if (searchTimer) clearTimeout(searchTimer)
+  if (value === filters.value.search) return
   searchTimer = setTimeout(() => {
     if (value !== filters.value.search) applyFilters({ search: value, page: 1 })
   }, 300)
@@ -110,6 +110,12 @@ const pageLabel = computed(() =>
     ? `Страница ${filters.value.page} из ${Math.max(1, totalPages.value)} · всего ${total.value}`
     : '',
 )
+
+watch(data, (page) => {
+  if (page && page.page > Math.max(1, page.totalPages) && !page.items.length) {
+    applyFilters({ page: Math.max(1, page.totalPages) })
+  }
+})
 
 function changePage(page: number) {
   if (page < 1 || page > totalPages.value) return
@@ -231,8 +237,8 @@ const confirmDescription = computed(() => {
   if (!state) return ''
   const name = studentFullName(state.student)
   return state.kind === 'reset'
-    ? `Пароль студента ${name} будет заменён временным, а все текущие сессии завершатся.`
-    : `Студент ${name} потеряет доступ к системе. Все текущие сессии будут отозваны. Записи в группах сохранятся.`
+    ? `Пароль студента ${name} будет заменён временным, все сеансы во всех ролях завершатся.`
+    : `Студент ${name} потеряет доступ к системе во всех ролях. Все текущие сессии будут отозваны. Записи в группах сохранятся.`
 })
 const confirmLabel = computed(() =>
   confirmState.value?.kind === 'reset' ? 'Сбросить пароль' : 'Заблокировать',
@@ -306,7 +312,7 @@ async function confirmCurrent() {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-4 md:space-y-5">
     <header class="flex flex-wrap items-start justify-between gap-4">
       <div>
         <nav aria-label="Навигационная цепочка" class="hk-caption text-muted-ink">
@@ -316,20 +322,25 @@ async function confirmCurrent() {
           <span aria-hidden="true"> / </span>
           <span>Студенты</span>
         </nav>
-        <h1 class="hk-display text-heading mt-3">Студенты</h1>
-        <p class="hk-reading text-muted-ink mt-3 max-w-(--hk-reading-max)">
-          Профили студентов, доступ и учётные записи.
-        </p>
+        <h1 class="hk-title text-heading mt-2">
+          Студенты<span v-if="total" class="hk-ui text-muted-ink ml-2 align-middle"
+            >· {{ total }}</span
+          >
+        </h1>
       </div>
       <HkButton type="button" @click="openCreate">
         <template #leading><Plus /></template>
-        Добавить студента
+        Создать аккаунт студента
       </HkButton>
     </header>
-    <HikmaOrnament />
 
     <form
-      class="grid items-end gap-4 md:grid-cols-[minmax(0,1fr)_15rem_auto]"
+      :class="
+        hasFilters
+          ? 'md:grid-cols-[minmax(0,1fr)_15rem_auto]'
+          : 'md:grid-cols-[minmax(0,1fr)_15rem]'
+      "
+      class="grid items-end gap-3"
       role="search"
       @submit.prevent="submitSearch"
     >
@@ -338,17 +349,17 @@ async function confirmCurrent() {
           v-model="searchInput"
           name="search"
           type="search"
-          placeholder="ФИО, email или номер студента"
+          placeholder="Фамилия, имя, почта или номер"
         />
       </HkFormField>
-      <HkFormField label="Статус">
+      <HkFormField label="Доступ">
         <HkSelect
           :model-value="statusValue"
           :options="statusOptions"
           @update:model-value="setStatus"
         />
       </HkFormField>
-      <HkButton type="button" variant="ghost" :disabled="!hasFilters" @click="resetFilters">
+      <HkButton type="button" variant="ghost" v-if="hasFilters" @click="resetFilters">
         <template #leading><RotateCcw /></template>
         Сбросить
       </HkButton>
@@ -358,59 +369,63 @@ async function confirmCurrent() {
       <span class="hk-caption">{{ actionError }}</span>
     </HkNote>
 
-    <StudentListSkeleton v-if="listLoading" />
-    <div v-else-if="isError" class="space-y-4">
-      <HkNote tone="danger" role="alert" title="Не удалось загрузить студентов">
-        <span class="hk-caption">{{ listError }}</span>
-      </HkNote>
-      <HkButton type="button" variant="secondary" @click="refetch()">Повторить</HkButton>
-    </div>
-    <template v-else>
-      <div v-if="!students.length" class="space-y-4">
-        <HikmaEmptyState subject="students" title="Студенты не найдены">
-          {{ hasFilters ? 'Измените запрос или сбросьте фильтры.' : 'Добавьте первого студента.' }}
-        </HikmaEmptyState>
-        <HkButton v-if="hasFilters" type="button" variant="secondary" @click="resetFilters">
-          Сбросить фильтры
-        </HkButton>
+    <HkLoadingRegion :pending="listLoading">
+      <template #loading><StudentListSkeleton /></template>
+      <div v-if="isError" class="space-y-4">
+        <HkNote tone="danger" role="alert" title="Не удалось загрузить студентов">
+          <span class="hk-caption">{{ listError }}</span>
+        </HkNote>
+        <HkButton type="button" variant="secondary" @click="refetch()">Повторить</HkButton>
       </div>
-      <div v-else :aria-busy="isFetching">
-        <AdminStudentTable
-          :students="students"
-          :current-user-id="currentUserId"
-          @details="openDetail"
-          @edit="openEdit"
-          @reset="openConfirm('reset', $event)"
-          @status="handleStatus"
-        />
-        <div
-          class="border-line text-muted-ink mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4"
-        >
-          <p class="hk-caption">{{ pageLabel }}</p>
-          <div class="flex flex-wrap gap-2">
-            <HkButton
-              type="button"
-              variant="secondary"
-              size="sm"
-              :disabled="filters.page <= 1"
-              @click="changePage(filters.page - 1)"
-            >
-              Назад
-            </HkButton>
-            <HkButton
-              type="button"
-              variant="secondary"
-              size="sm"
-              :disabled="filters.page >= Math.max(1, totalPages)"
-              @click="changePage(filters.page + 1)"
-            >
-              Вперёд
-            </HkButton>
+      <template v-else>
+        <div v-if="!students.length" class="space-y-4">
+          <HikmaEmptyState subject="students" title="Студенты не найдены">
+            {{
+              hasFilters ? 'Измените запрос или сбросьте фильтры.' : 'Добавьте первого студента.'
+            }}
+          </HikmaEmptyState>
+          <HkButton v-if="hasFilters" type="button" variant="secondary" @click="resetFilters">
+            Сбросить фильтры
+          </HkButton>
+        </div>
+        <div v-else :aria-busy="isFetching">
+          <AdminStudentTable
+            :students="students"
+            :current-user-id="currentUserId"
+            @details="openDetail"
+            @edit="openEdit"
+            @reset="openConfirm('reset', $event)"
+            @status="handleStatus"
+          />
+          <div
+            v-if="totalPages > 1"
+            class="border-line text-muted-ink mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4"
+          >
+            <p class="hk-caption">{{ pageLabel }}</p>
+            <div class="flex flex-wrap gap-2">
+              <HkButton
+                type="button"
+                variant="secondary"
+                size="sm"
+                :disabled="filters.page <= 1"
+                @click="changePage(filters.page - 1)"
+              >
+                Назад
+              </HkButton>
+              <HkButton
+                type="button"
+                variant="secondary"
+                size="sm"
+                :disabled="filters.page >= Math.max(1, totalPages)"
+                @click="changePage(filters.page + 1)"
+              >
+                Вперёд
+              </HkButton>
+            </div>
           </div>
         </div>
-      </div>
-    </template>
-
+      </template>
+    </HkLoadingRegion>
     <StudentFormDialog
       v-model:open="formOpen"
       :mode="formMode"
@@ -421,6 +436,7 @@ async function confirmCurrent() {
     />
 
     <AdminStudentDetailDialog
+      :current-user-id="currentUserId"
       v-model:open="detailOpen"
       :student-id="detailId"
       @edit="editFromDetail"

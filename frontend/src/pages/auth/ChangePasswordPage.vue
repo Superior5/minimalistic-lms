@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { AuthLayout, ChangePasswordForm, useAuth } from '@/modules/auth'
+import { HkLoadingRegion } from '@/shared/ui/loading-region'
 import HikmaLoader from '@/shared/brand/HikmaLoader.vue'
 
 const { state } = useAuth()
@@ -12,8 +13,11 @@ const { state } = useAuth()
     note-title="После смены пароля"
     note="Текущая сессия завершится — войдите с новым паролем."
   >
-    <HikmaLoader v-if="state.status === 'checking'" label="Проверяем сессию…" />
-    <ChangePasswordForm v-else-if="state.status === 'password-change-required'" />
-    <p v-else role="status" class="hk-body text-muted-ink">Перенаправление…</p>
+    <HkLoadingRegion :pending="state.status === 'checking'">
+      <template #loading><HikmaLoader label="Проверяем сессию…" /></template>
+
+      <ChangePasswordForm v-if="state.status === 'password-change-required'" />
+      <p v-else role="status" class="hk-body text-muted-ink">Перенаправление…</p>
+    </HkLoadingRegion>
   </AuthLayout>
 </template>

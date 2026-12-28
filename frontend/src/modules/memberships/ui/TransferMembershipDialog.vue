@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
+import HikmaLoader from '@/shared/brand/HikmaLoader.vue'
 import type { TransferMembershipDto } from '../api/membershipsApi'
 import type { TransferTargetOption } from '../model/context'
 import { HkButton } from '@/shared/ui/button'
@@ -11,12 +13,14 @@ import { HkSelect } from '@/shared/ui/select'
 const props = defineProps<{
   studentName: string
   sourceLabel: string
+  loading: boolean
+  loadError: boolean
   targets: readonly TransferTargetOption[]
   saving?: boolean
   error?: string
 }>()
 
-const emit = defineEmits<{ confirm: [payload: TransferMembershipDto] }>()
+const emit = defineEmits<{ retry: []; confirm: [payload: TransferMembershipDto] }>()
 const open = defineModel<boolean>('open', { default: false })
 const targetId = ref('')
 const submitted = ref(false)
@@ -50,21 +54,31 @@ function submit() {
 
 <template>
   <HkDialog
+    :pending="loading"
     v-model:open="open"
-    title="Перевести студента"
-    :description="`Студент ${studentName} будет переведён из состава «${sourceLabel}». Текущий период закроется как «Переведён», новый начнётся сейчас.`"
+    title="Перевести в другую группу"
+    :description="`${studentName} · ${sourceLabel}. Обучение в этой группе завершится, в новой начнётся сразу.`"
   >
-    <form class="space-y-5" novalidate @submit.prevent="submit">
+    <template #loading><HikmaLoader label="Загружаем доступные группы…" /></template>
+    <HkNote v-if="loadError" role="alert" tone="danger">
+      Не удалось загрузить группы.
+      <HkButton variant="ghost" @click="emit('retry')">Повторить</HkButton>
+    </HkNote>
+    <form v-else class="space-y-5" novalidate @submit.prevent="submit">
       <HkNote v-if="error" tone="danger" role="alert">
         <span class="hk-caption">{{ error }}</span>
       </HkNote>
       <HkNote v-if="!targets.length" tone="warning">
         <span class="hk-caption">
-          Нет доступных целевых групп: нужна другая активная группа преподавателя с активным годовым
-          составом в том же открытом учебном году.
+          Нет другой активной группы с составом на этот учебный год.
+          <RouterLink
+            :to="{ name: 'space-teacher-groups' }"
+            class="text-link underline underline-offset-4"
+            >Открыть группы</RouterLink
+          >
         </span>
       </HkNote>
-      <HkFormField label="Целевая группа и годовой состав" :error="targetError" required>
+      <HkFormField v-if="targets.length" label="Куда переводим" :error="targetError" required>
         <HkSelect
           v-model="targetId"
           :options="options"
@@ -72,7 +86,7 @@ function submit() {
           :invalid="!!targetError"
         />
       </HkFormField>
-      <HkNote tone="note">
+      <HkNote v-if="targets.length" tone="note">
         <span class="hk-caption">
           Перевод возможен только между вашими активными группами одного учебного года.
         </span>

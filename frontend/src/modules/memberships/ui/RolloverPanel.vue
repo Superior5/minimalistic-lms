@@ -22,12 +22,13 @@ import {
   toggleMembershipSelection,
 } from '../model/rollover'
 import ConfirmDialog from './ConfirmDialog.vue'
+import { ApiError } from '@/shared/api'
 import HikmaLoader from '@/shared/brand/HikmaLoader.vue'
 import { HkBadge } from '@/shared/ui/badge'
 import { HkButton } from '@/shared/ui/button'
 import { HkCheckbox } from '@/shared/ui/checkbox'
-import { HkFormField } from '@/shared/ui/form-field'
 import { HkNote } from '@/shared/ui/note'
+import { HkLoadingRegion } from '@/shared/ui/loading-region'
 import { HkSelect } from '@/shared/ui/select'
 
 const props = defineProps<{
@@ -70,25 +71,19 @@ watch(
   { immediate: true },
 )
 
-function setTarget(value: string | undefined) {
-  emit('update:targetId', value || undefined)
-}
-
 const result = ref<RolloverResult | null>(null)
 const executeError = ref('')
 const conflictItems = ref<{ membershipId: string; reason: string; studentName: string }[]>([])
 const selectedIds = ref<string[]>([])
 const confirmOpen = ref(false)
 
-watch(
-  () => [props.group.id, props.sourceState.id],
-  () => {
-    result.value = null
-    executeError.value = ''
-    conflictItems.value = []
-    selectedIds.value = []
-  },
-)
+watch([() => props.group.id, () => props.sourceState.id, validTargetId], () => {
+  confirmOpen.value = false
+  result.value = null
+  executeError.value = ''
+  conflictItems.value = []
+  selectedIds.value = []
+})
 
 const previewQuery = useQuery({
   queryKey: computed(() => [
@@ -115,13 +110,23 @@ const previewError = computed(() =>
   previewQuery.isError.value ? membershipErrorMessage(previewQuery.error.value) : '',
 )
 
-watch(
-  preview,
-  (value) => {
-    selectedIds.value = value ? eligibleMembershipIds(value.items) : []
-  },
-  { immediate: true },
+const limit = 500
+const eligibleIds = computed(() => eligibleMembershipIds(preview.value?.items ?? []))
+const selected = computed(() => new Set(selectedIds.value))
+const chosen = computed(() =>
+  candidates.value.filter((item) => selected.value.has(item.membershipId)),
 )
+
+watch(preview, (value) => {
+  // A refreshed preview may remove people from a manual selection, never add them.
+  confirmOpen.value = false
+  const allowed = new Set(eligibleIds.value)
+  selectedIds.value = value?.canExecute ? selectedIds.value.filter((id) => allowed.has(id)) : []
+})
+
+function selectAvailable() {
+  selectedIds.value = eligibleIds.value.slice(0, limit)
+}
 
 const candidates = computed(() => preview.value?.items ?? [])
 const blockingReasons = computed(() => preview.value?.blockingReasons ?? [])
@@ -142,7 +147,14 @@ const executeMutation = useMutation({
 })
 const executing = computed(() => executeMutation.isPending.value)
 const canSubmit = computed(
-  () => canExecute.value && selectedIds.value.length > 0 && !executing.value,
+  () =>
+    canExecute.value &&
+    validTargetId.value !== '' &&
+    !previewQuery.isFetching.value &&
+    !previewQuery.isError.value &&
+    selectedIds.value.length > 0 &&
+    selectedIds.value.length <= limit &&
+    !executing.value,
 )
 
 function candidateLabel(candidate: RolloverCandidate): string {
@@ -152,14 +164,13 @@ function candidateLabel(candidate: RolloverCandidate): string {
 }
 
 function setSelected(membershipId: string, checked: boolean) {
+  if (checked && selectedIds.value.length >= limit) return
   selectedIds.value = toggleMembershipSelection(selectedIds.value, membershipId, checked)
 }
 
 function studentWord(count: number): string {
   const mod10 = count % 10
-  const mod100 = count % 100
-  if (mod10 === 1 && mod100 !== 11) return 'студента'
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'студентов'
+  if (mod10 === 1 && count % 100 !== 11) return 'студента'
   return 'студентов'
 }
 
@@ -169,7 +180,7 @@ const confirmDescription = computed(() => {
   const to = preview.value
     ? `${preview.value.target.academicYear} · ${preview.value.target.studyYear} курс`
     : 'целевой годовой состав'
-  return `Перевести ${count} ${studentWord(count)} из «${from}» в «${to}»? Исходные периоды станут «Завершено», новые активные периоды начнутся сейчас. Операция необратима, автоматической архивации нет.`
+  return `Перевести ${count} ${studentWord(count)} из «${from}» в «${to}»? Группа ${props.group.code}. Обучение в прежнем составе завершится, в новом начнётся сразу. Отменить перевод нельзя.`
 })
 
 function openConfirm() {
@@ -179,7 +190,8 @@ function openConfirm() {
 }
 
 async function confirmExecute() {
-  if (!validTargetId.value || !selectedIds.value.length) return
+  if (!confirmOpen.value || !canSubmit.value) return
+  result.value = null
   const previousItems = preview.value?.items ?? []
   try {
     const response = await executeMutation.mutateAsync([...selectedIds.value])
@@ -196,7 +208,12 @@ async function confirmExecute() {
     ])
     props.notify(`Переведено студентов: ${response.transferredCount}`)
   } catch (error) {
-    executeError.value = membershipErrorMessage(error)
+    const uncertain =
+      error instanceof ApiError && (error.reason === 'network' || (error.statusCode ?? 0) >= 500)
+    executeError.value = uncertain
+      ? 'Нет подтверждения от сервера. Сверьте оба состава перед повтором.'
+      : membershipErrorMessage(error)
+    if (uncertain) selectedIds.value = []
     conflictItems.value = rolloverConflicts(error).map((conflict) => {
       const candidate = previousItems.find((item) => item.membershipId === conflict.membershipId)
       return {
@@ -205,24 +222,25 @@ async function confirmExecute() {
       }
     })
     confirmOpen.value = false
-    selectedIds.value = []
-    await previewQuery.refetch().catch(() => undefined)
+    await previewQuery.refetch()
   }
 }
 </script>
 
 <template>
-  <section class="space-y-5" aria-labelledby="rollover-title">
+  <section class="space-y-4" aria-labelledby="rollover-title">
     <div class="space-y-3">
       <HkButton type="button" variant="ghost" size="sm" @click="emit('back')">
         <template #leading><ArrowLeft /></template>
-        К списку состава
+        К составу группы
       </HkButton>
       <div>
         <h2 id="rollover-title" class="hk-section text-heading">Перевод на следующий год</h2>
-        <p class="hk-reading text-muted-ink mt-2 max-w-(--hk-reading-max)">
-          Перенос открытых периодов из {{ group.code }} · {{ sourceState.academicYear.name }} ·
-          {{ sourceState.studyYear }} курс в следующий зарегистрированный учебный год той же группы.
+        <p class="hk-ui text-muted-ink mt-2">
+          {{ group.code }} · {{ sourceState.academicYear.name }} · {{ sourceState.studyYear }} курс
+          <strong v-if="validTargetId" class="text-heading inline-block">
+            → {{ targetChoices.find((option) => option.value === validTargetId)?.label }}</strong
+          >
         </p>
       </div>
     </div>
@@ -234,7 +252,7 @@ async function confirmExecute() {
       </span>
     </HkNote>
 
-    <HkNote v-if="executeError" tone="danger" role="alert" title="Перевод не выполнен">
+    <HkNote v-if="executeError" tone="danger" role="alert" title="Проверьте перевод">
       <div class="space-y-2">
         <p class="hk-caption">{{ executeError }}</p>
         <ul v-if="conflictItems.length" class="hk-caption list-disc space-y-1 pl-5">
@@ -242,172 +260,162 @@ async function confirmExecute() {
             {{ item.studentName }} — {{ candidateReasonLabel(item.reason) }}
           </li>
         </ul>
-        <p class="hk-caption">
-          Предпросмотр обновлён. Проверьте выбор и повторите перевод при необходимости.
-        </p>
       </div>
     </HkNote>
 
-    <HkNote v-if="yearsError" tone="danger" role="alert">
-      <div class="space-y-2">
-        <span class="hk-caption">{{ yearsError }}</span>
-        <div>
-          <HkButton type="button" variant="secondary" size="sm" @click="emit('retryYears')">
-            Повторить
-          </HkButton>
+    <HkLoadingRegion :pending="!!yearsLoading || previewLoading" class="space-y-4">
+      <template #loading>
+        <HikmaLoader
+          :label="yearsLoading ? 'Загружаем учебные годы…' : 'Загружаем предпросмотр перевода…'"
+        />
+      </template>
+      <HkNote v-if="yearsError" tone="danger" role="alert">
+        <div class="space-y-2">
+          <span class="hk-caption">{{ yearsError }}</span>
+          <div>
+            <HkButton type="button" variant="secondary" size="sm" @click="emit('retryYears')">
+              Повторить
+            </HkButton>
+          </div>
         </div>
-      </div>
-    </HkNote>
-    <div v-else-if="yearsLoading" aria-busy="true">
-      <HikmaLoader label="Загружаем учебные годы…" />
-    </div>
-    <HkNote v-else-if="!nextYear" tone="warning" title="Следующий учебный год не зарегистрирован">
-      <span class="hk-caption">
-        Зарегистрируйте следующий учебный год в календаре и добавьте годовой состав группы в разделе
-        <RouterLink
-          :to="{ name: 'space-teacher-groups' }"
-          class="text-link underline underline-offset-4"
-        >
-          «Группы»
-        </RouterLink>
-        .
-      </span>
-    </HkNote>
-    <HkNote
-      v-else-if="nextYear.status === 'CLOSED'"
-      tone="warning"
-      title="Следующий учебный год закрыт"
-    >
-      <span class="hk-caption">
-        Учебный год {{ nextYear.name }} закрыт, поэтому перевод в него невозможен.
-      </span>
-    </HkNote>
-    <HkNote
-      v-else-if="!targetChoices.length"
-      tone="warning"
-      title="Нет активного годового состава для следующего года"
-    >
-      <span class="hk-caption">
-        Добавьте активный годовой состав группы для {{ nextYear.name }} в разделе
-        <RouterLink
-          :to="{ name: 'space-teacher-groups' }"
-          class="text-link underline underline-offset-4"
-        >
-          «Группы»
-        </RouterLink>
-        .
-      </span>
-    </HkNote>
+      </HkNote>
+      <HkNote v-else-if="!nextYear" tone="warning" title="Следующий учебный год не зарегистрирован">
+        <span class="hk-caption">
+          Попросите администратора добавить следующий учебный год в календарь.
+        </span>
+      </HkNote>
+      <HkNote
+        v-else-if="nextYear.status === 'CLOSED'"
+        tone="warning"
+        title="Следующий учебный год закрыт"
+      >
+        <span class="hk-caption">
+          Учебный год {{ nextYear.name }} закрыт, поэтому перевод в него невозможен.
+        </span>
+      </HkNote>
+      <HkNote
+        v-else-if="!targetChoices.length"
+        tone="warning"
+        title="Нет активного годового состава для следующего года"
+      >
+        <span class="hk-caption">
+          Добавьте состав на {{ nextYear.name }} в разделе
+          <RouterLink
+            :to="{ name: 'space-teacher-groups', query: { group: group.id } }"
+            class="text-link underline underline-offset-4"
+          >
+            «Группы»
+          </RouterLink>
+          .
+        </span>
+      </HkNote>
 
-    <template v-if="nextYear && targetChoices.length">
-      <HkFormField label="Целевой годовой состав" required>
+      <template v-if="nextYear && targetChoices.length">
         <HkSelect
+          v-if="targetChoices.length > 1"
+          aria-label="Куда переводим"
           :model-value="validTargetId"
           :options="targetChoices"
           :disabled="executing"
-          @update:model-value="setTarget"
+          @update:model-value="emit('update:targetId', $event)"
         />
-      </HkFormField>
-
-      <HikmaLoader v-if="previewLoading" label="Загружаем предпросмотр перевода…" />
-      <div v-else-if="previewError" class="space-y-3">
-        <HkNote tone="danger" role="alert" title="Не удалось загрузить предпросмотр">
-          <span class="hk-caption">{{ previewError }}</span>
-        </HkNote>
-        <HkButton type="button" variant="secondary" size="sm" @click="previewQuery.refetch()">
-          Повторить
-        </HkButton>
-      </div>
-      <template v-else-if="preview">
-        <div class="grid gap-3 sm:grid-cols-2">
-          <div class="border-line rounded-control border p-3">
-            <p class="hk-caption text-muted-ink">Откуда</p>
-            <p class="hk-table mt-1 font-medium text-heading">
-              {{ preview.source.academicYear }} · {{ preview.source.studyYear }} курс
-            </p>
-          </div>
-          <div class="border-line rounded-control border p-3">
-            <p class="hk-caption text-muted-ink">Куда</p>
-            <p class="hk-table mt-1 font-medium text-heading">
-              {{ preview.target.academicYear }} · {{ preview.target.studyYear }} курс
-            </p>
-          </div>
-        </div>
-
-        <dl class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div class="border-line rounded-control border p-3">
-            <dt class="hk-caption text-muted-ink">Открытых периодов</dt>
-            <dd class="hk-section text-heading mt-1">
-              {{ preview.summary.totalActiveMemberships }}
-            </dd>
-          </div>
-          <div class="border-line rounded-control border p-3">
-            <dt class="hk-caption text-muted-ink">Можно перевести</dt>
-            <dd class="hk-section text-heading mt-1">{{ preview.summary.eligible }}</dd>
-          </div>
-          <div class="border-line rounded-control border p-3">
-            <dt class="hk-caption text-muted-ink">Уже зачислены</dt>
-            <dd class="hk-section text-heading mt-1">{{ preview.summary.alreadyEnrolled }}</dd>
-          </div>
-          <div class="border-line rounded-control border p-3">
-            <dt class="hk-caption text-muted-ink">Аккаунты заблокированы</dt>
-            <dd class="hk-section text-heading mt-1">{{ preview.summary.inactiveAccounts }}</dd>
-          </div>
-        </dl>
-
-        <HkNote v-if="!canExecute" tone="warning" title="Перевод пока недоступен" role="status">
-          <ul v-if="blockingReasons.length" class="hk-caption list-disc space-y-1 pl-5">
-            <li v-for="reason in blockingReasons" :key="reason">
-              {{ blockingReasonLabel(reason) }}
-            </li>
-          </ul>
-          <p v-else class="hk-caption">
-            Дождитесь закрытия исходного учебного года администратором.
-          </p>
-        </HkNote>
-
-        <section aria-labelledby="rollover-candidates-title" class="space-y-3">
-          <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 id="rollover-candidates-title" class="hk-section text-heading">
-              Открытые периоды ({{ candidates.length }})
-            </h3>
-            <p class="hk-caption text-muted-ink">
-              Выбрано: {{ selectedIds.length }}. Предпросмотр не резервирует места.
-            </p>
-          </div>
-          <p v-if="!candidates.length" class="hk-caption text-muted-ink">
-            В исходном составе нет открытых периодов для перевода.
-          </p>
-          <ul v-else class="space-y-3">
-            <li
-              v-for="candidate in candidates"
-              :key="candidate.membershipId"
-              class="border-line rounded-control space-y-2 border p-3"
-            >
-              <HkCheckbox
-                :model-value="selectedIds.includes(candidate.membershipId)"
-                :label="candidateLabel(candidate)"
-                :disabled="!canExecute || !candidate.eligible"
-                @update:model-value="setSelected(candidate.membershipId, $event)"
-              />
-              <div v-if="!candidate.eligible" class="pl-8">
-                <HkBadge :label="candidateReasonLabel(candidate.reason)" tone="warning" />
-              </div>
-            </li>
-          </ul>
-        </section>
-
-        <div class="flex flex-wrap items-center justify-end gap-3">
-          <p v-if="canExecute && !selectedIds.length" class="hk-caption text-muted-ink">
-            Выберите хотя бы одного студента.
-          </p>
-          <HkButton type="button" :disabled="!canSubmit" @click="openConfirm">
-            Перевести выбранных
+        <div v-if="previewError" class="space-y-3">
+          <HkNote tone="danger" role="alert" title="Не удалось загрузить предпросмотр">
+            <span class="hk-caption">{{ previewError }}</span>
+          </HkNote>
+          <HkButton type="button" variant="secondary" size="sm" @click="previewQuery.refetch()">
+            Повторить
           </HkButton>
         </div>
-      </template>
-    </template>
+        <template v-else-if="preview">
+          <p class="hk-ui text-muted-ink">
+            Подходят для перевода {{ preview.summary.eligible }} из
+            {{ preview.summary.totalActiveMemberships }}.
+            <span v-if="preview.summary.alreadyEnrolled">
+              Уже зачислены — {{ preview.summary.alreadyEnrolled }}.</span
+            >
+            <span v-if="preview.summary.inactiveAccounts">
+              Заблокированы — {{ preview.summary.inactiveAccounts }}.</span
+            >
+          </p>
+          <HkNote v-if="!canExecute" tone="warning" title="Перевод пока недоступен" role="status">
+            <ul v-if="blockingReasons.length" class="hk-caption list-disc space-y-1 pl-5">
+              <li v-for="reason in blockingReasons" :key="reason">
+                {{ blockingReasonLabel(reason) }}
+              </li>
+            </ul>
+            <p v-else class="hk-caption">
+              Дождитесь закрытия исходного учебного года администратором.
+            </p>
+          </HkNote>
 
+          <section aria-labelledby="rollover-candidates-title" class="space-y-3">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 id="rollover-candidates-title" class="hk-section text-heading">
+                Студенты ({{ candidates.length }})
+              </h3>
+              <div v-if="canExecute && eligibleIds.length" class="flex flex-wrap gap-2">
+                <HkButton
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  :disabled="executing"
+                  @click="selectAvailable"
+                >
+                  {{ eligibleIds.length > limit ? 'Выбрать первые 500' : 'Выбрать доступных' }}
+                </HkButton>
+                <HkButton
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  :disabled="executing || !selectedIds.length"
+                  @click="selectedIds = []"
+                  >Снять выбор</HkButton
+                >
+              </div>
+            </div>
+            <p v-if="eligibleIds.length > limit" class="hk-caption text-muted-ink">
+              За один раз можно перевести до 500 студентов. Подтвердите каждую часть списка
+              отдельно.
+            </p>
+            <p v-if="!candidates.length" class="hk-caption text-muted-ink">
+              В исходном составе нет открытых периодов для перевода.
+            </p>
+            <ul v-else class="space-y-3">
+              <li
+                v-for="candidate in candidates"
+                :key="candidate.membershipId"
+                class="border-line border-b py-2 [overflow-wrap:anywhere]"
+              >
+                <HkCheckbox
+                  :model-value="selected.has(candidate.membershipId)"
+                  :label="candidateLabel(candidate)"
+                  :disabled="
+                    !canExecute ||
+                    !candidate.eligible ||
+                    executing ||
+                    (selectedIds.length >= limit && !selected.has(candidate.membershipId))
+                  "
+                  @update:model-value="setSelected(candidate.membershipId, $event)"
+                />
+                <div v-if="!candidate.eligible" class="pl-8">
+                  <HkBadge :label="candidateReasonLabel(candidate.reason)" tone="warning" />
+                </div>
+              </li>
+            </ul>
+          </section>
+
+          <div
+            class="bg-page border-line sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t py-3"
+          >
+            <p class="hk-label text-heading" role="status">Выбрано: {{ selectedIds.length }}.</p>
+            <HkButton type="button" :disabled="!canSubmit" @click="openConfirm">
+              Перевести выбранных
+            </HkButton>
+          </div>
+        </template>
+      </template>
+    </HkLoadingRegion>
     <ConfirmDialog
       v-model:open="confirmOpen"
       title="Перевести студентов на следующий год?"
@@ -417,6 +425,16 @@ async function confirmExecute() {
       :loading="executing"
       :error="executeError"
       @confirm="confirmExecute"
-    />
+    >
+      <ul
+        class="border-line hk-table max-h-56 divide-y divide-line overflow-auto border-y [overflow-wrap:anywhere]"
+        tabindex="0"
+        aria-label="Выбранные студенты"
+      >
+        <li v-for="candidate in chosen" :key="candidate.membershipId" class="py-2">
+          {{ candidateLabel(candidate) }}
+        </li>
+      </ul>
+    </ConfirmDialog>
   </section>
 </template>

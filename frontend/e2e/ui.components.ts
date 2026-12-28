@@ -261,6 +261,12 @@ for (const theme of ['paper', 'night']) {
     }
     for (const id of examples) {
       await story(page, id, theme)
+      // Measure settled text contrast. Only the host entrance finishes, the leaves loop.
+      if (id === 'skeleton') {
+        await page.locator('.hk-loading-region').evaluate(async (el) => {
+          await Promise.all(el.getAnimations().map((animation) => animation.finished))
+        })
+      }
       await audit(id)
       if (await reveal(page, id)) await audit(id + ' open', true)
     }
@@ -680,4 +686,40 @@ test('десять быстрых вызовов без наложений и с
       { timeout: 6500 },
     )
     .toEqual([5, 6, 7, 8])
+})
+
+test('загрузка разворачивает затухание при повторном запросе и плавно меняет высоту', async ({
+  page,
+}) => {
+  await story(page, 'skeleton')
+  const box = page.locator('.hk-loading-region')
+  const button = page.getByRole('button', { name: 'Завершить загрузку' })
+  await expect(box.getByRole('status')).toBeVisible()
+  const original = await box.boundingBox()
+  await box.evaluate((el) => {
+    const animate = el.animate.bind(el)
+    el.animate = (frames, options) => {
+      const animation = animate(frames, options)
+      if (Array.isArray(frames) && frames[1]?.opacity === 0) {
+        animation.playbackRate = 0.05
+      }
+      return animation
+    }
+  })
+  await button.click()
+  await expect
+    .poll(() => box.evaluate((el) => el.getAnimations().some((a) => a.playbackRate === 0.05)))
+    .toBe(true)
+  await page.getByRole('button', { name: 'Повторить загрузку' }).press('Enter')
+  await expect(box.getByRole('status')).toHaveText('Загружаем главу…')
+  await expect(box).toHaveCSS('opacity', '1')
+  expect(await box.boundingBox()).toEqual(original)
+  await box.evaluate((el) => {
+    Reflect.deleteProperty(el, 'animate')
+  })
+  await button.press('Enter')
+  await expect(box.getByRole('status')).toHaveText('Глава доступна')
+  await expect.poll(() => box.evaluate((el) => el.getAnimations().length)).toBe(0)
+  expect((await box.boundingBox())!.height).toBeLessThan(original!.height)
+  await expect(page.getByRole('button', { name: 'Повторить загрузку' })).toBeFocused()
 })

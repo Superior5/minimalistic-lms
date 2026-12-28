@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import type { EnrollmentRequest, GroupView, StateView } from '../api/membershipsApi'
 import {
   buildEnrollmentPayload,
@@ -11,7 +11,6 @@ import { HkDialog } from '@/shared/ui/dialog'
 import { HkFormField } from '@/shared/ui/form-field'
 import { HkInput } from '@/shared/ui/input'
 import { HkNote } from '@/shared/ui/note'
-import { HkSelect } from '@/shared/ui/select'
 
 const props = defineProps<{
   group: GroupView | null
@@ -20,11 +19,11 @@ const props = defineProps<{
   error?: string
 }>()
 
-const emit = defineEmits<{ submit: [payload: EnrollmentRequest] }>()
+const emit = defineEmits<{ submit: [payload: EnrollmentRequest]; modeChange: [] }>()
 const open = defineModel<boolean>('open', { default: false })
 const submitted = ref(false)
 const fields = reactive({
-  mode: 'CREATE_NEW' as EnrollmentMode,
+  mode: 'EXISTING' as EnrollmentMode,
   email: '',
   lastName: '',
   firstName: '',
@@ -33,14 +32,14 @@ const fields = reactive({
 })
 
 const modeOptions = [
-  { value: 'CREATE_NEW', label: 'Новый студент' },
-  { value: 'EXISTING', label: 'Существующий аккаунт' },
-]
+  { value: 'EXISTING', label: 'Уже есть аккаунт' },
+  { value: 'CREATE_NEW', label: 'Создать аккаунт' },
+] as const
 
 watch(open, (isOpen) => {
   if (!isOpen) return
   submitted.value = false
-  fields.mode = 'CREATE_NEW'
+  fields.mode = 'EXISTING'
   fields.email = ''
   fields.lastName = ''
   fields.firstName = ''
@@ -48,24 +47,32 @@ watch(open, (isOpen) => {
   fields.studentNumber = ''
 })
 
-function setMode(value: string | undefined) {
-  fields.mode = value === 'EXISTING' ? 'EXISTING' : 'CREATE_NEW'
-  submitted.value = false
-}
+watch(
+  () => fields.mode,
+  () => {
+    submitted.value = false
+    emit('modeChange')
+  },
+)
 
 const errors = computed(() => validateEnrollmentForm(fields))
 const showErrors = computed(() => (submitted.value ? errors.value : {}))
 
-function submit() {
+function submit(event: SubmitEvent) {
+  const form = event.currentTarget as HTMLFormElement
   submitted.value = true
-  if (Object.keys(errors.value).length || props.saving) return
+  if (props.saving) return
+  if (Object.keys(errors.value).length) {
+    void nextTick(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
+    return
+  }
   emit('submit', buildEnrollmentPayload(fields))
 }
 </script>
 
 <template>
   <HkDialog v-model:open="open" title="Зачислить студента">
-    <form class="space-y-5" novalidate @submit.prevent="submit">
+    <form class="space-y-4" novalidate @submit.prevent="submit">
       <p v-if="group && state" class="hk-caption text-muted-ink">
         {{ group.code }} — {{ group.name }} · {{ state.academicYear.name }} ·
         {{ state.studyYear }} курс
@@ -73,31 +80,45 @@ function submit() {
       <HkNote v-if="error" tone="danger" role="alert">
         <span class="hk-caption">{{ error }}</span>
       </HkNote>
-      <HkFormField
-        label="Режим зачисления"
-        hint="Режимы не подменяют друг друга автоматически."
-        required
-      >
-        <HkSelect
-          :model-value="fields.mode"
-          :options="modeOptions"
+      <fieldset>
+        <legend class="sr-only">Аккаунт студента</legend>
+        <div class="bg-subtle rounded-control grid grid-cols-2 gap-1 p-1">
+          <label v-for="option in modeOptions" :key="option.value" class="relative">
+            <input
+              v-model="fields.mode"
+              name="mode"
+              class="peer sr-only"
+              type="radio"
+              :value="option.value"
+              :disabled="saving"
+            />
+            <span
+              class="hk-label rounded-control flex min-h-11 h-full cursor-pointer items-center justify-center px-2 py-1 text-center transition-colors duration-(--hk-time-base) peer-checked:bg-selected peer-checked:text-heading peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--hk-focus-ring)"
+              >{{ option.label }}</span
+            >
+          </label>
+        </div>
+        <p class="hk-caption text-muted-ink mt-2" role="status">
+          {{
+            fields.mode === 'CREATE_NEW'
+              ? 'После зачисления покажем временный пароль один раз.'
+              : 'Укажите почту студента. Профиль и пароль сохранятся.'
+          }}
+        </p>
+      </fieldset>
+      <HkFormField label="Электронная почта" :error="showErrors.email" required>
+        <HkInput
+          v-model="fields.email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          inputmode="email"
+          maxlength="320"
           :disabled="saving"
-          @update:model-value="setMode"
+          :invalid="!!showErrors.email"
         />
       </HkFormField>
-      <HkNote v-if="fields.mode === 'CREATE_NEW'" tone="note">
-        <span class="hk-caption">
-          Будет создан глобальный аккаунт студента с ролью и профилем, а временный пароль покажется
-          один раз после зачисления.
-        </span>
-      </HkNote>
-      <HkNote v-else tone="note">
-        <span class="hk-caption">
-          Нужен активный аккаунт с ролью студента и профилем. Его данные и пароль не изменяются и не
-          сбрасываются.
-        </span>
-      </HkNote>
-      <div v-if="fields.mode === 'CREATE_NEW'" class="grid gap-5 sm:grid-cols-2">
+      <div v-if="fields.mode === 'CREATE_NEW'" class="grid gap-4 sm:grid-cols-2">
         <HkFormField label="Фамилия" :error="showErrors.lastName" required>
           <HkInput
             v-model="fields.lastName"
@@ -133,18 +154,6 @@ function submit() {
           :invalid="!!showErrors.middleName"
         />
       </HkFormField>
-      <HkFormField label="Электронная почта" :error="showErrors.email" required>
-        <HkInput
-          v-model="fields.email"
-          name="email"
-          type="email"
-          autocomplete="email"
-          inputmode="email"
-          maxlength="320"
-          :disabled="saving"
-          :invalid="!!showErrors.email"
-        />
-      </HkFormField>
       <HkFormField
         v-if="fields.mode === 'CREATE_NEW'"
         label="Номер студента"
@@ -158,11 +167,13 @@ function submit() {
           :invalid="!!showErrors.studentNumber"
         />
       </HkFormField>
-      <div class="flex flex-wrap justify-end gap-3 pt-2">
+      <div class="sticky -bottom-6 bg-surface flex flex-wrap justify-end gap-3 py-3">
         <HkButton type="button" variant="ghost" :disabled="saving" @click="open = false">
           Отмена
         </HkButton>
-        <HkButton type="submit" :loading="saving">Зачислить</HkButton>
+        <HkButton type="submit" :loading="saving">{{
+          fields.mode === 'CREATE_NEW' ? 'Создать и зачислить' : 'Зачислить'
+        }}</HkButton>
       </div>
     </form>
   </HkDialog>

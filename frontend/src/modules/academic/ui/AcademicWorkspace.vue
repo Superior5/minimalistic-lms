@@ -31,13 +31,13 @@ import AcademicYearList from './AcademicYearList.vue'
 import AcademicYearListSkeleton from './AcademicYearListSkeleton.vue'
 import HikmaOrnament from '@/shared/brand/HikmaOrnament.vue'
 import HikmaEmptyState from '@/shared/brand/HikmaEmptyState.vue'
-import HikmaLoader from '@/shared/brand/HikmaLoader.vue'
+import { HkSkeleton } from '@/shared/ui/skeleton'
 import { HkBadge } from '@/shared/ui/badge'
 import { HkButton } from '@/shared/ui/button'
 import { HkFormField } from '@/shared/ui/form-field'
 import { HkNote } from '@/shared/ui/note'
+import { HkLoadingRegion } from '@/shared/ui/loading-region'
 import { HkSelect } from '@/shared/ui/select'
-import { HkSkeleton } from '@/shared/ui/skeleton'
 
 const props = defineProps<{
   notify: (message: string) => void
@@ -171,10 +171,11 @@ const selectedYearError = computed(() =>
 )
 const yearLoading = computed(
   () =>
-    !!selectedYearId.value &&
-    !selectedYear.value &&
-    !selectedYearError.value &&
-    (selectedYearQuery.isPending.value || selectedYearQuery.isFetching.value),
+    (!selectedYearId.value && (listLoading.value || activeLoading.value)) ||
+    (!!selectedYearId.value &&
+      !selectedYear.value &&
+      !selectedYearError.value &&
+      (selectedYearQuery.isPending.value || selectedYearQuery.isFetching.value)),
 )
 
 const termsQuery = useQuery({
@@ -521,250 +522,265 @@ async function confirmStatus(reason: string) {
               >Сбросить</HkButton
             >
           </div>
-          <AcademicYearListSkeleton v-if="listLoading" />
-          <div v-else-if="listError" class="space-y-4">
-            <HkNote tone="danger" role="alert" title="Не удалось загрузить учебные годы">
-              <span class="hk-caption">{{ listError }}</span>
-            </HkNote>
-            <HkButton type="button" variant="secondary" @click="listQuery.refetch()">
-              Повторить
-            </HkButton>
-          </div>
-          <template v-else>
-            <div v-if="!years.length" class="space-y-4">
-              <HikmaEmptyState subject="years" title="Учебные годы не найдены">{{
-                listEmptyText
-              }}</HikmaEmptyState>
-              <HkButton v-if="hasFilters" type="button" variant="secondary" @click="resetFilters">
-                Сбросить фильтры
+          <HkLoadingRegion :pending="listLoading">
+            <template #loading><AcademicYearListSkeleton /></template>
+            <div v-if="listError" class="space-y-4">
+              <HkNote tone="danger" role="alert" title="Не удалось загрузить учебные годы">
+                <span class="hk-caption">{{ listError }}</span>
+              </HkNote>
+              <HkButton type="button" variant="secondary" @click="listQuery.refetch()">
+                Повторить
               </HkButton>
             </div>
-            <div v-else :aria-busy="listFetching">
-              <AcademicYearList
-                :years="years"
-                :selected-id="selectedYearId ?? undefined"
-                @select="selectYear"
-              />
-              <div
-                v-if="totalPages > 1"
-                class="border-line text-muted-ink mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4"
-              >
-                <p class="hk-caption">{{ pageLabel }}</p>
-                <div class="flex flex-wrap gap-2">
-                  <HkButton
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    :disabled="filters.page <= 1"
-                    @click="changePage(filters.page - 1)"
-                  >
-                    Назад
-                  </HkButton>
-                  <HkButton
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    :disabled="filters.page >= Math.max(1, totalPages)"
-                    @click="changePage(filters.page + 1)"
-                  >
-                    Вперёд
-                  </HkButton>
+            <template v-else>
+              <div v-if="!years.length" class="space-y-4">
+                <HikmaEmptyState subject="years" title="Учебные годы не найдены">{{
+                  listEmptyText
+                }}</HikmaEmptyState>
+                <HkButton v-if="hasFilters" type="button" variant="secondary" @click="resetFilters">
+                  Сбросить фильтры
+                </HkButton>
+              </div>
+              <div v-else :aria-busy="listFetching">
+                <AcademicYearList
+                  :years="years"
+                  :selected-id="selectedYearId ?? undefined"
+                  @select="selectYear"
+                />
+                <div
+                  v-if="totalPages > 1"
+                  class="border-line text-muted-ink mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4"
+                >
+                  <p class="hk-caption">{{ pageLabel }}</p>
+                  <div class="flex flex-wrap gap-2">
+                    <HkButton
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      :disabled="filters.page <= 1"
+                      @click="changePage(filters.page - 1)"
+                    >
+                      Назад
+                    </HkButton>
+                    <HkButton
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      :disabled="filters.page >= Math.max(1, totalPages)"
+                      @click="changePage(filters.page + 1)"
+                    >
+                      Вперёд
+                    </HkButton>
+                  </div>
                 </div>
               </div>
-            </div>
-          </template>
+            </template>
+          </HkLoadingRegion>
         </div>
       </section>
 
       <section aria-label="Учебный год" class="min-w-0 space-y-4">
-        <div v-if="activeLoading" aria-busy="true">
-          <HikmaLoader label="Загружаем активный учебный год…" />
-          <HkSkeleton width="12rem" height="1rem" />
-        </div>
-        <div v-else-if="activeError" class="space-y-4">
-          <HkNote tone="danger" role="alert" title="Не удалось загрузить активный учебный год">
-            <span class="hk-caption">{{ activeError }}</span>
-          </HkNote>
-          <HkButton type="button" variant="secondary" @click="activeQuery.refetch()">
-            Повторить
-          </HkButton>
-        </div>
-        <div
-          v-else-if="activeYear"
-          class="hk-caption text-muted-ink flex flex-wrap items-center gap-2"
-        >
-          <span>Активный учебный год</span>
-          <span
-            v-if="activeYear.id === selectedYearId"
-            class="text-heading font-medium wrap-anywhere"
-            >{{ activeYear.name }}</span
-          >
-          <button
-            v-else
-            type="button"
-            class="text-link cursor-pointer underline underline-offset-4 wrap-anywhere"
-            @click="selectYear(activeYear)"
-          >
-            {{ activeYear.name }} →
-          </button>
-        </div>
-        <HkNote v-else tone="note" title="Активный учебный год не выбран">
-          <span class="hk-caption">
-            {{
-              canManage
-                ? 'Создайте учебный год и активируйте его, чтобы семестры считались текущими.'
-                : 'Администратор ещё не активировал учебный год.'
-            }}
-          </span>
-        </HkNote>
-
-        <AcademicYearDetailSkeleton v-if="yearLoading" />
-        <div
-          v-else-if="selectedYearError"
-          class="bg-surface border-line rounded-panel space-y-4 border p-5"
-        >
-          <HkNote tone="danger" role="alert" title="Не удалось загрузить учебный год">
-            <span class="hk-caption">{{ selectedYearError }}</span>
-          </HkNote>
-          <div class="flex flex-wrap gap-2">
-            <HkButton type="button" variant="secondary" @click="selectedYearQuery.refetch()">
+        <HkLoadingRegion :pending="activeLoading">
+          <template #loading>
+            <div role="status" class="flex h-5 items-center">
+              <span class="sr-only">Загружаем активный учебный год…</span>
+              <HkSkeleton width="12rem" height="0.8125rem" />
+            </div>
+          </template>
+          <div v-if="activeError" class="space-y-4">
+            <HkNote tone="danger" role="alert" title="Не удалось загрузить активный учебный год">
+              <span class="hk-caption">{{ activeError }}</span>
+            </HkNote>
+            <HkButton type="button" variant="secondary" @click="activeQuery.refetch()">
               Повторить
             </HkButton>
-            <HkButton type="button" variant="ghost" @click="clearYear">
-              Выбрать другой год
-            </HkButton>
           </div>
-        </div>
-        <div
-          v-else-if="selectedYear"
-          class="bg-surface border-line rounded-panel space-y-6 border p-5"
-        >
-          <header class="flex flex-wrap items-start justify-between gap-4">
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 id="year-detail-title" class="hk-section text-heading wrap-anywhere">
-                  {{ selectedYear.name }}
-                </h2>
-                <HkBadge
-                  :label="yearStatusLabels[selectedYear.status]"
-                  :tone="yearStatusTones[selectedYear.status]"
-                />
-              </div>
-              <p class="hk-caption text-muted-ink mt-1">
-                {{ formatDate(selectedYear.startDate) }} — {{ formatDate(selectedYear.endDate) }}
-              </p>
-            </div>
-            <div v-if="canManage && selectedYear.status !== 'CLOSED'" class="flex flex-wrap gap-2">
-              <HkButton
-                v-if="selectedYear.status === 'PLANNED' || selectedYear.status === 'ACTIVE'"
-                type="button"
-                size="sm"
-                variant="secondary"
-                @click="openEditYear(selectedYear)"
-              >
-                {{ selectedYear.status === 'ACTIVE' ? 'Переименовать' : 'Редактировать' }}
-              </HkButton>
-              <HkButton
-                v-if="
-                  selectedYear.status === 'PLANNED' && !activeYear && !activeLoading && !activeError
-                "
-                type="button"
-                size="sm"
-                @click="openStatus({ kind: 'activate-year', year: selectedYear })"
-              >
-                Активировать
-              </HkButton>
-              <HkButton
-                v-if="selectedYear.status === 'ACTIVE'"
-                type="button"
-                size="sm"
-                variant="danger"
-                @click="openStatus({ kind: 'close-year', year: selectedYear })"
-              >
-                Закрыть год
-              </HkButton>
-            </div>
-          </header>
-
-          <HkNote v-if="selectedYear.status === 'CLOSED'" tone="note">
-            Учебный год закрыт. Календарь доступен только для просмотра.
-          </HkNote>
-
-          <AcademicYearTimeline
-            v-if="terms.length && !termsError"
-            :year="selectedYear"
-            :terms="terms"
-          />
-          <section aria-labelledby="terms-title" class="space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <h3 id="terms-title" class="hk-section text-heading">Семестры</h3>
-              <HkButton
-                v-if="canManage && selectedYear.status !== 'CLOSED'"
-                type="button"
-                size="sm"
-                :variant="
-                  selectedYear.status === 'PLANNED' && !activeYear ? 'secondary' : 'primary'
-                "
-                :disabled="termsLoading || !!termsError"
-                @click="openCreateTerm"
-              >
-                <template #leading><Plus /></template>
-                Добавить семестр
-              </HkButton>
-            </div>
-
-            <AcademicTermsSkeleton v-if="termsLoading" />
-            <div v-else-if="termsError" class="space-y-4">
-              <HkNote tone="danger" role="alert" title="Не удалось загрузить семестры">
-                <span class="hk-caption">{{ termsError }}</span>
-              </HkNote>
-              <HkButton type="button" variant="secondary" @click="termsQuery.refetch()">
-                Повторить
-              </HkButton>
-            </div>
-            <div v-else-if="!terms.length" class="space-y-4">
-              <HikmaEmptyState subject="terms" title="Семестров пока нет">
-                {{
-                  selectedYear.status === 'CLOSED'
-                    ? 'В этом году нет семестров.'
-                    : canManage
-                      ? 'Добавьте семестр в пределах учебного года.'
-                      : 'Администратор ещё не добавил семестры.'
-                }}
-              </HikmaEmptyState>
-            </div>
-            <div v-else :aria-busy="termsFetching">
-              <AcademicTermList
-                :terms="terms"
-                :can-manage="canManage"
-                :year-closed="selectedYear.status === 'CLOSED'"
-                @edit="openEditTerm"
-                @close="openStatus({ kind: 'close-term', term: $event })"
-                @reopen="openStatus({ kind: 'reopen-term', term: $event })"
-              />
-            </div>
-          </section>
           <div
-            v-if="canManage && selectedYear.status === 'PLANNED' && activeYear"
-            class="border-line text-muted-ink hk-caption border-t pt-4"
+            v-else-if="activeYear"
+            class="hk-caption text-muted-ink flex flex-wrap items-center gap-2"
           >
-            Чтобы активировать {{ selectedYear.name }}, сначала закройте текущий учебный год.
+            <span>Активный учебный год</span>
+            <span
+              v-if="activeYear.id === selectedYearId"
+              class="text-heading font-medium wrap-anywhere"
+              >{{ activeYear.name }}</span
+            >
             <button
+              v-else
               type="button"
-              class="text-link mt-2 block cursor-pointer font-medium underline underline-offset-4 wrap-anywhere"
+              class="text-link cursor-pointer underline underline-offset-4 wrap-anywhere"
               @click="selectYear(activeYear)"
             >
-              Перейти к {{ activeYear.name }} →
+              {{ activeYear.name }} →
             </button>
           </div>
-        </div>
-        <div v-else class="bg-surface border-line rounded-panel border p-5">
-          <HkNote tone="note" title="Учебный год не выбран">
+          <HkNote v-else tone="note" title="Активный учебный год не выбран">
             <span class="hk-caption">
-              Выберите учебный год из списка, чтобы посмотреть семестры.
+              {{
+                canManage
+                  ? 'Создайте учебный год и активируйте его, чтобы семестры считались текущими.'
+                  : 'Администратор ещё не активировал учебный год.'
+              }}
             </span>
           </HkNote>
-        </div>
+        </HkLoadingRegion>
+        <HkLoadingRegion :pending="yearLoading">
+          <template #loading><AcademicYearDetailSkeleton /></template>
+          <div
+            v-if="selectedYearError"
+            class="bg-surface border-line rounded-panel space-y-4 border p-5"
+          >
+            <HkNote tone="danger" role="alert" title="Не удалось загрузить учебный год">
+              <span class="hk-caption">{{ selectedYearError }}</span>
+            </HkNote>
+            <div class="flex flex-wrap gap-2">
+              <HkButton type="button" variant="secondary" @click="selectedYearQuery.refetch()">
+                Повторить
+              </HkButton>
+              <HkButton type="button" variant="ghost" @click="clearYear">
+                Выбрать другой год
+              </HkButton>
+            </div>
+          </div>
+          <div
+            v-else-if="selectedYear"
+            class="bg-surface border-line rounded-panel space-y-6 border p-5"
+          >
+            <header class="flex flex-wrap items-start justify-between gap-4">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 id="year-detail-title" class="hk-section text-heading wrap-anywhere">
+                    {{ selectedYear.name }}
+                  </h2>
+                  <HkBadge
+                    :label="yearStatusLabels[selectedYear.status]"
+                    :tone="yearStatusTones[selectedYear.status]"
+                  />
+                </div>
+                <p class="hk-caption text-muted-ink mt-1">
+                  {{ formatDate(selectedYear.startDate) }} — {{ formatDate(selectedYear.endDate) }}
+                </p>
+              </div>
+              <div
+                v-if="canManage && selectedYear.status !== 'CLOSED'"
+                class="flex flex-wrap gap-2"
+              >
+                <HkButton
+                  v-if="selectedYear.status === 'PLANNED' || selectedYear.status === 'ACTIVE'"
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  @click="openEditYear(selectedYear)"
+                >
+                  {{ selectedYear.status === 'ACTIVE' ? 'Переименовать' : 'Редактировать' }}
+                </HkButton>
+                <HkButton
+                  v-if="
+                    selectedYear.status === 'PLANNED' &&
+                    !activeYear &&
+                    !activeLoading &&
+                    !activeError
+                  "
+                  type="button"
+                  size="sm"
+                  @click="openStatus({ kind: 'activate-year', year: selectedYear })"
+                >
+                  Активировать
+                </HkButton>
+                <HkButton
+                  v-if="selectedYear.status === 'ACTIVE'"
+                  type="button"
+                  size="sm"
+                  variant="danger"
+                  @click="openStatus({ kind: 'close-year', year: selectedYear })"
+                >
+                  Закрыть год
+                </HkButton>
+              </div>
+            </header>
+
+            <HkNote v-if="selectedYear.status === 'CLOSED'" tone="note">
+              Учебный год закрыт. Календарь доступен только для просмотра.
+            </HkNote>
+
+            <AcademicYearTimeline
+              v-if="terms.length && !termsError"
+              :year="selectedYear"
+              :terms="terms"
+            />
+            <section aria-labelledby="terms-title" class="space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <h3 id="terms-title" class="hk-section text-heading">Семестры</h3>
+                <HkButton
+                  v-if="canManage && selectedYear.status !== 'CLOSED'"
+                  type="button"
+                  size="sm"
+                  :variant="
+                    selectedYear.status === 'PLANNED' && !activeYear ? 'secondary' : 'primary'
+                  "
+                  :disabled="termsLoading || !!termsError"
+                  @click="openCreateTerm"
+                >
+                  <template #leading><Plus /></template>
+                  Добавить семестр
+                </HkButton>
+              </div>
+
+              <HkLoadingRegion :pending="termsLoading">
+                <template #loading><AcademicTermsSkeleton /></template>
+                <div v-if="termsError" class="space-y-4">
+                  <HkNote tone="danger" role="alert" title="Не удалось загрузить семестры">
+                    <span class="hk-caption">{{ termsError }}</span>
+                  </HkNote>
+                  <HkButton type="button" variant="secondary" @click="termsQuery.refetch()">
+                    Повторить
+                  </HkButton>
+                </div>
+                <div v-else-if="!terms.length" class="space-y-4">
+                  <HikmaEmptyState subject="terms" title="Семестров пока нет">
+                    {{
+                      selectedYear.status === 'CLOSED'
+                        ? 'В этом году нет семестров.'
+                        : canManage
+                          ? 'Добавьте семестр в пределах учебного года.'
+                          : 'Администратор ещё не добавил семестры.'
+                    }}
+                  </HikmaEmptyState>
+                </div>
+                <div v-else :aria-busy="termsFetching">
+                  <AcademicTermList
+                    :terms="terms"
+                    :can-manage="canManage"
+                    :year-closed="selectedYear.status === 'CLOSED'"
+                    @edit="openEditTerm"
+                    @close="openStatus({ kind: 'close-term', term: $event })"
+                    @reopen="openStatus({ kind: 'reopen-term', term: $event })"
+                  />
+                </div>
+              </HkLoadingRegion>
+            </section>
+            <div
+              v-if="canManage && selectedYear.status === 'PLANNED' && activeYear"
+              class="border-line text-muted-ink hk-caption border-t pt-4"
+            >
+              Чтобы активировать {{ selectedYear.name }}, сначала закройте текущий учебный год.
+              <button
+                type="button"
+                class="text-link mt-2 block cursor-pointer font-medium underline underline-offset-4 wrap-anywhere"
+                @click="selectYear(activeYear)"
+              >
+                Перейти к {{ activeYear.name }} →
+              </button>
+            </div>
+          </div>
+          <div v-else class="bg-surface border-line rounded-panel border p-5">
+            <HkNote tone="note" title="Учебный год не выбран">
+              <span class="hk-caption">
+                Выберите учебный год из списка, чтобы посмотреть семестры.
+              </span>
+            </HkNote>
+          </div>
+        </HkLoadingRegion>
       </section>
     </div>
 

@@ -10,6 +10,7 @@ import { HkNote } from '@/shared/ui/note'
 import { HkSelect } from '@/shared/ui/select'
 
 const props = defineProps<{
+  sourceLabel: string
   studentName: string
   saving?: boolean
   error?: string
@@ -40,21 +41,21 @@ function submit() {
 <template>
   <HkDialog
     v-model:open="open"
-    title="Закрыть период обучения?"
-    :description="`Период студента ${studentName} завершится сейчас. История сохранится, отменить закрытие нельзя.`"
+    title="Завершить обучение в группе?"
+    :description="`${studentName} · ${sourceLabel}. Обучение в этой группе завершится сейчас. Другие группы и история сохранятся. Отменить действие нельзя.`"
   >
     <form class="space-y-5" novalidate @submit.prevent="submit">
       <HkNote v-if="error" tone="danger" role="alert">
         <span class="hk-caption">{{ error }}</span>
       </HkNote>
-      <HkFormField label="Статус закрытия" :error="statusError" required>
+      <HkFormField label="Причина завершения" :error="statusError" required>
         <HkSelect v-model="status" :options="options" :disabled="saving" :invalid="!!statusError" />
       </HkFormField>
       <div class="flex flex-wrap justify-end gap-3 pt-2">
         <HkButton type="button" variant="ghost" :disabled="saving" @click="open = false">
           Отмена
         </HkButton>
-        <HkButton type="submit" variant="danger" :loading="saving">Закрыть период</HkButton>
+        <HkButton type="submit" variant="danger" :loading="saving">Завершить обучение</HkButton>
       </div>
     </form>
   </HkDialog>

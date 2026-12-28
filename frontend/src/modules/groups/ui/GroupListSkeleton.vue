@@ -6,38 +6,39 @@ withDefaults(defineProps<{ rows?: number }>(), { rows: 6 })
 </script>
 
 <template>
-  <div class="space-y-4" aria-busy="true">
-    <HikmaLoader label="Загружаем группы…" />
+  <div class="relative" aria-busy="true">
+    <HikmaLoader overlay label="Загружаем группы…" />
     <div aria-hidden="true" class="overflow-x-auto">
-      <table class="group-skeleton hk-table w-full text-left">
+      <table class="group-skeleton hk-table w-full table-fixed [overflow-wrap:anywhere] text-left">
         <thead class="text-muted-ink">
           <tr class="border-line border-b">
-            <th scope="col" class="py-3 pr-4 font-medium">Группа</th>
-            <th scope="col" class="py-3 pr-4 font-medium">Код</th>
-            <th scope="col" class="py-3 pr-4 font-medium">Год поступления</th>
-            <th scope="col" class="py-3 pr-4 font-medium">Текущий годовой состав</th>
+            <th scope="col" class="py-3 pr-4 font-medium w-[28%]">Группа</th>
+            <th scope="col" class="py-3 pr-4 font-medium w-[20%]">Год поступления</th>
+            <th scope="col" class="py-3 pr-4 font-medium w-[28%]">Текущий учебный год</th>
             <th scope="col" class="py-3 pr-4 font-medium">Статус</th>
             <th scope="col" class="w-14 py-3"><span class="sr-only">Действия</span></th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="row in rows" :key="row" class="border-line border-b align-top last:border-b-0">
-            <td class="py-4 pr-4">
+          <tr
+            v-for="row in rows"
+            :key="row"
+            class="border-line border-b align-middle last:border-b-0"
+          >
+            <td class="py-3 pr-4">
               <HkSkeleton width="68%" height="0.875rem" />
+              <HkSkeleton class="mt-2" width="56%" height="0.8125rem" />
             </td>
-            <td class="py-4 pr-4">
-              <HkSkeleton width="56%" height="0.8125rem" />
-            </td>
-            <td class="py-4 pr-4">
+            <td class="py-3 pr-4">
               <HkSkeleton width="42%" height="0.8125rem" />
             </td>
-            <td class="py-4 pr-4">
+            <td class="py-3 pr-4">
               <HkSkeleton width="76%" height="0.8125rem" />
             </td>
-            <td class="py-4 pr-4">
+            <td class="py-3 pr-4">
               <HkSkeleton width="5.25rem" height="1.75rem" />
             </td>
-            <td class="py-4">
+            <td class="py-3">
               <div class="ml-auto w-10">
                 <HkSkeleton height="2.5rem" />
               </div>
@@ -75,7 +76,7 @@ withDefaults(defineProps<{ rows?: number }>(), { rows: 6 })
   .group-skeleton td:first-child {
     grid-column: 1/2;
   }
-  .group-skeleton td:last-child {
+  .group-skeleton td:last-child:has(.ml-auto) {
     grid-column: 2/3;
     grid-row: 1/2;
   }

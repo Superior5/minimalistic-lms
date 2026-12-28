@@ -28,6 +28,7 @@ import { HkButton } from '@/shared/ui/button'
 import { HkFormField } from '@/shared/ui/form-field'
 import { HkInput } from '@/shared/ui/input'
 import { HkNote } from '@/shared/ui/note'
+import { HkLoadingRegion } from '@/shared/ui/loading-region'
 import { HkSelect } from '@/shared/ui/select'
 
 const props = defineProps<{
@@ -357,60 +358,63 @@ async function confirmCurrent() {
       <span class="hk-caption">{{ actionError }}</span>
     </HkNote>
 
-    <TeacherListSkeleton v-if="listLoading" />
-    <div v-else-if="isError" class="space-y-4">
-      <HkNote tone="danger" role="alert" title="Не удалось загрузить преподавателей">
-        <span class="hk-caption">{{ listError }}</span>
-      </HkNote>
-      <HkButton type="button" variant="secondary" @click="refetch()">Повторить</HkButton>
-    </div>
-    <template v-else>
-      <div v-if="!teachers.length" class="space-y-4">
-        <HikmaEmptyState subject="teachers" title="Преподаватели не найдены">
-          {{
-            hasFilters ? 'Измените запрос или сбросьте фильтры.' : 'Добавьте первого преподавателя.'
-          }}
-        </HikmaEmptyState>
-        <HkButton v-if="hasFilters" type="button" variant="secondary" @click="resetFilters">
-          Сбросить фильтры
-        </HkButton>
+    <HkLoadingRegion :pending="listLoading">
+      <template #loading><TeacherListSkeleton /></template>
+      <div v-if="isError" class="space-y-4">
+        <HkNote tone="danger" role="alert" title="Не удалось загрузить преподавателей">
+          <span class="hk-caption">{{ listError }}</span>
+        </HkNote>
+        <HkButton type="button" variant="secondary" @click="refetch()">Повторить</HkButton>
       </div>
-      <div v-else :aria-busy="isFetching">
-        <TeacherTable
-          :teachers="teachers"
-          :current-user-id="currentUserId"
-          @edit="openEdit"
-          @reset="openConfirm('reset', $event)"
-          @status="handleStatus"
-        />
-        <div
-          class="border-line text-muted-ink mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4"
-        >
-          <p class="hk-caption">{{ pageLabel }}</p>
-          <div class="flex flex-wrap gap-2">
-            <HkButton
-              type="button"
-              variant="secondary"
-              size="sm"
-              :disabled="filters.page <= 1"
-              @click="changePage(filters.page - 1)"
-            >
-              Назад
-            </HkButton>
-            <HkButton
-              type="button"
-              variant="secondary"
-              size="sm"
-              :disabled="filters.page >= Math.max(1, totalPages)"
-              @click="changePage(filters.page + 1)"
-            >
-              Вперёд
-            </HkButton>
+      <template v-else>
+        <div v-if="!teachers.length" class="space-y-4">
+          <HikmaEmptyState subject="teachers" title="Преподаватели не найдены">
+            {{
+              hasFilters
+                ? 'Измените запрос или сбросьте фильтры.'
+                : 'Добавьте первого преподавателя.'
+            }}
+          </HikmaEmptyState>
+          <HkButton v-if="hasFilters" type="button" variant="secondary" @click="resetFilters">
+            Сбросить фильтры
+          </HkButton>
+        </div>
+        <div v-else :aria-busy="isFetching">
+          <TeacherTable
+            :teachers="teachers"
+            :current-user-id="currentUserId"
+            @edit="openEdit"
+            @reset="openConfirm('reset', $event)"
+            @status="handleStatus"
+          />
+          <div
+            class="border-line text-muted-ink mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4"
+          >
+            <p class="hk-caption">{{ pageLabel }}</p>
+            <div class="flex flex-wrap gap-2">
+              <HkButton
+                type="button"
+                variant="secondary"
+                size="sm"
+                :disabled="filters.page <= 1"
+                @click="changePage(filters.page - 1)"
+              >
+                Назад
+              </HkButton>
+              <HkButton
+                type="button"
+                variant="secondary"
+                size="sm"
+                :disabled="filters.page >= Math.max(1, totalPages)"
+                @click="changePage(filters.page + 1)"
+              >
+                Вперёд
+              </HkButton>
+            </div>
           </div>
         </div>
-      </div>
-    </template>
-
+      </template>
+    </HkLoadingRegion>
     <TeacherFormDialog
       v-model:open="formOpen"
       :mode="formMode"

@@ -240,6 +240,7 @@ test('group directory supports search, status, year, course, pagination and deep
   )
   await expect(page.locator('table tbody tr')).toHaveCount(1)
 
+  await page.getByRole('button', { name: 'Фильтры' }).click()
   await page.getByRole('combobox', { name: 'Учебный год' }).click()
   await page.getByRole('option', { name: '2026/2027' }).click()
   await expect(page).toHaveURL(new RegExp(`academicYearId=${YEAR_ACTIVE_ID}`))
@@ -249,9 +250,9 @@ test('group directory supports search, status, year, course, pagination and deep
 
   await page.getByRole('textbox', { name: 'Курс' }).fill('2')
   await expect(page).toHaveURL(/studyYear=2/)
-  expect(api.calls.filter((call) => call.path === '/teacher/groups').at(-1)?.query.studyYear).toBe(
-    '2',
-  )
+  await expect
+    .poll(() => api.calls.filter((call) => call.path === '/teacher/groups').at(-1)?.query.studyYear)
+    .toBe('2')
 
   await page.getByRole('button', { name: 'Сбросить' }).click()
   await expect(page).toHaveURL(/\/space\/teacher\/groups$/)
@@ -360,7 +361,7 @@ test('group details support editing and archived groups stay read-only', async (
       stateView({
         id: STATE_NEXT_ID,
         academicYearId: YEAR_CLOSED_ID,
-        status: 'ARCHIVED',
+        status: 'ACTIVE',
         studyYear: 1,
         academicYear: { id: YEAR_CLOSED_ID, name: '2025/2026', status: 'CLOSED' },
       }),
@@ -381,11 +382,15 @@ test('group details support editing and archived groups stay read-only', async (
   await expect(detail.getByRole('heading', { name: 'Группа' })).toBeVisible()
   await expect(detail.getByText('ИВТ-24', { exact: true }).first()).toBeVisible()
   await expect(detail.getByText('Основная группа направления')).toBeVisible()
-  await expect(detail.getByRole('heading', { name: 'Годовые составы' })).toBeVisible()
+  await expect(detail.getByRole('heading', { name: 'Учебные годы' })).toBeVisible()
   await expect(detail.getByText('2026/2027')).toBeVisible()
   await expect(detail.getByText('2025/2026')).toBeVisible()
   await expect(detail.getByRole('button', { name: 'Изменить курс' })).toHaveCount(1)
-  await expect(detail.getByRole('button', { name: 'Архивировать' })).toHaveCount(2)
+  await expect(detail.getByRole('link', { name: 'Открыть состав' }).first()).toHaveAttribute(
+    'href',
+    new RegExp(`group=${GROUP_ID}.*state=${STATE_ACTIVE_ID}`),
+  )
+  await expect(detail.getByRole('button', { name: 'Другие действия с группой' })).toBeVisible()
 
   await detail.getByRole('button', { name: 'Редактировать' }).click()
   const form = page.getByRole('dialog')
@@ -498,7 +503,7 @@ test('teacher adds, edits and archives annual states with conflict feedback', as
 
   await page.getByRole('button', { name: 'Информатика 24', exact: true }).click()
   const detail = page.getByRole('dialog')
-  await expect(detail.getByRole('heading', { name: 'Годовые составы' })).toBeVisible()
+  await expect(detail.getByRole('heading', { name: 'Учебные годы' })).toBeVisible()
   await detail.getByRole('button', { name: 'Добавить годовой состав' }).click()
   const form = page.getByRole('dialog')
   await expect(form.getByRole('heading', { name: 'Добавить годовой состав' })).toBeVisible()
@@ -550,7 +555,8 @@ test('teacher adds, edits and archives annual states with conflict feedback', as
   const reopenedForArchive = page.getByRole('dialog')
   await expect(reopenedForArchive.getByRole('heading', { name: 'Группа' })).toBeVisible()
   const archiveCard = reopenedForArchive.locator('li', { hasText: '2027/2028' })
-  await archiveCard.getByRole('button', { name: 'Архивировать' }).click()
+  await archiveCard.getByRole('button', { name: /Действия для состава/ }).click()
+  await page.getByRole('menuitem', { name: 'Архивировать состав 2027/2028' }).click()
   const confirm = page.getByRole('dialog')
   await expect(confirm.getByRole('heading', { name: 'Архивировать годовой состав?' })).toBeVisible()
   await confirm.getByRole('button', { name: 'Архивировать' }).click()
@@ -630,4 +636,59 @@ test('groups page animates immediately and shows a list skeleton with the logo l
   await expect(page.locator('table.groups-table tbody tr')).toHaveCount(1)
   await expect(status).toHaveCount(0)
   await expect(skeleton).toHaveCount(0)
+})
+
+test('a fast response keeps the loading region steady through the handoff to the table', async ({
+  page,
+}) => {
+  const api = await seedTeacher(page)
+  registerYears(api)
+  api.on('GET', '/teacher/groups', () => ({
+    body: { items: [groupView()], page: 1, limit: 20, total: 1, totalPages: 1 },
+  }))
+  await page.goto('/space/teacher')
+  await expect(page.getByRole('heading', { name: 'Преподавание', level: 1 })).toBeVisible()
+  const handoff = page.evaluate(
+    () =>
+      new Promise<{ elapsed: number; shift: number; before: number[]; after: number[] }>(
+        (resolve) => {
+          let start: number | undefined
+          let top = 0
+          let before: number[] = []
+          const columns = (table: HTMLElement) =>
+            [...table.querySelectorAll('thead th')].map((th) =>
+              Math.round(th.getBoundingClientRect().left),
+            )
+          const observer = new MutationObserver(() => {
+            const skeleton = document.querySelector<HTMLElement>('table.group-skeleton')
+            if (skeleton && start === undefined) {
+              start = performance.now()
+              before = columns(skeleton)
+              top =
+                skeleton.getBoundingClientRect().top -
+                document.querySelector('main h1')!.getBoundingClientRect().top
+            }
+            const table = document.querySelector<HTMLElement>('table.groups-table')
+            if (!table) return
+            observer.disconnect()
+            const current =
+              table.getBoundingClientRect().top -
+              document.querySelector('main h1')!.getBoundingClientRect().top
+            resolve({
+              elapsed: start === undefined ? 0 : performance.now() - start,
+              shift: Math.abs(top - current),
+              before,
+              after: columns(table),
+            })
+          })
+          observer.observe(document.querySelector('main')!, { subtree: true, childList: true })
+        },
+      ),
+  )
+  await page.locator('aside').getByRole('link', { name: 'Группы' }).click()
+  const result = await handoff
+  expect(result.elapsed).toBeGreaterThanOrEqual(350)
+  expect(result.shift).toBeLessThan(2)
+  expect(result.after).toEqual(result.before)
+  await expect(page.getByRole('button', { name: 'Информатика 24', exact: true })).toBeVisible()
 })

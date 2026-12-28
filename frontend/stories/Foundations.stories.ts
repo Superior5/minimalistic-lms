@@ -1,3 +1,4 @@
+import SpaceIconsGallery from './SpaceIconsGallery.vue'
 import BloomGallery from './BloomGallery.vue'
 import HikmaBand from '@/shared/brand/HikmaBand.vue'
 import HikmaOrnament from '@/shared/brand/HikmaOrnament.vue'
@@ -26,3 +27,4 @@ export const Ornaments: StoryObj = {
   }),
 }
 export const Blooms: StoryObj = { name: 'Распускание виньеток', render: () => BloomGallery }
+export const SpaceIcons: StoryObj = { name: 'Значки разделов', render: () => SpaceIconsGallery }

@@ -1,21 +1,8 @@
 <script setup lang="ts">
 import { computed, provide, ref, inject, onMounted } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
-import {
-  BookOpen,
-  CalendarDays,
-  ChevronDown,
-  CircleUserRound,
-  ClipboardList,
-  GraduationCap,
-  LayoutGrid,
-  Menu,
-  Moon,
-  Sun,
-  Settings,
-  Users,
-  UsersRound,
-} from 'lucide-vue-next'
+import { ChevronDown, CircleUserRound, Menu, Moon, Sun } from 'lucide-vue-next'
+import SpaceNavIcon from './SpaceNavIcon.vue'
 import { useAuth } from '@/modules/auth'
 import {
   roleLabels,
@@ -46,15 +33,6 @@ provide(ornamentKey, settings.state)
 const blooms = inject(bloomKey)
 onMounted(() => blooms?.open(settings.state.motion && !document.hidden))
 const mobileOpen = ref(false)
-
-const icons = {
-  teachers: GraduationCap,
-  academic: CalendarDays,
-  students: UsersRound,
-  groups: Users,
-  memberships: ClipboardList,
-  learning: BookOpen,
-} as const
 
 const accountItems = [{ id: 'logout', label: 'Выйти', danger: true }] as const
 const roles = computed(() => state.user?.roles ?? [])
@@ -171,7 +149,7 @@ function enterChild(element: Element, done: () => void) {
                   :aria-current="route.name === activeWorkspace.name ? 'page' : undefined"
                   @click="closeMobile"
                 >
-                  <LayoutGrid :size="18" aria-hidden="true" />
+                  <SpaceNavIcon name="overview" :motion="motionEnabled" />
                   <span class="min-w-0 flex-1">Обзор</span>
                 </RouterLink>
                 <RouterLink
@@ -183,11 +161,7 @@ function enterChild(element: Element, done: () => void) {
                   :aria-current="route.name === section.name ? 'page' : undefined"
                   @click="closeMobile"
                 >
-                  <component
-                    :is="icons[section.id as keyof typeof icons]"
-                    :size="18"
-                    aria-hidden="true"
-                  />
+                  <SpaceNavIcon :name="section.id" :motion="motionEnabled" />
                   <span class="min-w-0 flex-1">{{ section.label }}</span>
                   <HkBadge v-if="section.comingSoon" label="Скоро" />
                 </RouterLink>
@@ -198,7 +172,7 @@ function enterChild(element: Element, done: () => void) {
                   active-class="is-current"
                   class="space-nav-link"
                   @click="closeMobile"
-                  ><Settings :size="18" aria-hidden="true" />Настройки</RouterLink
+                  ><SpaceNavIcon name="settings" :motion="motionEnabled" />Настройки</RouterLink
                 >
                 <p class="hk-table font-medium text-heading">{{ fullName }}</p>
                 <p class="hk-caption text-muted-ink">{{ state.user?.email }}</p>
@@ -261,7 +235,7 @@ function enterChild(element: Element, done: () => void) {
             :class="{ 'is-current': route.name === activeWorkspace.name }"
             :aria-current="route.name === activeWorkspace.name ? 'page' : undefined"
           >
-            <LayoutGrid :size="18" aria-hidden="true" />
+            <SpaceNavIcon name="overview" :motion="motionEnabled" />
             <span class="min-w-0 flex-1">Обзор</span>
           </RouterLink>
           <RouterLink
@@ -272,11 +246,7 @@ function enterChild(element: Element, done: () => void) {
             :class="{ 'is-current': route.name === section.name }"
             :aria-current="route.name === section.name ? 'page' : undefined"
           >
-            <component
-              :is="icons[section.id as keyof typeof icons]"
-              :size="18"
-              aria-hidden="true"
-            />
+            <SpaceNavIcon :name="section.id" :motion="motionEnabled" />
             <span class="min-w-0 flex-1">{{ section.label }}</span>
             <HkBadge v-if="section.comingSoon" label="Скоро" />
           </RouterLink>
@@ -288,7 +258,7 @@ function enterChild(element: Element, done: () => void) {
             active-class="is-current"
             class="space-nav-link"
             @click="closeMobile"
-            ><Settings :size="18" aria-hidden="true" />Настройки</RouterLink
+            ><SpaceNavIcon name="settings" :motion="motionEnabled" />Настройки</RouterLink
           >
           <p class="hk-table font-medium text-heading">{{ fullName }}</p>
           <p class="hk-caption text-muted-ink">{{ state.user?.email }}</p>

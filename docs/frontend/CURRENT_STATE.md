@@ -13,6 +13,31 @@ Management and F6.2 Memberships are implemented; the
 [ADR-012](../decisions/ADR-012-authenticated-api-client-for-domain-modules.md) and
 [ADR-015](../decisions/ADR-015-frontend-academic-calendar-scope.md).
 
+## Loading feedback
+
+[Loading regions](design-system/motion.md#loading-regions) smooth the transition from
+initial request placeholders to results in directories, calendar, membership screens,
+dialogs and session checks. The minimum visible time applies to mounted placeholders.
+Cached content and query execution remain independent of it.
+
+## Workspace navigation
+
+The sidebar and mobile menu share eight [custom animated icons](design-system/motion.md#workspace-navigation-icons) across all roles. The header controls retain their existing icons.
+
+## F6–F6.2 usability updates
+
+The group list, each year in group details and each student history record link to the
+corresponding roster. The membership section remains available in the sidebar. Directories
+combine identity and contact information, expose counts, hide single-page pagination and
+keep secondary filters in disclosures. Account access is independent of study status.
+An uncopied temporary password prompts before dismissal via Escape, backdrop or close icon.
+The explicit Done action also supports manual copying.
+
+Enrollment defaults to an existing account. Switching to account creation retains the
+email and clears obsolete validation and server errors. Rollover starts with no selection,
+supports explicit batches of up to 500 and lists names for confirmation. A refreshed
+preview never adds students to the teacher's selection.
+
 ## Implemented
 
 | Stage | Available in this checkout                                                                                                                                                                                                                                                                                                                                                                             |
@@ -29,7 +54,7 @@ Management and F6.2 Memberships are implemented; the
 | F4    | Teachers Management at `/space/admin/teachers`: route-backed search/status filters and pagination, responsive table, create/edit dialogs with validation, block/reactivate and reset confirmation dialogs, one-time temporary-password modal with copy, layout-matching list skeleton with animated logo loader, error/loading/empty states and centralized authenticated API client.                  |
 | F5    | Academic Structure at `/space/admin/academic` and `/space/teacher/academic`: master-detail calendar with route-backed `status`, `page` and `year` parameters, compact active-year link, responsive year chooser, proportional term timeline, editable next-year draft, overlap feedback, layout-matching year and term skeletons, year create/edit/activate/close, term create/edit/close with optional reason and reopen with mandatory reason, blocking-offering feedback from Stage 4 conflicts, Russian date formatting and read-only teaching workspace even for multi-role ADMIN+TEACHER accounts. Adds the reusable 17th Hikma UI family `HkDatePicker` with Russian `дд.мм.гггг` display, ISO model, min/max bounds, keyboard navigation and touch targets. See [ADR-015](../decisions/ADR-015-frontend-academic-calendar-scope.md). |
 | F6    | Students Management at `/space/admin/students` and `/space/teacher/students`: ADMIN global student directory with route-backed `page`, `search` and `isActive` filters, create without enrollment, edit profile, block/reactivate, reset password with one-time password modal, and profile details dialog with actions. TEACHER read-only directory of own-group students with route-backed account, group, academic year and membership-status filters, plus a details dialog with scoped membership history filters and pagination. Layout-matching student skeleton, empty/error/loading states, localized stable-code messages and no enrollment/transfer actions (deferred to F6.2). |
-| F6.1  | Groups Management at `/space/teacher/groups`: route-backed `page`, `search`, `status`, `academicYearId` and `studyYear` filters, responsive group table with current annual state, create group together with its first annual state, edit active group, archive with confirmation, details dialog with calendar-ordered annual states history, add annual state with manual study year, edit study year before memberships exist, and archive an annual state when no open memberships remain. Archived groups and states stay read-only; conflicts use stable server codes. Uses the shared academic-year lookup, `HkNote` and existing Hikma UI only, plus a dedicated group list skeleton. |
+| F6.1  | Groups Management at `/space/teacher/groups`: route-backed `page`, `search`, `status`, `academicYearId` and `studyYear` filters, responsive group table with current annual state, create group together with its first annual state, edit active group, archive with confirmation, details dialog with current-year-first annual state history, add annual state with manual study year, edit study year before memberships exist, and archive an annual state when no open memberships remain. Archived groups and states stay read-only; conflicts use stable server codes. Uses the shared academic-year lookup, `HkNote` and existing Hikma UI only, plus a dedicated group list skeleton. |
 | F6.2  | Memberships at `/space/teacher/memberships`: route-backed group and annual-state context (`group`, `state`, `panel`, `target`, `search`, `status`, `page`) with automatic canonical defaults, roster search/status/pagination, enrollment dialog with explicit `CREATE_NEW` and `EXISTING` modes (one-time temporary password only for a new account), membership details dialog, close and restore confirmations, transfer dialog limited to active own groups in the same open academic year, and a route-backed `?panel=rollover` panel with target state selection, preview summary and blocking reasons, eligible candidate selection, execution confirmation, conflict details and preview refresh. Archived/inactive contexts keep closing available while disabling enrollment, transfer and restore. All mutations invalidate `['memberships']` and student caches. |
 
 Use the [public Storybook](https://hikma-storybook.opendeploy.ru/) as an additional
@@ -72,8 +97,8 @@ No visual baselines exist. Creating or updating them requires explicit approval.
   the details dialog; the directory filters remain route-backed. The contract has no admin
   student membership-history operation, so the ADMIN details dialog shows profile metadata
   and account state only.
-- F6.1 group details and its create/edit/archive flows are modal dialogs; only the group
-  directory filters are route-backed. Archiving a group or an annual state is irreversible
+- F6.1 group details and create/edit/archive flows use dialogs. The groups page consumes
+  a one-time `group` query parameter to open details and retains directory filters. Archiving a group or an annual state is irreversible
   through the UI because the backend has no restore operation. Annual-state editing and
   archiving surface membership constraints from the server.
 - F6.2 enroll, close, transfer and restore operations use dialogs, while rollover uses a

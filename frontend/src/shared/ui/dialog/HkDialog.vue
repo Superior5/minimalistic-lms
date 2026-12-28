@@ -10,9 +10,10 @@ import {
   DialogClose,
 } from 'reka-ui'
 import { X } from 'lucide-vue-next'
+import { HkLoadingRegion } from '../loading-region'
 import { HkIconButton } from '../icon-button'
 import { usePortalTheme } from '../portal'
-defineProps<{ title: string; description?: string }>()
+defineProps<{ title: string; description?: string; pending?: boolean }>()
 const open = defineModel<boolean>('open', { default: false })
 const { anchor, theme } = usePortalTheme()
 </script>
@@ -33,10 +34,23 @@ const { anchor, theme } = usePortalTheme()
             description
           }}</DialogDescription>
         </header>
-        <slot />
-        <footer v-if="$slots.actions" class="flex flex-wrap gap-3 justify-end">
-          <slot name="actions" />
-        </footer>
+        <HkLoadingRegion v-if="$slots.loading" :pending="!!pending" class="space-y-6">
+          <template #loading>
+            <div class="grid min-h-[min(16rem,35dvh)] place-items-center">
+              <slot name="loading" />
+            </div>
+          </template>
+          <slot />
+          <footer v-if="$slots.actions" class="flex flex-wrap gap-3 justify-end">
+            <slot name="actions" />
+          </footer>
+        </HkLoadingRegion>
+        <template v-else>
+          <slot />
+          <footer v-if="$slots.actions" class="flex flex-wrap gap-3 justify-end">
+            <slot name="actions" />
+          </footer>
+        </template>
         <DialogClose as-child
           ><HkIconButton class="close" label="Закрыть диалог"><X /></HkIconButton
         ></DialogClose>

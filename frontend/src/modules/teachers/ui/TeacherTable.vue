@@ -43,7 +43,7 @@ function selectAction(teacher: TeacherView, id: string) {
 
 <template>
   <div class="overflow-x-auto">
-    <table class="teachers-table hk-table w-full text-left">
+    <table class="teachers-table hk-table w-full table-fixed [overflow-wrap:anywhere] text-left">
       <caption class="sr-only">
         Преподаватели
       </caption>

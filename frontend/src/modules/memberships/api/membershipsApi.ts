@@ -140,19 +140,28 @@ export function createMembershipsApi(api: AuthenticatedApi) {
     async ownedGroups(): Promise<GroupView[]> {
       const statuses: readonly GroupStatus[] = ['ACTIVE', 'ARCHIVED', 'GRADUATED']
       const pages = await Promise.all(
-        statuses.map((status) =>
-          api.request(({ client, headers, signal }) =>
-            client.GET('/teacher/groups', {
-              params: { query: { page: 1, limit: 100, status } },
-              headers,
-              signal,
-            }),
-          ),
-        ),
+        statuses.map(async (status) => {
+          const items: GroupView[] = []
+          let page = 1
+          let totalPages = 1
+          do {
+            const result = await api.request(({ client, headers, signal }) =>
+              client.GET('/teacher/groups', {
+                params: { query: { page, limit: 100, status } },
+                headers,
+                signal,
+              }),
+            )
+            items.push(...result.items)
+            totalPages = result.totalPages
+            page++
+          } while (page <= totalPages)
+          return items
+        }),
       )
       const groups = new Map<string, GroupView>()
       for (const page of pages) {
-        for (const group of page.items) groups.set(group.id, group)
+        for (const group of page) groups.set(group.id, group)
       }
       return [...groups.values()].sort((left, right) => left.code.localeCompare(right.code, 'ru'))
     },

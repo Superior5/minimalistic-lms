@@ -1,3 +1,4 @@
+import { parseDuration } from './duration'
 import { prefersReducedMotion } from '@/shared/config/motion'
 
 export type PageTransitionVariant = 'rise' | 'fade' | 'none'
@@ -13,12 +14,6 @@ function forcedColorsActive(): boolean {
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(forced-colors: active)').matches
   )
-}
-
-function parseDuration(value: string, fallback: number): number {
-  const number = Number.parseFloat(value)
-  if (!Number.isFinite(number)) return fallback
-  return value.trim().endsWith('ms') ? number : number * 1000
 }
 
 export function enterPage(

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import type { GroupView, YearView } from '../api/groupsApi'
 import { yearStatusLabels } from '../model/status'
 import { validateGroupForm, type GroupFormPayload } from '../model/validation'
@@ -98,9 +98,14 @@ watch(
 const errors = computed(() => validateGroupForm(fields, { create: props.mode === 'create' }))
 const showErrors = computed(() => (submitted.value ? errors.value : {}))
 
-function submit() {
+function submit(event: SubmitEvent) {
+  const form = event.currentTarget as HTMLFormElement
   submitted.value = true
-  if (Object.keys(errors.value).length || props.saving) return
+  if (props.saving) return
+  if (Object.keys(errors.value).length) {
+    void nextTick(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
+    return
+  }
   const payload: GroupFormPayload = {
     code: fields.code.trim(),
     name: fields.name.trim(),
@@ -117,10 +122,11 @@ function submit() {
 
 <template>
   <HkDialog v-model:open="open" :title="title">
-    <form class="space-y-5" novalidate @submit.prevent="submit">
+    <form class="space-y-4" novalidate @submit.prevent="submit">
       <HkNote v-if="error" tone="danger" role="alert">
         <span class="hk-caption">{{ error }}</span>
       </HkNote>
+      <h3 v-if="mode === 'create'" class="hk-label text-heading">Данные группы</h3>
       <div class="grid gap-5 sm:grid-cols-[8rem_minmax(0,1fr)]">
         <HkFormField
           label="Код"
@@ -175,6 +181,7 @@ function submit() {
       </HkFormField>
 
       <template v-if="mode === 'create'">
+        <h3 class="hk-label text-heading border-line border-t pt-4">Первый учебный год</h3>
         <HkNote v-if="yearsError" tone="danger" role="alert">
           <div class="space-y-2">
             <span class="hk-caption">{{ yearsError }}</span>
@@ -217,7 +224,7 @@ function submit() {
           </HkFormField>
         </div>
         <p class="hk-caption text-muted-ink">
-          Группа и первый годовой состав создаются вместе. Студенты автоматически не переводятся.
+          Укажите курс вручную. После создания группы можно будет зачислить студентов.
         </p>
       </template>
 

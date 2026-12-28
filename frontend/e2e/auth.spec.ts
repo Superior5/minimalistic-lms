@@ -1298,3 +1298,39 @@ test('navigation keeps the bloom clock and hover leaves the stem fixed', async (
   await page.clock.fastForward(60000)
   await expect(divider).toHaveAttribute('data-blooming', 'true')
 })
+
+test('workspace icons respond to keyboard focus and respect motion and contrast preferences', async ({
+  page,
+}) => {
+  const api = await mockApi(page)
+  api.on('GET', '/auth/me', () => ({ body: identity({ mustChangePassword: false }) }))
+  await page.addInitScript((key) => localStorage.setItem(key, 'fixture'), TOKEN_KEY)
+  await page.goto('/space/teacher')
+  const sidebar = page.locator('aside')
+  const overview = sidebar.getByRole('link', { name: 'Обзор', exact: true })
+  const calendar = sidebar.getByRole('link', { name: 'Календарь', exact: true })
+  const date = calendar.locator('.move').first()
+  await expect(overview).toHaveAttribute('aria-current', 'page')
+  const resting = await date.evaluate((el) => getComputedStyle(el).transform)
+  await overview.focus()
+  await page.keyboard.press('Tab')
+  await expect(calendar).toBeFocused()
+  await expect(date).not.toHaveCSS('transform', resting)
+  await page.keyboard.press('Shift+Tab')
+  await expect(date).toHaveCSS('transform', resting)
+  const motion = page.locator('header').getByRole('switch', { name: 'Движение' })
+  await motion.click()
+  await calendar.hover()
+  await expect(date).toHaveCSS('transition-duration', '0s')
+  await expect(date).toHaveCSS('transform', resting)
+  await motion.click()
+  for (const media of [
+    { forcedColors: 'active' },
+    { forcedColors: 'none', reducedMotion: 'reduce' },
+  ] as const) {
+    await page.emulateMedia(media)
+    await calendar.hover()
+    await expect(date).toHaveCSS('transition-duration', '0s')
+    await expect(date).toHaveCSS('transform', resting)
+  }
+})

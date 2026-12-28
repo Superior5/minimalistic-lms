@@ -39,7 +39,15 @@ export function groupChoiceLabel(group: GroupView): string {
 }
 
 export function stateChoiceLabel(state: StateView): string {
-  return `${state.academicYear.name} · ${state.studyYear} курс · ${stateStatusSuffix[state.status]}`
+  const suffix =
+    state.status !== 'ACTIVE'
+      ? stateStatusSuffix[state.status]
+      : state.academicYear.status === 'PLANNED'
+        ? 'планируется'
+        : state.academicYear.status === 'CLOSED'
+          ? 'год закрыт'
+          : ''
+  return `${state.academicYear.name} · ${state.studyYear} курс${suffix ? ' · ' + suffix : ''}`
 }
 
 export function defaultStateForEntry(entry: GroupEntry): StateView | null {

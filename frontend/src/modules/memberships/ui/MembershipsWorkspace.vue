@@ -13,7 +13,6 @@ import {
 } from '../api/membershipsApi'
 import {
   canManageMemberships,
-  defaultStateForEntry,
   groupChoiceLabel,
   resolveMembershipContext,
   stateChoiceLabel,
@@ -28,16 +27,7 @@ import {
   rosterQuery as buildRosterQuery,
   type MembershipFilters,
 } from '../model/query'
-import {
-  groupStatusLabels,
-  groupStatusTones,
-  membershipStatusLabels,
-  membershipStatuses,
-  stateStatusLabels,
-  stateStatusTones,
-  yearStatusLabels,
-  yearStatusTones,
-} from '../model/status'
+import { membershipStatusLabels, membershipStatuses } from '../model/status'
 import CloseMembershipDialog from './CloseMembershipDialog.vue'
 import ConfirmDialog from './ConfirmDialog.vue'
 import EnrollmentDialog from './EnrollmentDialog.vue'
@@ -49,13 +39,12 @@ import TemporaryPasswordDialog from './TemporaryPasswordDialog.vue'
 import TransferMembershipDialog from './TransferMembershipDialog.vue'
 import HikmaEmptyState from '@/shared/brand/HikmaEmptyState.vue'
 import HikmaLoader from '@/shared/brand/HikmaLoader.vue'
-import HikmaOrnament from '@/shared/brand/HikmaOrnament.vue'
-import { HkBadge } from '@/shared/ui/badge'
 import { HkButton } from '@/shared/ui/button'
 import { HkFormField } from '@/shared/ui/form-field'
 import { HkInput } from '@/shared/ui/input'
 import { HkNote } from '@/shared/ui/note'
 import { HkSelect } from '@/shared/ui/select'
+import { HkLoadingRegion } from '@/shared/ui/loading-region'
 import { HkSkeleton } from '@/shared/ui/skeleton'
 
 const props = defineProps<{
@@ -85,26 +74,48 @@ function applyFilters(next: Partial<MembershipFilters>) {
   void router.replace({ query: membershipQuery({ ...filters.value, ...next }) })
 }
 
+const groupsQuery = useQuery({
+  queryKey: ['memberships', 'groups'],
+  queryFn: () => api.ownedGroups(),
+})
+const groups = computed(() => groupsQuery.data.value ?? [])
+// Only legacy state-only links need to search across all groups.
+const chosenGroup = computed(() => {
+  const { groupId, stateId } = filters.value
+  if (groupId) return groups.value.find((group) => group.id === groupId)
+  if (stateId) return undefined
+  return (
+    groups.value.find((group) => group.status === 'ACTIVE' && group.currentAcademicYear) ??
+    groups.value.find((group) => group.status === 'ACTIVE') ??
+    groups.value[0]
+  )
+})
 const contextQuery = useQuery({
-  queryKey: ['memberships', 'context'],
+  queryKey: computed(() => [
+    'memberships',
+    'context',
+    chosenGroup.value?.id ?? groups.value.map((group) => group.id),
+  ]),
+  enabled: computed(() => !!groups.value.length && (!!chosenGroup.value || !filters.value.groupId)),
   queryFn: async () => {
-    const groups = await api.ownedGroups()
+    const source = chosenGroup.value ? [chosenGroup.value] : groups.value
     return Promise.all(
-      groups.map(async (group) => ({ group, states: await api.groupStates(group.id) })),
+      source.map(async (group) => ({ group, states: await api.groupStates(group.id) })),
     )
   },
 })
-const contextEntries = computed(() => contextQuery.data.value ?? [])
-const context = computed(() =>
-  resolveMembershipContext(filters.value.groupId, filters.value.stateId, contextEntries.value),
-)
-const contextLoading = computed(
-  () =>
-    contextQuery.isPending.value || (contextQuery.isError.value && contextQuery.isFetching.value),
-)
-const contextError = computed(() =>
-  contextQuery.isError.value ? membershipErrorMessage(contextQuery.error.value) : '',
-)
+const context = computed(() => {
+  const { groupId, stateId } = filters.value
+  const resolved = resolveMembershipContext(groupId, stateId, contextQuery.data.value ?? [])
+  if ((groupId && resolved?.group.id !== groupId) || (stateId && resolved?.state.id !== stateId))
+    return null
+  return resolved
+})
+const contextLoading = computed(() => groupsQuery.isLoading.value || contextQuery.isLoading.value)
+const contextError = computed(() => {
+  const failure = groupsQuery.error.value ?? contextQuery.error.value
+  return failure ? membershipErrorMessage(failure) : ''
+})
 
 watch(
   context,
@@ -120,6 +131,7 @@ watch(
 const yearsQuery = useQuery({
   queryKey: ['memberships', 'academic-years'],
   queryFn: () => api.academicYears(),
+  enabled: computed(() => filters.value.panel === 'rollover'),
 })
 const years = computed(() => yearsQuery.data.value ?? [])
 const yearsLoading = computed(
@@ -130,29 +142,19 @@ const yearsError = computed(() =>
 )
 
 const groupSelectOptions = computed(() =>
-  contextEntries.value.map((entry) => ({
-    value: entry.group.id,
-    label: groupChoiceLabel(entry.group),
-  })),
+  groups.value.map((group) => ({ value: group.id, label: groupChoiceLabel(group) })),
 )
-const stateSelectOptions = computed(() => {
-  const entry = context.value
-    ? contextEntries.value.find((item) => item.group.id === context.value!.group.id)
-    : undefined
-  if (!entry) return []
-  return [...entry.states]
+const stateSelectOptions = computed(() =>
+  [...(context.value?.states ?? [])]
     .reverse()
-    .map((state) => ({ value: state.id, label: stateChoiceLabel(state) }))
-})
+    .map((state) => ({ value: state.id, label: stateChoiceLabel(state) })),
+)
 
 function setGroup(value: string | undefined) {
-  const entry = contextEntries.value.find((item) => item.group.id === value)
-  if (!entry) return
-  const state = defaultStateForEntry(entry)
-  if (!state) return
+  if (!value) return
   applyFilters({
-    groupId: entry.group.id,
-    stateId: state.id,
+    groupId: value,
+    stateId: undefined,
     panel: 'roster',
     targetId: undefined,
     page: 1,
@@ -179,7 +181,7 @@ const managementNote = computed(() => {
 
 const statusOptions = membershipStatuses.map((status) => ({
   value: status,
-  label: membershipStatusLabels[status],
+  label: status === 'ACTIVE' ? 'Учатся сейчас' : membershipStatusLabels[status],
 }))
 
 const searchInput = ref(filters.value.search)
@@ -191,8 +193,8 @@ watch(
   },
 )
 watch(searchInput, (value) => {
-  if (value === filters.value.search) return
   if (searchTimer) clearTimeout(searchTimer)
+  if (value === filters.value.search) return
   searchTimer = setTimeout(() => {
     searchTimer = undefined
     if (value !== filters.value.search) applyFilters({ search: value, page: 1 })
@@ -210,7 +212,7 @@ function submitSearch() {
 
 function setStatus(value: string | undefined) {
   const status = membershipStatuses.find((item) => item === value) ?? 'ACTIVE'
-  applyFilters({ status, page: 1 })
+  applyFilters({ status, search: searchInput.value, page: 1 })
 }
 
 const hasFilters = computed(
@@ -271,10 +273,14 @@ const pageLabel = computed(() =>
 const emptyText = computed(() => {
   if (hasFilters.value) return 'Измените запрос или сбросьте фильтры.'
   if (filters.value.status === 'ACTIVE')
-    return 'В этом годовом составе пока нет активных студентов.'
+    return 'В этой группе пока никто не учится в выбранном году.'
   return 'Периодов с выбранным статусом нет.'
 })
 
+watch(rosterListQuery.data, (page) => {
+  if (page && !page.items.length && page.page > Math.max(1, page.totalPages))
+    applyFilters({ page: Math.max(1, page.totalPages) })
+})
 function changePage(page: number) {
   if (page < 1 || page > totalPages.value) return
   applyFilters({ page })
@@ -431,6 +437,13 @@ async function confirmClose(status: CloseStatus) {
 }
 
 // Transfer
+const destination = ref<{ group: string; state: string } | null>(null)
+watch(
+  () => route.fullPath,
+  () => {
+    destination.value = null
+  },
+)
 const transferTarget = ref<ActionTarget | null>(null)
 const transferOpen = computed({
   get: () => !!transferTarget.value,
@@ -438,10 +451,28 @@ const transferOpen = computed({
     if (!value) transferTarget.value = null
   },
 })
+const transferGroups = computed(() =>
+  groups.value.filter((group) => group.status === 'ACTIVE' && group.id !== context.value?.group.id),
+)
+const targetsQuery = useQuery({
+  queryKey: computed(() => [
+    'memberships',
+    'targets',
+    transferGroups.value.map((group) => group.id),
+  ]),
+  enabled: transferOpen,
+  queryFn: () =>
+    Promise.all(
+      transferGroups.value.map(async (group) => ({
+        group,
+        states: await api.groupStates(group.id),
+      })),
+    ),
+})
 const transferOptions = computed(() => {
   const ctx = context.value
   if (!ctx) return []
-  return transferTargetChoices(contextEntries.value, ctx.group, ctx.state)
+  return transferTargetChoices(targetsQuery.data.value ?? [], ctx.group, ctx.state)
 })
 const transferSourceLabel = computed(() => {
   const ctx = context.value
@@ -487,7 +518,7 @@ async function confirmTransfer(payload: TransferMembershipDto) {
     await transferMutation.mutateAsync({ target, payload })
     transferTarget.value = null
     await refreshMemberships()
-    props.notify('Студент переведён')
+    destination.value = { group: payload.targetGroupId, state: payload.targetGroupAcademicYearId }
   } catch {
     // The mutation error is shown inside the dialog.
   }
@@ -543,7 +574,7 @@ async function confirmRestore() {
     await restoreMutation.mutateAsync(target)
     restoreTarget.value = null
     await refreshMemberships()
-    props.notify('Период восстановлен')
+    props.notify('Студент снова в группе. Предыдущая запись сохранена.')
   } catch {
     // The mutation error is shown inside the dialog.
   }
@@ -551,210 +582,239 @@ async function confirmRestore() {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-4 md:space-y-5">
     <header>
       <nav aria-label="Навигационная цепочка" class="hk-caption text-muted-ink">
         <RouterLink :to="{ name: 'space-teacher' }" class="text-link underline underline-offset-4">
           Преподавание
         </RouterLink>
         <span aria-hidden="true"> / </span>
-        <span>Зачисления</span>
-      </nav>
-      <h1 class="hk-display text-heading mt-3">Зачисления</h1>
-      <p class="hk-reading text-muted-ink mt-3 max-w-(--hk-reading-max)">
-        Периоды обучения, зачисление, переводы, восстановление и ручной перевод на следующий год.
-      </p>
-    </header>
-    <HikmaOrnament />
-
-    <div v-if="contextLoading" class="space-y-4" aria-busy="true">
-      <HikmaLoader label="Загружаем группы и годовые составы…" />
-      <div
-        aria-hidden="true"
-        class="border-line rounded-control grid gap-4 border p-4 md:grid-cols-2"
-      >
-        <div class="space-y-2">
-          <HkSkeleton width="28%" height="0.75rem" />
-          <HkSkeleton height="2.5rem" />
-        </div>
-        <div class="space-y-2">
-          <HkSkeleton width="34%" height="0.75rem" />
-          <HkSkeleton height="2.5rem" />
-        </div>
-      </div>
-    </div>
-    <div v-else-if="contextError" class="space-y-4">
-      <HkNote tone="danger" role="alert" title="Не удалось загрузить группы">
-        <span class="hk-caption">{{ contextError }}</span>
-      </HkNote>
-      <HkButton type="button" variant="secondary" @click="contextQuery.refetch()">
-        Повторить
-      </HkButton>
-    </div>
-    <div v-else-if="!contextEntries.length" class="space-y-4">
-      <HikmaEmptyState subject="memberships" title="Нет годовых составов">
-        Сначала создайте группу и годовой состав.
-      </HikmaEmptyState>
-      <RouterLink
-        :to="{ name: 'space-teacher-groups' }"
-        class="text-link underline underline-offset-4"
-      >
-        Перейти к группам
-      </RouterLink>
-    </div>
-    <template v-else-if="context">
-      <section
-        class="border-line rounded-control space-y-4 border p-4"
-        aria-label="Контекст состава"
-      >
-        <div class="grid gap-4 md:grid-cols-2">
-          <HkFormField label="Группа">
-            <HkSelect
-              :model-value="context.group.id"
-              :options="groupSelectOptions"
-              @update:model-value="setGroup"
-            />
-          </HkFormField>
-          <HkFormField label="Годовой состав">
-            <HkSelect
-              :model-value="context.state.id"
-              :options="stateSelectOptions"
-              @update:model-value="setState"
-            />
-          </HkFormField>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap gap-2">
-            <HkBadge
-              :label="groupStatusLabels[context.group.status]"
-              :tone="groupStatusTones[context.group.status]"
-            />
-            <HkBadge
-              :label="stateStatusLabels[context.state.status]"
-              :tone="stateStatusTones[context.state.status]"
-            />
-            <HkBadge
-              :label="'Год: ' + yearStatusLabels[context.state.academicYear.status].toLowerCase()"
-              :tone="yearStatusTones[context.state.academicYear.status]"
-            />
-          </div>
-          <div v-if="filters.panel === 'roster'" class="flex flex-wrap gap-2">
-            <HkButton type="button" variant="secondary" @click="openRollover">
-              <template #leading><ArrowRight /></template>
-              Перевод на следующий год
-            </HkButton>
-            <HkButton type="button" :disabled="!canManage" @click="openEnroll">
-              <template #leading><UserPlus /></template>
-              Зачислить
-            </HkButton>
-          </div>
-        </div>
-        <HkNote v-if="filters.panel === 'roster' && managementNote" tone="note">
-          <span class="hk-caption">{{ managementNote }}</span>
-        </HkNote>
-      </section>
-
-      <RolloverPanel
-        v-if="filters.panel === 'rollover'"
-        :group="context.group"
-        :source-state="context.state"
-        :states="context.states"
-        :years="years"
-        :years-loading="yearsLoading"
-        :years-error="yearsError"
-        :target-id="filters.targetId"
-        :notify="props.notify"
-        @back="exitRollover"
-        @retry-years="yearsQuery.refetch()"
-        @update:target-id="setRolloverTarget"
-      />
-
-      <template v-else>
-        <form
-          class="grid items-end gap-4 md:grid-cols-[minmax(0,1fr)_15rem_auto]"
-          role="search"
-          @submit.prevent="submitSearch"
+        <RouterLink
+          :to="{ name: 'space-teacher-groups' }"
+          class="text-link underline underline-offset-4"
+          >Группы</RouterLink
         >
-          <HkFormField label="Поиск">
-            <HkInput
-              v-model="searchInput"
-              name="search"
-              type="search"
-              placeholder="ФИО или email студента"
-            />
-          </HkFormField>
-          <HkFormField label="Статус периода">
-            <HkSelect
-              :model-value="filters.status"
-              :options="statusOptions"
-              @update:model-value="setStatus"
-            />
-          </HkFormField>
-          <HkButton type="button" variant="ghost" :disabled="!hasFilters" @click="resetFilters">
-            <template #leading><RotateCcw /></template>
-            Сбросить
-          </HkButton>
-        </form>
+        <span aria-hidden="true"> / </span>
+        <span>Состав</span>
+      </nav>
+      <h1 class="hk-title text-heading mt-2 [overflow-wrap:anywhere]">
+        Зачисления<span v-if="context" class="text-muted-ink"> · {{ context.group.code }}</span>
+      </h1>
+    </header>
 
-        <MembershipListSkeleton v-if="rosterLoading" />
-        <div v-else-if="rosterIsError" class="space-y-4">
-          <HkNote tone="danger" role="alert" title="Не удалось загрузить студентов состава">
-            <span class="hk-caption">{{ rosterError }}</span>
-          </HkNote>
-          <HkButton type="button" variant="secondary" @click="rosterListQuery.refetch()">
-            Повторить
-          </HkButton>
-        </div>
-        <template v-else>
-          <div v-if="!memberships.length" class="space-y-4">
-            <HikmaEmptyState subject="memberships" title="Студенты не найдены">
-              {{ emptyText }}
-            </HikmaEmptyState>
-            <HkButton v-if="hasFilters" type="button" variant="secondary" @click="resetFilters">
-              Сбросить фильтры
-            </HkButton>
-          </div>
-          <div v-else :aria-busy="rosterFetching">
-            <MembershipRosterTable
-              :memberships="memberships"
-              :can-manage="canManage"
-              @details="openDetail"
-              @close="openClose"
-              @transfer="openTransfer"
-              @restore="openRestore"
-            />
-            <div
-              class="border-line text-muted-ink mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4"
-            >
-              <p class="hk-caption">{{ pageLabel }}</p>
-              <div class="flex flex-wrap gap-2">
-                <HkButton
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  :disabled="filters.page <= 1"
-                  @click="changePage(filters.page - 1)"
-                >
-                  Назад
-                </HkButton>
-                <HkButton
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  :disabled="filters.page >= Math.max(1, totalPages)"
-                  @click="changePage(filters.page + 1)"
-                >
-                  Вперёд
-                </HkButton>
-              </div>
+    <HkLoadingRegion :pending="contextLoading" class="space-y-4 md:space-y-5">
+      <template #loading>
+        <div class="space-y-4" aria-busy="true">
+          <div aria-hidden="true" class="grid gap-4 md:grid-cols-2">
+            <div class="space-y-2">
+              <HkSkeleton width="28%" height="0.75rem" />
+              <HkSkeleton height="2.5rem" />
+            </div>
+            <div class="space-y-2">
+              <HkSkeleton width="34%" height="0.75rem" />
+              <HkSkeleton height="2.5rem" />
             </div>
           </div>
+          <HikmaLoader label="Загружаем группы и годовые составы…" />
+        </div>
+      </template>
+      <div v-if="contextError" class="space-y-4">
+        <HkNote tone="danger" role="alert" title="Не удалось загрузить группы">
+          <span class="hk-caption">{{ contextError }}</span>
+        </HkNote>
+        <HkButton
+          type="button"
+          variant="secondary"
+          @click="groupsQuery.isError.value ? groupsQuery.refetch() : contextQuery.refetch()"
+        >
+          Повторить
+        </HkButton>
+      </div>
+      <div v-else-if="!context" class="space-y-4">
+        <HikmaEmptyState
+          subject="memberships"
+          :title="groups.length ? 'Состав недоступен' : 'Нет учебных групп'"
+        >
+          {{
+            groups.length
+              ? 'Откройте нужную группу и выберите учебный год.'
+              : 'Сначала создайте группу и укажите учебный год.'
+          }}
+        </HikmaEmptyState>
+        <RouterLink
+          :to="{ name: 'space-teacher-groups' }"
+          class="text-link underline underline-offset-4"
+        >
+          Перейти к группам
+        </RouterLink>
+      </div>
+      <template v-else-if="context">
+        <section
+          v-if="filters.panel === 'roster'"
+          class="border-line space-y-3 border-b pb-4"
+          aria-label="Контекст состава"
+        >
+          <div class="grid gap-4 md:grid-cols-2">
+            <HkFormField label="Группа">
+              <HkSelect
+                :model-value="context.group.id"
+                :options="groupSelectOptions"
+                @update:model-value="setGroup"
+              />
+            </HkFormField>
+            <HkFormField label="Учебный год и курс">
+              <HkSelect
+                :model-value="context.state.id"
+                :options="stateSelectOptions"
+                @update:model-value="setState"
+              />
+            </HkFormField>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 max-sm:*:w-full">
+            <HkButton type="button" :disabled="!canManage" @click="openEnroll">
+              <template #leading><UserPlus /></template>
+              Зачислить студента
+            </HkButton>
+            <HkButton
+              v-if="context.group.status === 'ACTIVE' && context.state.status === 'ACTIVE'"
+              type="button"
+              variant="ghost"
+              @click="openRollover"
+            >
+              Перевод на следующий год
+              <template #trailing><ArrowRight /></template>
+            </HkButton>
+          </div>
+          <HkNote v-if="managementNote" tone="note">
+            <span class="hk-caption">{{ managementNote }}</span>
+          </HkNote>
+        </section>
+
+        <RolloverPanel
+          :key="context.state.id"
+          v-if="filters.panel === 'rollover'"
+          :group="context.group"
+          :source-state="context.state"
+          :states="context.states"
+          :years="years"
+          :years-loading="yearsLoading"
+          :years-error="yearsError"
+          :target-id="filters.targetId"
+          :notify="props.notify"
+          @back="exitRollover"
+          @retry-years="yearsQuery.refetch()"
+          @update:target-id="setRolloverTarget"
+        />
+
+        <template v-else>
+          <form
+            :class="
+              hasFilters
+                ? 'md:grid-cols-[minmax(0,1fr)_15rem_auto]'
+                : 'md:grid-cols-[minmax(0,1fr)_15rem]'
+            "
+            class="grid items-end gap-3"
+            role="search"
+            @submit.prevent="submitSearch"
+          >
+            <HkFormField label="Поиск">
+              <HkInput
+                v-model="searchInput"
+                name="search"
+                type="search"
+                placeholder="Фамилия, имя или почта"
+              />
+            </HkFormField>
+            <HkFormField label="Статус обучения">
+              <HkSelect
+                :model-value="filters.status"
+                :options="statusOptions"
+                @update:model-value="setStatus"
+              />
+            </HkFormField>
+            <HkButton type="button" variant="ghost" v-if="hasFilters" @click="resetFilters">
+              <template #leading><RotateCcw /></template>
+              Сбросить
+            </HkButton>
+          </form>
+
+          <HkNote v-if="destination" role="status" tone="success">
+            Студент переведён.
+            <RouterLink
+              class="text-link underline underline-offset-4"
+              :to="{ name: 'space-teacher-memberships', query: destination }"
+              >Открыть новый состав</RouterLink
+            >
+          </HkNote>
+          <HkLoadingRegion :pending="rosterLoading">
+            <template #loading
+              ><MembershipListSkeleton :active="filters.status === 'ACTIVE'"
+            /></template>
+            <div v-if="rosterIsError" class="space-y-4">
+              <HkNote tone="danger" role="alert" title="Не удалось загрузить студентов состава">
+                <span class="hk-caption">{{ rosterError }}</span>
+              </HkNote>
+              <HkButton type="button" variant="secondary" @click="rosterListQuery.refetch()">
+                Повторить
+              </HkButton>
+            </div>
+            <template v-else>
+              <div v-if="!memberships.length" class="space-y-4">
+                <HikmaEmptyState subject="memberships" title="Студенты не найдены">
+                  {{ emptyText }}
+                </HikmaEmptyState>
+                <HkButton v-if="hasFilters" type="button" variant="secondary" @click="resetFilters">
+                  Сбросить фильтры
+                </HkButton>
+              </div>
+              <div v-else :aria-busy="rosterFetching">
+                <h2 class="hk-section text-heading mb-2">
+                  Студенты <span class="text-muted-ink">· {{ total }}</span>
+                </h2>
+                <MembershipRosterTable
+                  :active="filters.status === 'ACTIVE'"
+                  :memberships="memberships"
+                  :can-manage="canManage"
+                  @details="openDetail"
+                  @close="openClose"
+                  @transfer="openTransfer"
+                  @restore="openRestore"
+                />
+                <div
+                  v-if="totalPages > 1"
+                  class="border-line text-muted-ink mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4"
+                >
+                  <p class="hk-caption">{{ pageLabel }}</p>
+                  <div class="flex flex-wrap gap-2">
+                    <HkButton
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      :disabled="filters.page <= 1"
+                      @click="changePage(filters.page - 1)"
+                    >
+                      Назад
+                    </HkButton>
+                    <HkButton
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      :disabled="filters.page >= Math.max(1, totalPages)"
+                      @click="changePage(filters.page + 1)"
+                    >
+                      Вперёд
+                    </HkButton>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </HkLoadingRegion>
         </template>
       </template>
-    </template>
-
+    </HkLoadingRegion>
     <MembershipDetailDialog
       v-model:open="detailOpen"
+      :source-label="transferSourceLabel"
       :group-id="detailTarget?.groupId ?? null"
       :state-id="detailTarget?.stateId ?? null"
       :membership-id="detailTarget?.membershipId ?? null"
@@ -770,11 +830,13 @@ async function confirmRestore() {
       :state="context?.state ?? null"
       :saving="enrollSaving"
       :error="enrollError"
+      @mode-change="enrollMutation.reset()"
       @submit="submitEnrollment"
     />
 
     <CloseMembershipDialog
       v-model:open="closeOpen"
+      :source-label="transferSourceLabel"
       :student-name="closeTarget ? studentFullName(closeTarget.student) : ''"
       :saving="closeSaving"
       :error="closeError"
@@ -786,6 +848,9 @@ async function confirmRestore() {
       :student-name="transferTarget ? studentFullName(transferTarget.student) : ''"
       :source-label="transferSourceLabel"
       :targets="transferOptions"
+      :loading="targetsQuery.isFetching.value"
+      :load-error="targetsQuery.isError.value"
+      @retry="targetsQuery.refetch()"
       :saving="transferSaving"
       :error="transferError"
       @confirm="confirmTransfer"

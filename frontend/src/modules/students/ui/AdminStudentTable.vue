@@ -42,16 +42,15 @@ function selectAction(student: AdminStudent, id: string) {
 
 <template>
   <div class="overflow-x-auto">
-    <table class="students-table hk-table w-full text-left">
+    <table class="students-table hk-table w-full table-fixed [overflow-wrap:anywhere] text-left">
       <caption class="sr-only">
         Студенты
       </caption>
       <thead class="text-muted-ink">
         <tr class="border-line border-b">
-          <th scope="col" class="py-3 pr-4 font-medium">Студент</th>
-          <th scope="col" class="py-3 pr-4 font-medium">Email</th>
-          <th scope="col" class="py-3 pr-4 font-medium">Номер студента</th>
-          <th scope="col" class="py-3 pr-4 font-medium">Статус</th>
+          <th scope="col" class="py-3 pr-4 font-medium w-[41%]">Студент</th>
+          <th scope="col" class="py-3 pr-4 font-medium w-[22%]">Номер студента</th>
+          <th scope="col" class="py-3 pr-4 font-medium">Доступ</th>
           <th scope="col" class="w-14 py-3">
             <span class="sr-only">Действия</span>
           </th>
@@ -61,33 +60,37 @@ function selectAction(student: AdminStudent, id: string) {
         <tr
           v-for="student in students"
           :key="student.id"
-          class="border-line border-b align-top last:border-b-0"
+          class="border-line border-b align-middle last:border-b-0"
         >
-          <th scope="row" class="py-4 pr-4 font-medium text-heading">
+          <th scope="row" class="py-3 pr-4 font-medium text-heading">
             <button
               type="button"
-              class="text-link text-left underline underline-offset-4"
+              class="text-link [overflow-wrap:anywhere] text-left underline underline-offset-4"
               @click="emit('details', student)"
             >
               {{ studentFullName(student) }}
             </button>
+            <span class="hk-caption text-muted-ink mt-1 block font-normal">{{
+              student.email
+            }}</span>
           </th>
-          <td data-label="Email" class="py-4 pr-4 break-all">
-            {{ student.email }}
-          </td>
-          <td data-label="Номер студента" class="py-4 pr-4">
+          <td data-label="Номер студента" class="py-3 pr-4">
             {{ student.studentNumber || '—' }}
           </td>
-          <td data-label="Статус" class="py-4 pr-4">
-            <div class="flex flex-wrap gap-2">
+          <td data-label="Доступ" class="py-3 pr-4">
+            <div class="inline-flex flex-wrap gap-2">
               <HkBadge
                 :label="student.isActive ? 'Активен' : 'Заблокирован'"
                 :tone="student.isActive ? 'success' : 'danger'"
               />
-              <HkBadge v-if="student.mustChangePassword" label="Временный пароль" tone="warning" />
+              <HkBadge
+                v-if="student.mustChangePassword"
+                label="Нужна смена пароля"
+                tone="warning"
+              />
             </div>
           </td>
-          <td class="py-4 text-right">
+          <td class="py-3 text-right">
             <HkDropdownMenu :items="actionsFor(student)" @select="selectAction(student, $event)">
               <HkIconButton :label="'Действия — ' + studentFullName(student)">
                 <Ellipsis />
@@ -137,9 +140,7 @@ function selectAction(student: AdminStudent, id: string) {
     color: var(--hk-text-secondary);
     font: var(--hk-type-label);
   }
-  .students-table td:nth-child(2),
-  .students-table td:nth-child(3),
-  .students-table td:nth-child(4) {
+  .students-table td[data-label] {
     grid-column: 1/3;
   }
 }

@@ -6,8 +6,8 @@ withDefaults(defineProps<{ rows?: number }>(), { rows: 3 })
 </script>
 
 <template>
-  <div class="academic-year-skeleton space-y-4" aria-busy="true">
-    <HikmaLoader label="Загружаем учебные годы…" />
+  <div class="academic-year-skeleton relative" aria-busy="true">
+    <HikmaLoader overlay label="Загружаем учебные годы…" />
     <div aria-hidden="true" class="academic-year-skeleton-rows space-y-3">
       <div
         v-for="row in rows"

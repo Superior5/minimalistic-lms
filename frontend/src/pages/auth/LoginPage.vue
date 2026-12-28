@@ -10,6 +10,7 @@ import { HkIconButton } from '@/shared/ui/icon-button'
 import HikmaLoader from '@/shared/brand/HikmaLoader.vue'
 import { HkButton } from '@/shared/ui/button'
 import { HkNote } from '@/shared/ui/note'
+import { HkLoadingRegion } from '@/shared/ui/loading-region'
 import { HkSwitch } from '@/shared/ui/switch'
 
 const { state, retry, logout } = useAuth()
@@ -85,41 +86,44 @@ function onFocusOut(event: FocusEvent) {
             Сессия истекла. Войдите снова.
           </HkNote>
 
-          <div v-if="state.status === 'unconfigured'" role="status" class="space-y-3">
-            <h2 class="hk-section text-heading">API не настроен</h2>
-            <p class="hk-body text-muted-ink">
-              Приложение запущено без адреса API. Обратитесь к администратору или укажите
-              <code class="hk-code rounded-control px-1">VITE_API_BASE_URL</code> перед сборкой.
-            </p>
-          </div>
-          <div v-else-if="state.status === 'offline'" role="alert" class="space-y-4">
-            <h2 class="hk-section text-heading">Нет связи с сервером</h2>
-            <p class="hk-body text-muted-ink">
-              Не удалось проверить сохранённую сессию. Проверьте подключение и повторите попытку.
-            </p>
-            <div class="flex flex-wrap gap-3">
-              <HkButton type="button" @click="retry">Повторить</HkButton>
-              <HkButton type="button" variant="secondary" @click="logout()">Выйти</HkButton>
-            </div>
-          </div>
-          <HikmaLoader v-else-if="state.status === 'checking'" label="Проверяем сессию…" />
-          <template v-else>
-            <LoginForm @success="signedIn = true" />
-            <div class="help">
-              <button
-                type="button"
-                class="rounded-control"
-                :aria-expanded="showHint"
-                :aria-controls="hintId"
-                @click="showHint = !showHint"
-              >
-                У меня временный пароль <ChevronDown :size="17" aria-hidden="true" />
-              </button>
-              <p v-show="showHint" :id="hintId" class="hk-ui text-muted-ink">
-                Введите его в поле «Пароль». После входа Хикма предложит задать новый пароль.
+          <HkLoadingRegion :pending="state.status === 'checking'">
+            <template #loading><HikmaLoader label="Проверяем сессию…" /></template>
+            <div v-if="state.status === 'unconfigured'" role="status" class="space-y-3">
+              <h2 class="hk-section text-heading">API не настроен</h2>
+              <p class="hk-body text-muted-ink">
+                Приложение запущено без адреса API. Обратитесь к администратору или укажите
+                <code class="hk-code rounded-control px-1">VITE_API_BASE_URL</code> перед сборкой.
               </p>
             </div>
-          </template>
+            <div v-else-if="state.status === 'offline'" role="alert" class="space-y-4">
+              <h2 class="hk-section text-heading">Нет связи с сервером</h2>
+              <p class="hk-body text-muted-ink">
+                Не удалось проверить сохранённую сессию. Проверьте подключение и повторите попытку.
+              </p>
+              <div class="flex flex-wrap gap-3">
+                <HkButton type="button" @click="retry">Повторить</HkButton>
+                <HkButton type="button" variant="secondary" @click="logout()">Выйти</HkButton>
+              </div>
+            </div>
+
+            <template v-else>
+              <LoginForm @success="signedIn = true" />
+              <div class="help">
+                <button
+                  type="button"
+                  class="rounded-control"
+                  :aria-expanded="showHint"
+                  :aria-controls="hintId"
+                  @click="showHint = !showHint"
+                >
+                  У меня временный пароль <ChevronDown :size="17" aria-hidden="true" />
+                </button>
+                <p v-show="showHint" :id="hintId" class="hk-ui text-muted-ink">
+                  Введите его в поле «Пароль». После входа Хикма предложит задать новый пароль.
+                </p>
+              </div>
+            </template>
+          </HkLoadingRegion>
         </div>
       </main>
     </div>

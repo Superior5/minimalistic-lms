@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Ellipsis } from 'lucide-vue-next'
 import type { MembershipView } from '../api/membershipsApi'
-import { formatDateTime, studentFullName } from '../model/format'
+import { formatDate, studentFullName } from '../model/format'
 import { membershipStatusLabels, membershipStatusTones } from '../model/status'
 import { HkBadge } from '@/shared/ui/badge'
 import { HkDropdownMenu } from '@/shared/ui/dropdown-menu'
@@ -9,6 +9,7 @@ import { HkIconButton } from '@/shared/ui/icon-button'
 
 const props = defineProps<{
   memberships: readonly MembershipView[]
+  active: boolean
   canManage: boolean
 }>()
 
@@ -23,8 +24,8 @@ function actionsFor(membership: MembershipView) {
   if (membership.status === 'ACTIVE') {
     return [
       { id: 'details', label: 'Подробнее' },
-      { id: 'transfer', label: 'Перевести', disabled: !props.canManage },
-      { id: 'close', label: 'Закрыть период', danger: true, separatorBefore: true },
+      { id: 'transfer', label: 'Перевести в другую группу', disabled: !props.canManage },
+      { id: 'close', label: 'Завершить обучение в группе', danger: true, separatorBefore: true },
     ]
   }
   return [
@@ -43,17 +44,18 @@ function selectAction(membership: MembershipView, id: string) {
 
 <template>
   <div class="overflow-x-auto">
-    <table class="memberships-table hk-table w-full text-left">
+    <table class="memberships-table hk-table w-full table-fixed [overflow-wrap:anywhere] text-left">
       <caption class="sr-only">
         Студенты годового состава
       </caption>
       <thead class="text-muted-ink">
         <tr class="border-line border-b">
-          <th scope="col" class="py-3 pr-4 font-medium">Студент</th>
-          <th scope="col" class="py-3 pr-4 font-medium">Email</th>
-          <th scope="col" class="py-3 pr-4 font-medium">Статус периода</th>
+          <th scope="col" class="py-3 pr-4 font-medium" :class="active ? 'w-3/5' : 'w-[35%]'">
+            Студент
+          </th>
+          <th v-if="!active" scope="col" class="py-3 pr-4 font-medium">Статус обучения</th>
           <th scope="col" class="py-3 pr-4 font-medium">Зачислен</th>
-          <th scope="col" class="py-3 pr-4 font-medium">Выбыл</th>
+          <th v-if="!active" scope="col" class="py-3 pr-4 font-medium">Выбыл</th>
           <th scope="col" class="w-14 py-3">
             <span class="sr-only">Действия</span>
           </th>
@@ -63,33 +65,36 @@ function selectAction(membership: MembershipView, id: string) {
         <tr
           v-for="membership in memberships"
           :key="membership.membershipId"
-          class="border-line border-b align-top last:border-b-0"
+          class="border-line border-b align-middle last:border-b-0"
         >
-          <th scope="row" class="py-4 pr-4 font-medium text-heading">
+          <th scope="row" class="py-3 pr-4 font-medium text-heading">
             <button
               type="button"
-              class="text-link text-left underline underline-offset-4"
+              class="text-link [overflow-wrap:anywhere] text-left underline underline-offset-4"
               @click="emit('details', membership)"
             >
               {{ studentFullName(membership.student) }}
             </button>
+            <span class="hk-caption text-muted-ink mt-1 block font-normal">{{
+              membership.student.email
+            }}</span>
+            <div v-if="!membership.student.isActive" class="mt-1">
+              <HkBadge label="Вход заблокирован" tone="danger" />
+            </div>
           </th>
-          <td data-label="Email" class="py-4 pr-4 break-all">
-            {{ membership.student.email }}
-          </td>
-          <td data-label="Статус периода" class="py-4 pr-4">
+          <td v-if="!active" data-label="Статус обучения" class="py-3 pr-4">
             <HkBadge
               :label="membershipStatusLabels[membership.status]"
               :tone="membershipStatusTones[membership.status]"
             />
           </td>
-          <td data-label="Зачислен" class="py-4 pr-4">
-            {{ formatDateTime(membership.joinedAt) }}
+          <td data-label="Зачислен" class="py-3 pr-4">
+            {{ formatDate(membership.joinedAt) }}
           </td>
-          <td data-label="Выбыл" class="py-4 pr-4">
-            {{ formatDateTime(membership.leftAt) }}
+          <td v-if="!active" data-label="Выбыл" class="py-3 pr-4">
+            {{ formatDate(membership.leftAt) }}
           </td>
-          <td class="py-4 text-right">
+          <td class="py-3 text-right">
             <HkDropdownMenu
               :items="actionsFor(membership)"
               @select="selectAction(membership, $event)"
@@ -142,10 +147,7 @@ function selectAction(membership: MembershipView, id: string) {
     color: var(--hk-text-secondary);
     font: var(--hk-type-label);
   }
-  .memberships-table td:nth-child(2),
-  .memberships-table td:nth-child(3),
-  .memberships-table td:nth-child(4),
-  .memberships-table td:nth-child(5) {
+  .memberships-table td[data-label] {
     grid-column: 1/3;
   }
 }

@@ -308,7 +308,10 @@ test('membership workspace selects context, filters roster and keeps deep links'
       }
       return {
         body: {
-          items: [membership(MEMBERSHIP_1, ivanov), membership(MEMBERSHIP_2, petrova)],
+          items: [
+            membership(MEMBERSHIP_1, ivanov),
+            membership(MEMBERSHIP_2, { ...petrova, isActive: false }),
+          ],
           page: 1,
           limit: 20,
           total: 25,
@@ -324,9 +327,18 @@ test('membership workspace selects context, filters roster and keeps deep links'
     page.locator('aside nav').getByRole('link', { name: /Зачисления/ }),
   ).not.toContainText('Скоро')
   await expect(page).toHaveURL(new RegExp(`group=${GROUP_A}.*state=${STATE_CURRENT}`))
-  await expect(page.getByText('Активная группа')).toBeVisible()
-  await expect(page.getByText('Состав активен')).toBeVisible()
-  await expect(page.getByText('Год: активный')).toBeVisible()
+  await expect(page.getByRole('combobox', { name: 'Учебный год и курс' })).toContainText(
+    '2026/2027 · 2 курс',
+  )
+  await expect(page.getByText('Состав активен')).toHaveCount(0)
+  await expect(page.getByText('Вход заблокирован')).toBeVisible()
+  expect(api.calls.some((c) => c.path === `/teacher/groups/${GROUP_B}/academic-years`)).toBe(false)
+  const search = page.getByRole('searchbox')
+  await search.fill('ё')
+  await search.clear()
+  await page.waitForTimeout(400)
+  await expect(search).toHaveValue('')
+  await expect(page).not.toHaveURL(/search=/)
   await expect(page.locator('table tbody tr')).toHaveCount(2)
   await expect(page.getByText('Иванов Иван Петрович')).toBeVisible()
   await expect(page.getByText('Страница 1 из 2 · всего 25')).toBeVisible()
@@ -344,7 +356,7 @@ test('membership workspace selects context, filters roster and keeps deep links'
       ?.query.search,
   ).toBe('Петрова')
 
-  await page.getByRole('combobox', { name: 'Статус периода' }).click()
+  await page.getByRole('combobox', { name: 'Статус обучения' }).click()
   await page.getByRole('option', { name: 'Отчислен' }).click()
   await expect(page).toHaveURL(/status=EXPELLED/)
   expect(
@@ -364,7 +376,7 @@ test('membership workspace selects context, filters roster and keeps deep links'
   await expect(page).toHaveURL(/page=2/)
   await expect(page.getByText('Сидоров Сидор')).toBeVisible()
 
-  await page.getByRole('combobox', { name: 'Годовой состав' }).click()
+  await page.getByRole('combobox', { name: 'Учебный год и курс' }).click()
   await page.getByRole('option', { name: /2025\/2026 · 1 курс · архивный состав/ }).click()
   await expect(page).toHaveURL(new RegExp(`state=${STATE_OLD}`))
   await expect(page.getByRole('button', { name: 'Зачислить' })).toBeDisabled()
@@ -476,7 +488,8 @@ test('teacher enrolls a new student with one-time password and an existing accou
     .click()
   const form = page.getByRole('dialog')
   await expect(form.getByRole('heading', { name: 'Зачислить студента' })).toBeVisible()
-  await form.getByRole('button', { name: 'Зачислить' }).click()
+  await form.getByText('Создать аккаунт', { exact: true }).click()
+  await form.getByRole('button', { name: 'Создать и зачислить' }).click()
   await expect(form.getByText('Введите фамилию')).toBeVisible()
   await expect(form.getByText('Введите имя')).toBeVisible()
   await expect(form.getByText('Введите электронную почту')).toBeVisible()
@@ -485,7 +498,7 @@ test('teacher enrolls a new student with one-time password and an existing accou
   await form.getByRole('textbox', { name: 'Имя' }).fill('Алексей')
   await form.getByRole('textbox', { name: 'Электронная почта' }).fill('new@example.test')
   await form.getByRole('textbox', { name: 'Номер студента' }).fill('20260099')
-  await form.getByRole('button', { name: 'Зачислить' }).click()
+  await form.getByRole('button', { name: 'Создать и зачислить' }).click()
 
   const passwordDialog = page.getByRole('dialog')
   await expect(passwordDialog.getByRole('heading', { name: 'Временный пароль' })).toBeVisible()
@@ -518,8 +531,7 @@ test('teacher enrolls a new student with one-time password and an existing accou
     .getByRole('button', { name: 'Зачислить' })
     .click()
   const existingForm = page.getByRole('dialog')
-  await existingForm.getByRole('combobox', { name: 'Режим зачисления' }).click()
-  await page.getByRole('option', { name: 'Существующий аккаунт' }).click()
+  await expect(existingForm.getByRole('radio', { name: 'Уже есть аккаунт' })).toBeChecked()
   await expect(existingForm.getByRole('textbox', { name: 'Фамилия' })).toHaveCount(0)
   await existingForm
     .getByRole('textbox', { name: 'Электронная почта' })
@@ -547,8 +559,7 @@ test('teacher enrolls a new student with one-time password and an existing accou
     .getByRole('button', { name: 'Зачислить' })
     .click()
   const conflictForm = page.getByRole('dialog')
-  await conflictForm.getByRole('combobox', { name: 'Режим зачисления' }).click()
-  await page.getByRole('option', { name: 'Существующий аккаунт' }).click()
+  await expect(conflictForm.getByRole('radio', { name: 'Уже есть аккаунт' })).toBeChecked()
   await conflictForm
     .getByRole('textbox', { name: 'Электронная почта' })
     .fill('unknown@example.test')
@@ -564,6 +575,11 @@ test('teacher enrolls a new student with one-time password and an existing accou
   expect(
     api.calls.filter((call) => call.method === 'POST' && call.path.endsWith('/students')).length,
   ).toBe(postsBeforeConflict + 1)
+  await conflictForm.getByText('Создать аккаунт', { exact: true }).click()
+  await expect(conflictForm.getByRole('alert')).toHaveCount(0)
+  await expect(conflictForm.getByRole('textbox', { name: 'Электронная почта' })).toHaveValue(
+    'unknown@example.test',
+  )
 })
 
 test('teacher closes and restores a membership through details and confirmations', async ({
@@ -661,21 +677,23 @@ test('teacher closes and restores a membership through details and confirmations
   await expect(detail.getByRole('heading', { name: 'Период обучения' })).toBeVisible()
   await expect(detail.getByText('ivanov@example.test')).toBeVisible()
   await expect(detail.getByText('Аккаунт активен')).toBeVisible()
-  await detail.getByRole('button', { name: 'Закрыть период' }).click()
+  await detail.getByRole('button', { name: 'Завершить обучение' }).click()
   const closeDialog = page.getByRole('dialog')
-  await expect(closeDialog.getByRole('heading', { name: 'Закрыть период обучения?' })).toBeVisible()
-  await closeDialog.getByRole('button', { name: 'Закрыть период' }).click()
+  await expect(
+    closeDialog.getByRole('heading', { name: 'Завершить обучение в группе?' }),
+  ).toBeVisible()
+  await closeDialog.getByRole('button', { name: 'Завершить обучение' }).click()
   await expect(closeDialog.getByText('Выберите статус закрытия')).toBeVisible()
-  await closeDialog.getByRole('combobox', { name: 'Статус закрытия' }).click()
+  await closeDialog.getByRole('combobox', { name: 'Причина завершения' }).click()
   await page.getByRole('option', { name: 'Отчислен' }).click()
-  await closeDialog.getByRole('button', { name: 'Закрыть период' }).click()
+  await closeDialog.getByRole('button', { name: 'Завершить обучение' }).click()
   await expect(closeDialog).toHaveCount(0)
   await expect(page.locator('.hk-notice').filter({ hasText: 'Период закрыт' })).toBeVisible()
   const closePost = api.calls.find((call) => call.method === 'POST' && call.path.endsWith('/close'))
   expect(closePost?.body).toEqual({ status: 'EXPELLED' })
-  await expect(page.getByText('В этом годовом составе пока нет активных студентов.')).toBeVisible()
+  await expect(page.getByText('В этой группе пока никто не учится в выбранном году.')).toBeVisible()
 
-  await page.getByRole('combobox', { name: 'Статус периода' }).click()
+  await page.getByRole('combobox', { name: 'Статус обучения' }).click()
   await page.getByRole('option', { name: 'Отчислен' }).click()
   await expect(page.locator('table tbody tr')).toHaveCount(1)
   await page.getByRole('button', { name: 'Действия — Иванов Иван Петрович' }).click()
@@ -685,7 +703,9 @@ test('teacher closes and restores a membership through details and confirmations
   await expect(restoreDialog.getByText('Закрытый период сохранится в истории.')).toBeVisible()
   await restoreDialog.getByRole('button', { name: 'Восстановить' }).click()
   await expect(restoreDialog).toHaveCount(0)
-  await expect(page.locator('.hk-notice').filter({ hasText: 'Период восстановлен' })).toBeVisible()
+  await expect(
+    page.locator('.hk-notice').filter({ hasText: 'Студент снова в группе' }),
+  ).toBeVisible()
   const restorePost = api.calls.find(
     (call) => call.method === 'POST' && call.path.endsWith('/restore'),
   )
@@ -744,8 +764,8 @@ test('teacher transfers a student only to an active own group in the same academ
   await page.getByRole('button', { name: 'Действия — Иванов Иван Петрович' }).click()
   await page.getByRole('menuitem', { name: 'Перевести' }).click()
   const dialog = page.getByRole('dialog')
-  await expect(dialog.getByRole('heading', { name: 'Перевести студента' })).toBeVisible()
-  await dialog.getByRole('combobox', { name: 'Целевая группа и годовой состав' }).click()
+  await expect(dialog.getByRole('heading', { name: 'Перевести в другую группу' })).toBeVisible()
+  await dialog.getByRole('combobox', { name: 'Куда переводим' }).click()
   await expect(
     page.getByRole('option', { name: /ПИ-24 — Прикладная информатика 24/ }),
   ).toBeVisible()
@@ -754,7 +774,10 @@ test('teacher transfers a student only to an active own group in the same academ
   await page.getByRole('option', { name: /ПИ-24 — Прикладная информатика 24/ }).click()
   await dialog.getByRole('button', { name: 'Перевести' }).click()
   await expect(dialog).toHaveCount(0)
-  await expect(page.locator('.hk-notice').filter({ hasText: 'Студент переведён' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Открыть новый состав' })).toHaveAttribute(
+    'href',
+    new RegExp(`group=${GROUP_B}.*state=${STATE_B}`),
+  )
   const post = api.calls.find((call) => call.method === 'POST' && call.path.endsWith('/transfer'))
   expect(post?.body).toEqual({ targetGroupId: GROUP_B, targetGroupAcademicYearId: STATE_B })
 })
@@ -934,36 +957,39 @@ test('rollover confirms selected candidates, refreshes preview on conflict and c
     `/space/teacher/memberships?group=${GROUP_A}&state=${STATE_OLD}&panel=rollover&target=${STATE_NEXT}`,
   )
   const panel = page.locator('section[aria-labelledby="rollover-title"]')
-  await expect(panel.getByText('Открытые периоды (3)')).toBeVisible()
+  await expect(panel.getByText('Студенты (3)')).toBeVisible()
+  await expect(panel.getByRole('button', { name: 'Перевести выбранных' })).toBeDisabled()
+  await panel.getByRole('button', { name: 'Выбрать доступных' }).click()
   await expect(panel.getByRole('checkbox', { name: /Иванов Иван Петрович/ })).toBeChecked()
   await expect(panel.getByRole('checkbox', { name: /Петрова Мария Сергеевна/ })).toBeChecked()
   await expect(panel.getByRole('checkbox', { name: /Сидоров Сидор/ })).toBeDisabled()
   await expect(panel.getByText('Выбрано: 2.')).toBeVisible()
   await panel.getByRole('checkbox', { name: /Петрова Мария Сергеевна/ }).uncheck()
   await expect(panel.getByText('Выбрано: 1.')).toBeVisible()
-  await panel.getByRole('checkbox', { name: /Петрова Мария Сергеевна/ }).check()
 
   await panel.getByRole('button', { name: 'Перевести выбранных' }).click()
   const firstConfirm = page.getByRole('dialog')
   await expect(
     firstConfirm.getByRole('heading', { name: 'Перевести студентов на следующий год?' }),
   ).toBeVisible()
-  await expect(firstConfirm.getByText('Перевести 2 студентов')).toBeVisible()
+  await expect(firstConfirm.getByText('Перевести 1 студента')).toBeVisible()
+  await expect(firstConfirm.getByText(/Иванов Иван Петрович/)).toBeVisible()
+  await expect(firstConfirm.getByText(/Петрова Мария/)).toHaveCount(0)
   await firstConfirm.getByRole('button', { name: 'Перевести' }).click()
   await expect(firstConfirm).toHaveCount(0)
-  const conflictNote = page.getByRole('alert').filter({ hasText: 'Перевод не выполнен' })
+  const conflictNote = page.getByRole('alert').filter({ hasText: 'Проверьте перевод' })
   await expect(conflictNote).toBeVisible()
   await expect(
-    conflictNote.getByText(
-      'Часть выбранных периодов изменилась. Предпросмотр обновлён: проверьте выбор перед повтором.',
-    ),
+    conflictNote.getByText('Список изменился, проверьте выбор перед повтором.'),
   ).toBeVisible()
   await expect(
     conflictNote.getByText('Иванов Иван Петрович — Уже есть активный период в целевом составе'),
   ).toBeVisible()
   await expect(panel.getByRole('checkbox', { name: /Иванов Иван Петрович/ })).toBeDisabled()
-  await expect(panel.getByRole('checkbox', { name: /Петрова Мария Сергеевна/ })).toBeChecked()
-  await expect(panel.getByText('Выбрано: 1.')).toBeVisible()
+  await expect(panel.getByRole('checkbox', { name: /Петрова Мария Сергеевна/ })).not.toBeChecked()
+  await expect(panel.getByText('Выбрано: 0.')).toBeVisible()
+  await expect(panel.getByRole('button', { name: 'Перевести выбранных' })).toBeDisabled()
+  await panel.getByRole('checkbox', { name: /Петрова Мария Сергеевна/ }).check()
   expect(previewCalls).toBeGreaterThanOrEqual(2)
 
   await panel.getByRole('button', { name: 'Перевести выбранных' }).click()
@@ -982,7 +1008,7 @@ test('rollover confirms selected candidates, refreshes preview on conflict and c
   expect(executePosts).toHaveLength(2)
   expect(executePosts[0]?.body).toEqual({
     targetGroupAcademicYearId: STATE_NEXT,
-    membershipIds: [MEMBERSHIP_1, MEMBERSHIP_2],
+    membershipIds: [MEMBERSHIP_1],
     confirm: true,
   })
   expect(executePosts[1]?.body).toEqual({
@@ -1090,4 +1116,81 @@ test('memberships page animates and shows context and roster skeletons while pen
   await expect(page.locator('table.memberships-table tbody tr')).toHaveCount(1)
   await expect(rosterStatus).toHaveCount(0)
   await expect(skeleton).toHaveCount(0)
+})
+
+test('a group link resolves the requested roster on later pages and never substitutes another year', async ({
+  page,
+}) => {
+  const api = await seedTeacher(page)
+  const config = defaultConfig()
+  registerContext(api, config)
+  api.on('GET', '/teacher/groups', ({ query }) => ({
+    body:
+      query.status === 'ACTIVE'
+        ? {
+            items: [config.groups[Number(query.page) - 1]],
+            page: Number(query.page),
+            limit: 100,
+            total: 101,
+            totalPages: 2,
+          }
+        : { items: [], page: 1, limit: 100, total: 0, totalPages: 0 },
+  }))
+  api.on('GET', `/teacher/groups/${GROUP_B}/academic-years/${STATE_B}/students`, () => ({
+    body: {
+      items: [membership(MEMBERSHIP_1, ivanov)],
+      page: 1,
+      limit: 20,
+      total: 1,
+      totalPages: 1,
+    },
+  }))
+  await page.goto(`/space/teacher/memberships?group=${GROUP_B}&state=${STATE_B}`)
+  await expect(page.getByText('Иванов Иван Петрович')).toBeVisible()
+  await expect(page.getByRole('combobox', { name: 'Группа' })).toContainText('ПИ-24')
+  await expect(page.getByRole('button', { name: 'Вперёд' })).toHaveCount(0)
+  await page.goto(`/space/teacher/memberships?group=${GROUP_B}&state=${STATE_CURRENT}`)
+  await expect(page.getByText('Состав недоступен')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Зачислить студента' })).toHaveCount(0)
+  expect(api.calls.filter((c) => c.path.endsWith('/students'))).toHaveLength(1)
+})
+
+test('rollover enforces the batch limit before confirmation', async ({ page }) => {
+  const api = await seedTeacher(page)
+  registerContext(api, rolloverContext())
+  api.on('GET', '/academic-years', () => ({
+    body: { items: [years[2], years[1]], page: 1, limit: 100, total: 2, totalPages: 1 },
+  }))
+  const items = Array.from({ length: 501 }, (_, i) => ({
+    membershipId: `cccccccc-cccc-4ccc-8ccc-${String(i).padStart(12, '0')}`,
+    eligible: true,
+    student: { ...ivanov, lastName: 'Пример ' + i },
+    reason: null,
+  }))
+  api.on('GET', `/teacher/groups/${GROUP_A}/academic-years/${STATE_OLD}/rollover-preview`, () => ({
+    body: {
+      source: { academicYear: '2025/2026', studyYear: 1 },
+      target: { academicYear: '2027/2028', studyYear: 2 },
+      canExecute: true,
+      blockingReasons: [],
+      summary: {
+        totalActiveMemberships: 501,
+        eligible: 501,
+        inactiveAccounts: 0,
+        alreadyEnrolled: 0,
+      },
+      items,
+    },
+  }))
+  await page.goto(
+    `/space/teacher/memberships?group=${GROUP_A}&state=${STATE_OLD}&panel=rollover&target=${STATE_NEXT}`,
+  )
+  await page.getByRole('button', { name: 'Выбрать первые 500' }).click()
+  await expect(page.getByText('Выбрано: 500.')).toBeVisible()
+  const boxes = page.getByRole('main').getByRole('checkbox')
+  await expect(boxes.last()).toBeDisabled()
+  await boxes.first().uncheck()
+  await expect(boxes.last()).toBeEnabled()
+  await page.getByRole('button', { name: 'Снять выбор' }).click()
+  await expect(page.getByText('Выбрано: 0.')).toBeVisible()
 })

@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { onBeforeUnmount, provide, watch } from 'vue'
+import { onBeforeUnmount, provide, toRef, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import { useSettings } from '@/modules/settings'
 import { createBloomSchedule, bloomKey } from '@/shared/brand/bloom'
-import { enterPage } from '@/shared/motion'
+import { enterPage, motionKey } from '@/shared/motion'
 
 const route = useRoute()
 const { state: settings } = useSettings()
 const blooms = createBloomSchedule()
 provide(bloomKey, blooms)
+provide(motionKey, toRef(settings, 'motion'))
 function syncBlooms() {
   blooms.sync(settings.motion && !document.hidden)
 }

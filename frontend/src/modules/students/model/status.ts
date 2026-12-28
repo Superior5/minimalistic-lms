@@ -10,7 +10,7 @@ export const membershipStatuses: readonly MembershipStatus[] = [
 ]
 
 export const membershipStatusLabels: Record<MembershipStatus, string> = {
-  ACTIVE: 'Активное',
+  ACTIVE: 'Учится',
   TRANSFERRED: 'Переведён',
   EXPELLED: 'Отчислен',
   GRADUATED: 'Выпущен',

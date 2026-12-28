@@ -3,7 +3,7 @@ import type { RoleCode } from '@/shared/api'
 export type WorkspaceId = 'admin' | 'teacher' | 'student'
 
 export interface SpaceSection {
-  id: string
+  id: 'teachers' | 'academic' | 'students' | 'groups' | 'memberships' | 'learning'
   name: string
   path: string
   label: string
@@ -24,7 +24,7 @@ export interface SpaceWorkspace {
 
 function section(
   workspace: WorkspaceId,
-  id: string,
+  id: SpaceSection['id'],
   label: string,
   description: string,
   stage: string,

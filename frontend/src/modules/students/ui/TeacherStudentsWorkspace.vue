@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
-import { RotateCcw } from 'lucide-vue-next'
+import { RotateCcw, SlidersHorizontal } from 'lucide-vue-next'
 import { useStudentsApi, type TeacherStudent } from '../api/studentsApi'
 import { studentErrorMessage } from '../model/errors'
 import {
@@ -16,12 +16,12 @@ import { membershipStatusLabels, membershipStatuses } from '../model/status'
 import StudentListSkeleton from './StudentListSkeleton.vue'
 import TeacherStudentDetailDialog from './TeacherStudentDetailDialog.vue'
 import TeacherStudentTable from './TeacherStudentTable.vue'
-import HikmaOrnament from '@/shared/brand/HikmaOrnament.vue'
 import HikmaEmptyState from '@/shared/brand/HikmaEmptyState.vue'
 import { HkButton } from '@/shared/ui/button'
 import { HkFormField } from '@/shared/ui/form-field'
 import { HkInput } from '@/shared/ui/input'
 import { HkNote } from '@/shared/ui/note'
+import { HkLoadingRegion } from '@/shared/ui/loading-region'
 import { HkSelect } from '@/shared/ui/select'
 
 const route = useRoute()
@@ -42,13 +42,13 @@ watch(
 function applyFilters(next: Partial<StudentListFilters>) {
   if (searchTimer) clearTimeout(searchTimer)
   searchTimer = undefined
-  const merged = { ...filters.value, ...next }
+  const merged = { ...filters.value, search: searchInput.value, ...next }
   void router.replace({ query: teacherStudentQuery(merged) })
 }
 
 watch(searchInput, (value) => {
-  if (value === filters.value.search) return
   if (searchTimer) clearTimeout(searchTimer)
+  if (value === filters.value.search) return
   searchTimer = setTimeout(() => {
     if (value !== filters.value.search) applyFilters({ search: value, page: 1 })
   }, 300)
@@ -103,7 +103,7 @@ const accountStatusOptions = [
 ]
 const membershipStatusOptions = membershipStatuses.map((status) => ({
   value: status,
-  label: membershipStatusLabels[status],
+  label: status === 'ACTIVE' ? 'Учатся сейчас' : membershipStatusLabels[status],
 }))
 
 const statusValue = computed(() =>
@@ -140,6 +140,11 @@ const hasFilters = computed(
     filters.value.membershipStatus !== 'ACTIVE',
 )
 
+const extraCount = computed(
+  () => Number(!!filters.value.academicYearId) + Number(filters.value.isActive !== undefined),
+)
+const expanded = ref(extraCount.value > 0)
+
 function resetFilters() {
   searchInput.value = ''
   applyFilters({
@@ -168,6 +173,12 @@ const pageLabel = computed(() =>
     : '',
 )
 
+watch(data, (page) => {
+  if (page && page.page > Math.max(1, page.totalPages) && !page.items.length) {
+    applyFilters({ page: Math.max(1, page.totalPages) })
+  }
+})
+
 function changePage(page: number) {
   if (page < 1 || page > totalPages.value) return
   applyFilters({ page })
@@ -187,7 +198,7 @@ function openDetail(student: TeacherStudent) {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-4 md:space-y-5">
     <header>
       <nav aria-label="Навигационная цепочка" class="hk-caption text-muted-ink">
         <RouterLink :to="{ name: 'space-teacher' }" class="text-link underline underline-offset-4">
@@ -196,110 +207,139 @@ function openDetail(student: TeacherStudent) {
         <span aria-hidden="true"> / </span>
         <span>Студенты</span>
       </nav>
-      <h1 class="hk-display text-heading mt-3">Студенты</h1>
-      <p class="hk-reading text-muted-ink mt-3 max-w-(--hk-reading-max)">
-        Студенты ваших учебных групп и история их обучения.
-      </p>
+      <h1 class="hk-title text-heading mt-2">
+        Студенты<span v-if="total" class="hk-ui text-muted-ink ml-2 align-middle"
+          >· {{ total }}</span
+        >
+      </h1>
     </header>
-    <HikmaOrnament />
 
     <form class="space-y-4" role="search" @submit.prevent="submitSearch">
-      <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div
+        class="grid gap-3 items-end md:grid-cols-2 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.9fr)_auto]"
+      >
         <HkFormField label="Поиск">
           <HkInput
             v-model="searchInput"
             name="search"
             type="search"
-            placeholder="ФИО, email или номер студента"
-          />
-        </HkFormField>
-        <HkFormField label="Статус аккаунта">
-          <HkSelect
-            :model-value="statusValue"
-            :options="accountStatusOptions"
-            @update:model-value="setStatus"
-          />
-        </HkFormField>
-        <HkFormField label="Группа">
+            placeholder="Фамилия, имя, почта или номер"
+          /> </HkFormField
+        ><HkFormField label="Группа">
           <HkSelect
             :model-value="filters.groupId ?? 'all'"
             :options="groupSelectOptions"
             @update:model-value="setGroup"
-          />
-        </HkFormField>
-        <HkFormField label="Учебный год">
-          <HkSelect
-            :model-value="filters.academicYearId ?? 'all'"
-            :options="yearSelectOptions"
-            @update:model-value="setYear"
-          />
-        </HkFormField>
-        <HkFormField label="Статус периода">
+          /> </HkFormField
+        ><HkFormField label="Статус обучения">
           <HkSelect
             :model-value="filters.membershipStatus"
             :options="membershipStatusOptions"
             @update:model-value="setMembershipStatus"
           />
         </HkFormField>
+        <div class="flex flex-wrap gap-2">
+          <HkButton
+            variant="secondary"
+            :aria-expanded="expanded"
+            aria-controls="extra-filters"
+            @click="expanded = !expanded"
+            ><template #leading><SlidersHorizontal /></template>Фильтры{{
+              extraCount ? ' · ' + extraCount : ''
+            }}</HkButton
+          >
+          <HkButton v-if="hasFilters" variant="ghost" @click="resetFilters">
+            <template #leading><RotateCcw /></template>Сбросить
+          </HkButton>
+        </div>
       </div>
-      <div class="flex justify-end">
-        <HkButton type="button" variant="ghost" :disabled="!hasFilters" @click="resetFilters">
-          <template #leading><RotateCcw /></template>
-          Сбросить
-        </HkButton>
+      <div
+        v-show="expanded"
+        id="extra-filters"
+        class="grid gap-3 sm:grid-cols-2 bg-subtle rounded-panel p-3"
+      >
+        <HkFormField label="Статус аккаунта">
+          <HkSelect
+            :model-value="statusValue"
+            :options="accountStatusOptions"
+            @update:model-value="setStatus"
+          /> </HkFormField
+        ><HkFormField label="Учебный год">
+          <HkSelect
+            :model-value="filters.academicYearId ?? 'all'"
+            :options="yearSelectOptions"
+            @update:model-value="setYear"
+          />
+        </HkFormField>
       </div>
     </form>
 
-    <StudentListSkeleton v-if="listLoading" />
-    <div v-else-if="isError" class="space-y-4">
-      <HkNote tone="danger" role="alert" title="Не удалось загрузить студентов">
-        <span class="hk-caption">{{ listError }}</span>
-      </HkNote>
-      <HkButton type="button" variant="secondary" @click="refetch()">Повторить</HkButton>
-    </div>
-    <template v-else>
-      <div v-if="!students.length" class="space-y-4">
-        <HikmaEmptyState subject="students" title="Студенты не найдены">
-          {{
-            hasFilters
-              ? 'Измените запрос или сбросьте фильтры.'
-              : 'Студентов в ваших учебных группах пока нет.'
-          }}
-        </HikmaEmptyState>
-        <HkButton v-if="hasFilters" type="button" variant="secondary" @click="resetFilters">
-          Сбросить фильтры
-        </HkButton>
+    <HkNote v-if="groupsQuery.isError.value" role="alert" tone="warning"
+      >Не удалось загрузить группы и учебные годы.
+      <HkButton variant="ghost" size="sm" @click="groupsQuery.refetch()">Повторить</HkButton>
+    </HkNote>
+    <HkLoadingRegion :pending="listLoading">
+      <template #loading><StudentListSkeleton readonly /></template>
+      <div v-if="isError" class="space-y-4">
+        <HkNote tone="danger" role="alert" title="Не удалось загрузить студентов">
+          <span class="hk-caption">{{ listError }}</span>
+        </HkNote>
+        <HkButton type="button" variant="secondary" @click="refetch()">Повторить</HkButton>
       </div>
-      <div v-else :aria-busy="isFetching">
-        <TeacherStudentTable :students="students" @details="openDetail" />
-        <div
-          class="border-line text-muted-ink mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4"
-        >
-          <p class="hk-caption">{{ pageLabel }}</p>
-          <div class="flex flex-wrap gap-2">
-            <HkButton
-              type="button"
-              variant="secondary"
-              size="sm"
-              :disabled="filters.page <= 1"
-              @click="changePage(filters.page - 1)"
-            >
-              Назад
-            </HkButton>
-            <HkButton
-              type="button"
-              variant="secondary"
-              size="sm"
-              :disabled="filters.page >= Math.max(1, totalPages)"
-              @click="changePage(filters.page + 1)"
-            >
-              Вперёд
-            </HkButton>
+      <template v-else>
+        <div v-if="!students.length" class="space-y-4">
+          <HikmaEmptyState subject="students" title="Студенты не найдены">
+            {{
+              hasFilters
+                ? 'Измените запрос или сбросьте фильтры.'
+                : 'Студентов в ваших учебных группах пока нет.'
+            }}
+          </HikmaEmptyState>
+          <RouterLink
+            v-if="!hasFilters && groupsQuery.isSuccess.value"
+            class="text-link underline underline-offset-4"
+            :to="{
+              name: groupEntries.length ? 'space-teacher-memberships' : 'space-teacher-groups',
+            }"
+            >{{
+              groupEntries.length ? 'Перейти к зачислениям' : 'Перейти к созданию группы'
+            }}</RouterLink
+          >
+          <HkButton v-if="hasFilters" type="button" variant="secondary" @click="resetFilters">
+            Сбросить фильтры
+          </HkButton>
+        </div>
+        <div v-else :aria-busy="isFetching">
+          <TeacherStudentTable :students="students" @details="openDetail" />
+          <div
+            v-if="totalPages > 1"
+            class="border-line text-muted-ink mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4"
+          >
+            <p class="hk-caption">{{ pageLabel }}</p>
+            <div class="flex flex-wrap gap-2">
+              <HkButton
+                type="button"
+                variant="secondary"
+                size="sm"
+                :disabled="filters.page <= 1"
+                @click="changePage(filters.page - 1)"
+              >
+                Назад
+              </HkButton>
+              <HkButton
+                type="button"
+                variant="secondary"
+                size="sm"
+                :disabled="filters.page >= Math.max(1, totalPages)"
+                @click="changePage(filters.page + 1)"
+              >
+                Вперёд
+              </HkButton>
+            </div>
           </div>
         </div>
-      </div>
-    </template>
-
+      </template>
+    </HkLoadingRegion>
     <TeacherStudentDetailDialog
       v-model:open="detailOpen"
       :student-id="detailId"
