@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import {
+  BookMarked,
   BookOpen,
   CalendarDays,
   ClipboardList,
   GraduationCap,
+  Library,
   Users,
   UsersRound,
 } from 'lucide-vue-next'
@@ -16,6 +18,8 @@ const placeholders = {
   students: GraduationCap,
   groups: UsersRound,
   memberships: ClipboardList,
+  subjects: Library,
+  courses: BookMarked,
 }
 defineProps<{ subject: keyof typeof placeholders }>()
 </script>

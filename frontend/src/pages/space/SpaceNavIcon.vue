@@ -98,7 +98,19 @@ defineProps<{
       <path class="move chalk accent" d="m13 11.5 2.1 2.1" stroke-width="2.3" />
     </g>
 
-    <g v-else-if="name === 'learning'">
+    <g v-else-if="name === 'subjects'">
+      <path
+        d="M4 5.5C6.8 5.5 9 6 12 8C15 6 17.2 5.5 20 5.5V18.5C17.2 18.5 15 19 12 21C9 19 6.8 18.5 4 18.5Z"
+      />
+      <path d="M12 8V21" />
+      <path class="ink accent" d="M7 11H9.5M7 15H9.5" pathLength="1" />
+      <g class="move mark accent">
+        <circle cx="16" cy="12" r="2" fill="currentColor" stroke="none" />
+        <path d="M16 14V17" />
+      </g>
+    </g>
+
+    <g v-else-if="name === 'courses'">
       <path d="M12 9V21Q8.5 18.3 2 19V6Q8 5.6 12 9Q16 5.6 22 6V19Q15.5 18.3 12 21Z" />
       <path class="move page" d="M12 9Q14 5 19 3V15.5Q15 16 12 20Z" fill="var(--hk-bg-page)" />
       <path
@@ -198,6 +210,11 @@ defineProps<{
 }
 .ribbon {
   transform: translateY(calc(-3px * var(--engaged)));
+}
+.mark {
+  transform-origin: 16px 12px;
+  transform: translate(calc(1.5px * var(--engaged)), calc(-1.5px * var(--engaged)))
+    rotate(calc(18deg * var(--engaged)));
 }
 .upper {
   transform: translateX(calc(8px * var(--engaged)));

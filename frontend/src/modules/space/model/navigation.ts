@@ -3,7 +3,7 @@ import type { RoleCode } from '@/shared/api'
 export type WorkspaceId = 'admin' | 'teacher' | 'student'
 
 export interface SpaceSection {
-  id: 'teachers' | 'academic' | 'students' | 'groups' | 'memberships' | 'learning'
+  id: 'teachers' | 'academic' | 'students' | 'subjects' | 'courses' | 'groups' | 'memberships'
   name: string
   path: string
   label: string
@@ -83,6 +83,22 @@ export const workspaceDefinitions: readonly SpaceWorkspace[] = [
         false,
       ),
       section('admin', 'students', 'Студенты', 'Профили студентов и учебные группы.', 'F6', false),
+      section(
+        'admin',
+        'subjects',
+        'Предметы',
+        'Глобальный каталог учебных дисциплин.',
+        'F7',
+        false,
+      ),
+      section(
+        'admin',
+        'courses',
+        'Курсы',
+        'Учебные курсы преподавателей и их офферинги.',
+        'F7',
+        false,
+      ),
     ],
   ),
   workspace(
@@ -97,6 +113,14 @@ export const workspaceDefinitions: readonly SpaceWorkspace[] = [
         'Календарь',
         'Учебные годы, семестры и их состояния.',
         'F5',
+        false,
+      ),
+      section(
+        'teacher',
+        'courses',
+        'Курсы',
+        'Ваши учебные курсы, офферинги и зачисления.',
+        'F7',
         false,
       ),
       section('teacher', 'students', 'Студенты', 'Студенты ваших учебных групп.', 'F6', false),
@@ -123,7 +147,7 @@ export const workspaceDefinitions: readonly SpaceWorkspace[] = [
     'Обучение',
     'Материалы, задания и учебный прогресс.',
     ['STUDENT'],
-    [section('student', 'learning', 'Обучение', 'Материалы, задания и учебный прогресс.', 'F7+')],
+    [section('student', 'courses', 'Мои курсы', 'Курсы, на которые вы зачислены.', 'F7', false)],
   ),
 ]
 

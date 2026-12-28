@@ -1,8 +1,10 @@
 # Frontend state
 
-Updated 2026-12-28. **Next functional stage — F7 Subjects & Courses.** F3, F3.1, F4
-Teachers Management, F5 Academic Structure, F6 Students Management, F6.1 Groups
-Management and F6.2 Memberships are implemented; the
+Updated 2026-12-29. **F7 Subjects & Courses is in progress.** The first slice implements
+the ADMIN subject catalog, the ADMIN/TEACHER course directory with course lifecycle and
+the read-only STUDENT course view. Offerings, group assignments, enrollments and
+enrollment diff/sync remain. F3, F3.1, F4 Teachers Management, F5 Academic Structure,
+F6 Students Management, F6.1 Groups Management and F6.2 Memberships are implemented; the
 [shared state](../CURRENT_STATE.md) tracks backend stages independently. See
 [API client and session](ARCHITECTURE.md#api-client-and-session),
 [application shell and settings](ARCHITECTURE.md#application-shell-and-settings),
@@ -10,8 +12,9 @@ Management and F6.2 Memberships are implemented; the
 [ADR-009](../decisions/ADR-009-frontend-session-and-api-integration.md),
 [ADR-010](../decisions/ADR-010-application-shell-and-shared-settings.md),
 [ADR-011](../decisions/ADR-011-workspace-model-and-navigation.md),
-[ADR-012](../decisions/ADR-012-authenticated-api-client-for-domain-modules.md) and
-[ADR-015](../decisions/ADR-015-frontend-academic-calendar-scope.md).
+[ADR-012](../decisions/ADR-012-authenticated-api-client-for-domain-modules.md),
+[ADR-015](../decisions/ADR-015-frontend-academic-calendar-scope.md) and
+[ADR-016](../decisions/ADR-016-frontend-subjects-and-courses-scope.md).
 
 ## Loading feedback
 
@@ -22,7 +25,22 @@ Cached content and query execution remain independent of it.
 
 ## Workspace navigation
 
-The sidebar and mobile menu share eight [custom animated icons](design-system/motion.md#workspace-navigation-icons) across all roles. The header controls retain their existing icons.
+The sidebar and mobile menu share role-specific [custom animated icons](design-system/motion.md#workspace-navigation-icons), including the new «Предметы» and «Курсы» sections. The header controls retain their existing icons.
+
+## F7 subjects and courses (first slice)
+
+The `courses` module owns the global subject catalog at `/space/admin/subjects`, the
+course directory at `/space/admin/courses` and `/space/teacher/courses`, and the student
+read-only `/space/student/courses` view that replaces the former «Обучение» placeholder.
+Subjects support route-backed search, pagination and create/edit dialogs. Courses use a
+route-backed master-detail workspace with `page`, `search`, `status`, `subjectId` and
+selected `course` query parameters; creation and editing include cover/color preview,
+and activation, archiving and restoration use confirmation dialogs. ADMIN-only accounts
+can manage existing courses but cannot create them because course creation requires the
+`TEACHER` role. The student page lists own enrollments with a status filter and hides
+single-page pagination. All course queries use the `['courses']` prefix. Cover and color
+identifiers from the Stage 4 demo map to the three existing bundled artwork plates and
+palette tokens; no new artwork assets were added.
 
 ## F6–F6.2 usability updates
 
@@ -56,6 +74,7 @@ preview never adds students to the teacher's selection.
 | F6    | Students Management at `/space/admin/students` and `/space/teacher/students`: ADMIN global student directory with route-backed `page`, `search` and `isActive` filters, create without enrollment, edit profile, block/reactivate, reset password with one-time password modal, and profile details dialog with actions. TEACHER read-only directory of own-group students with route-backed account, group, academic year and membership-status filters, plus a details dialog with scoped membership history filters and pagination. Layout-matching student skeleton, empty/error/loading states, localized stable-code messages and no enrollment/transfer actions (deferred to F6.2). |
 | F6.1  | Groups Management at `/space/teacher/groups`: route-backed `page`, `search`, `status`, `academicYearId` and `studyYear` filters, responsive group table with current annual state, create group together with its first annual state, edit active group, archive with confirmation, details dialog with current-year-first annual state history, add annual state with manual study year, edit study year before memberships exist, and archive an annual state when no open memberships remain. Archived groups and states stay read-only; conflicts use stable server codes. Uses the shared academic-year lookup, `HkNote` and existing Hikma UI only, plus a dedicated group list skeleton. |
 | F6.2  | Memberships at `/space/teacher/memberships`: route-backed group and annual-state context (`group`, `state`, `panel`, `target`, `search`, `status`, `page`) with automatic canonical defaults, roster search/status/pagination, enrollment dialog with explicit `CREATE_NEW` and `EXISTING` modes (one-time temporary password only for a new account), membership details dialog, close and restore confirmations, transfer dialog limited to active own groups in the same open academic year, and a route-backed `?panel=rollover` panel with target state selection, preview summary and blocking reasons, eligible candidate selection, execution confirmation, conflict details and preview refresh. Archived/inactive contexts keep closing available while disabling enrollment, transfer and restore. All mutations invalidate `['memberships']` and student caches. |
+| F7 (first slice) | Subjects catalog at `/space/admin/subjects` with route-backed search, pagination and create/edit dialogs; courses directory at `/space/admin/courses` and `/space/teacher/courses` with route-backed `page`, `search`, `status`, `subjectId` and selected `course`, cover/color preview, create/edit and activate/archive/restore confirmations; read-only student courses at `/space/student/courses` with `page` and `status` filters. See [ADR-016](../decisions/ADR-016-frontend-subjects-and-courses-scope.md). |
 
 Use the [public Storybook](https://hikma-storybook.opendeploy.ru/) as an additional
 visual reference. Its revision may differ. Use repository code and documentation for
@@ -89,9 +108,10 @@ No visual baselines exist. Creating or updating them requires explicit approval.
   authentication screens, forced password change, a role-aware protected shell, explicit
   workspace navigation, teachers administration, the academic calendar, student
   directories, teacher group management and membership workflows. Academic management
-  F6–F6.2 is complete; the next roadmap stage is F7 Subjects & Courses. The public `/` home
-  is intentionally available to everyone and is reserved for future optional games and
-  puzzles as a separate feature.
+  F6–F6.2 is complete. F7 is in progress: subjects, courses and the student course view
+  are implemented; offerings, group assignments, enrollments and enrollment diff/sync
+  remain. The public `/` home is intentionally available to everyone and is reserved for
+  future optional games and puzzles as a separate feature.
 - F6 student details are modal dialogs rather than standalone routes, so a detailed student
   URL is not deep-linkable. Teacher membership-history filters and pagination stay local to
   the details dialog; the directory filters remain route-backed. The contract has no admin
@@ -123,7 +143,16 @@ No visual baselines exist. Creating or updating them requires explicit approval.
   dependency at the same version already used by Reka UI) for ISO date conversion; display
   format does not depend on the browser locale. Month/year quick typing is not provided;
   keyboard navigation uses arrows, Enter/Space, PageUp/PageDown and Shift+PageUp/PageDown.
-- Backend Stage 4 routes are in the updated [OpenAPI snapshot](../api/openapi.json), but their frontend screens/modules are not connected yet. Local manual data and demo accounts are described in [backend README](../../backend/README.md#demo-data-for-local-development) and [Stage 4 demo scenarios](../modules/subjects-courses.md#local-demo-data); regenerate tracked API types with `npm run api:generate` before building those modules.
+- F7 first-slice limitations: ADMIN-only accounts cannot create courses because the
+  backend requires the `TEACHER` role. There is no global ADMIN group directory in the
+  current contract (`GET /teacher/groups` is TEACHER-owned), so group assignment
+  selection is limited to the supported teacher-owned path until a backend endpoint is
+  added. Offerings, group links, enrollments, manual overrides and enrollment diff/sync
+  screens are not implemented yet. The local cover/color catalog maps Stage 4 demo
+  identifiers to the three existing artwork plates; a richer artwork collection remains
+  future work. Local manual data and demo accounts are described in
+  [backend README](../../backend/README.md#demo-data-for-local-development) and
+  [Stage 4 demo scenarios](../modules/subjects-courses.md#local-demo-data).
 - Chromium checks do not establish cross-browser support or accessibility conformance.
   See [portal diagnostics](TESTING.md#f11-components). Hosted CI and automatic skill
   discovery in other tools have not been verified here. Automated F2.1 viewport and
@@ -142,6 +171,15 @@ application build. The login route shares the three approved SVGs with the catal
 
 ## Last local verification
 
+- F7 first slice on macOS arm64 with Node 24.24.0, npm 11.21.3 and Playwright Chromium 1.66:
+  `npm run check` passed format, lint, `api:check`, type check, 44 Vitest files / 173 tests
+  and the Vite build. `npm run test:e2e` passed 69 browser tests, including 4 new
+  `e2e/courses.spec.ts` scenarios covering subjects search/pagination/deep links/create/
+  edit, teacher course filters/deep links/create/edit/activate/archive/restore, the
+  ADMIN-only create restriction and the student course skeleton/filter/pagination/deep
+  links. `npm run build-storybook`, `npm run test:foundations` (9 tests) and
+  `npm run test:components` (36 tests) passed; the icon gallery now covers nine
+  workspace symbols. No visual baselines were created.
 - Latest loading-feedback, workspace-navigation and F6–F6.2 usability update
   (commit `785e39a`) on macOS arm64 with Node 24.24.0 and npm 11.21.3: `npm run check`
   passed format, lint, `api:check`, type check, 40 Vitest files / 161 tests and the Vite

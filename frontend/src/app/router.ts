@@ -12,6 +12,7 @@ import {
 import type { RoleCode } from '@/shared/api'
 import AcademicPage from '@/pages/space/AcademicPage.vue'
 import ChangePasswordPage from '@/pages/auth/ChangePasswordPage.vue'
+import CoursesPage from '@/pages/space/CoursesPage.vue'
 import GroupsPage from '@/pages/space/GroupsPage.vue'
 import HomePage from '@/pages/common/HomePage.vue'
 import MembershipsPage from '@/pages/space/MembershipsPage.vue'
@@ -19,11 +20,14 @@ import OverviewPage from '@/pages/space/OverviewPage.vue'
 import PlaceholderPage from '@/pages/space/PlaceholderPage.vue'
 import SpaceLayout from '@/pages/space/SpaceLayout.vue'
 import StudentsPage from '@/pages/space/StudentsPage.vue'
+import SubjectsPage from '@/pages/space/SubjectsPage.vue'
 import TeachersPage from '@/pages/space/TeachersPage.vue'
 
 function sectionComponent(workspace: WorkspaceId, section: string) {
   if (section === 'academic') return AcademicPage
   if (workspace === 'admin' && section === 'teachers') return TeachersPage
+  if (workspace === 'admin' && section === 'subjects') return SubjectsPage
+  if (section === 'courses') return CoursesPage
   if (section === 'students') return StudentsPage
   if (workspace === 'teacher' && section === 'groups') return GroupsPage
   if (workspace === 'teacher' && section === 'memberships') return MembershipsPage

@@ -19,14 +19,17 @@ describe('space workspaces', () => {
       'teachers',
       'academic',
       'students',
+      'subjects',
+      'courses',
     ])
     expect(workspaceById.teacher.sections.map((item) => item.id)).toEqual([
       'academic',
+      'courses',
       'students',
       'groups',
       'memberships',
     ])
-    expect(workspaceById.student.sections.map((item) => item.id)).toEqual(['learning'])
+    expect(workspaceById.student.sections.map((item) => item.id)).toEqual(['courses'])
   })
 
   it('activates the academic calendar and students directories where implemented', () => {
@@ -46,6 +49,18 @@ describe('space workspaces', () => {
     expect(
       workspaceById.teacher.sections.find((item) => item.id === 'memberships')?.comingSoon,
     ).toBe(false)
+    expect(workspaceById.admin.sections.find((item) => item.id === 'subjects')?.comingSoon).toBe(
+      false,
+    )
+    expect(workspaceById.admin.sections.find((item) => item.id === 'courses')?.comingSoon).toBe(
+      false,
+    )
+    expect(workspaceById.teacher.sections.find((item) => item.id === 'courses')?.comingSoon).toBe(
+      false,
+    )
+    expect(workspaceById.student.sections.find((item) => item.id === 'courses')?.comingSoon).toBe(
+      false,
+    )
   })
 
   it('persists only known workspace identifiers', () => {

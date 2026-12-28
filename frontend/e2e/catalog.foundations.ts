@@ -189,7 +189,7 @@ test('значки разделов реагируют на всю строку 
   for (const theme of ['paper', 'night']) {
     await openStory(page, 'space-icons', theme)
     const icons = page.locator('svg[data-icon]')
-    await expect(icons).toHaveCount(8)
+    await expect(icons).toHaveCount(9)
     for (const icon of await icons.all()) {
       const row = icon.locator('..')
       const part = icon.locator('.move').first()

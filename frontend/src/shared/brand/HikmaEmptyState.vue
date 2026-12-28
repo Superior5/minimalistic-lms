@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import HikmaIllustration from './HikmaIllustration.vue'
 defineProps<{
-  subject: 'years' | 'terms' | 'teachers' | 'students' | 'groups' | 'memberships'
+  subject:
+    'years' | 'terms' | 'teachers' | 'students' | 'groups' | 'memberships' | 'subjects' | 'courses'
   title: string
 }>()
 </script>

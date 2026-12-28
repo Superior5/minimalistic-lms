@@ -166,8 +166,8 @@ Use «Замедлить в 4 раза» for slow playback and «Без движ
 
 ## Workspace navigation icons
 
-[SpaceNavIcon](../../../frontend/src/pages/space/SpaceNavIcon.vue) draws the eight
-workspace symbols inline. Both menus pass the section ID, `overview` or `settings`
+[SpaceNavIcon](../../../frontend/src/pages/space/SpaceNavIcon.vue) draws the nine
+workspace symbols inline, including «Предметы» and «Курсы». Both menus pass the section ID, `overview` or `settings`
 as `name`, and the current motion setting as `motion`. The containing link owns
 focus, navigation and the accessible name. The decorative SVG occupies a fixed
 22px square and uses the link color with an editorial accent for the current,
@@ -177,7 +177,7 @@ Hover anywhere on a link with a hover-capable pointer or tab to it to move the
 internal parts over one panel duration. Leaving the link reverses the transition
 from its current position. There is no idle loop. The motion switch, reduced
 motion and forced colors all suppress travel and stroke drawing. Touch navigation
-needs no preliminary tap. Try all eight symbols in the
+needs no preliminary tap. Try all nine symbols in the
 [section icon gallery](http://127.0.0.1:6006/?path=/story/foundations--space-icons).
 
 ## Loading regions
