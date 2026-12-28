@@ -1,6 +1,6 @@
 # Frontend state
 
-Updated 2026-12-25. **Next functional stage — F7 Subjects & Courses.** F3, F3.1, F4
+Updated 2026-12-28. **Next functional stage — F7 Subjects & Courses.** F3, F3.1, F4
 Teachers Management, F5 Academic Structure, F6 Students Management, F6.1 Groups
 Management and F6.2 Memberships are implemented; the
 [shared state](../CURRENT_STATE.md) tracks backend stages independently. See
@@ -142,6 +142,11 @@ application build. The login route shares the three approved SVGs with the catal
 
 ## Last local verification
 
+- Latest loading-feedback, workspace-navigation and F6–F6.2 usability update
+  (commit `785e39a`) on macOS arm64 with Node 24.24.0 and npm 11.21.3: `npm run check`
+  passed format, lint, `api:check`, type check, 40 Vitest files / 161 tests and the Vite
+  build. Browser suites (`npm run test:e2e`, `npm run test:foundations`,
+  `npm run test:components`) were not re-run after these changes.
 - F6.2 on macOS arm64 with Node 24.24.0, npm 11.21.3 and Playwright Chromium 1.66:
   `npm run check` passed format, lint, `api:check`, type check, 38 Vitest files / 157 tests
   and the Vite build. `npm run test:e2e` passed 61 browser tests, including 7 new
