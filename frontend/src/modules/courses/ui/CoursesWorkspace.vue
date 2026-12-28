@@ -23,6 +23,7 @@ import CourseDetailPanel from './CourseDetailPanel.vue'
 import CourseFormDialog from './CourseFormDialog.vue'
 import CourseListSkeleton from './CourseListSkeleton.vue'
 import CourseTable from './CourseTable.vue'
+import OfferingsSection from './OfferingsSection.vue'
 import HikmaEmptyState from '@/shared/brand/HikmaEmptyState.vue'
 import HikmaLoader from '@/shared/brand/HikmaLoader.vue'
 import HikmaOrnament from '@/shared/brand/HikmaOrnament.vue'
@@ -209,11 +210,23 @@ const detailLoading = computed(
 )
 
 function selectCourse(course: CourseView) {
-  applyFilters({ courseId: course.id })
+  applyFilters({
+    courseId: course.id,
+    offeringId: undefined,
+    offeringPage: 1,
+    offeringStatus: undefined,
+    offeringTermId: undefined,
+  })
 }
 
 function closeCourse() {
-  applyFilters({ courseId: undefined })
+  applyFilters({
+    courseId: undefined,
+    offeringId: undefined,
+    offeringPage: 1,
+    offeringStatus: undefined,
+    offeringTermId: undefined,
+  })
 }
 
 const formOpen = ref(false)
@@ -271,6 +284,10 @@ async function submitForm(payload: CourseFormPayload) {
           status: undefined,
           subjectId: undefined,
           courseId: created.id,
+          offeringId: undefined,
+          offeringPage: 1,
+          offeringStatus: undefined,
+          offeringTermId: undefined,
         }),
       })
       props.notify('Курс создан')
@@ -388,6 +405,7 @@ async function confirmStatus() {
     </HkNote>
 
     <form
+      v-if="!selectedId"
       class="grid items-end gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_11rem_minmax(0,15rem)_auto]"
       role="search"
       @submit.prevent="submitSearch"
@@ -420,78 +438,74 @@ async function confirmStatus() {
       </HkButton>
     </form>
 
-    <div
-      class="grid items-start gap-6"
-      :class="selectedId ? 'xl:grid-cols-[minmax(0,1fr)_minmax(0,27rem)]' : 'xl:grid-cols-1'"
-    >
-      <section aria-label="Список курсов" class="min-w-0">
-        <HkLoadingRegion :pending="listLoading">
-          <template #loading><CourseListSkeleton /></template>
-          <div v-if="isError" class="space-y-4">
-            <HkNote tone="danger" role="alert" title="Не удалось загрузить курсы">
-              <span class="hk-caption">{{ listError }}</span>
-            </HkNote>
-            <HkButton type="button" variant="secondary" @click="refetch()">Повторить</HkButton>
+    <section v-if="!selectedId" aria-label="Список курсов" class="min-w-0">
+      <HkLoadingRegion :pending="listLoading">
+        <template #loading><CourseListSkeleton /></template>
+        <div v-if="isError" class="space-y-4">
+          <HkNote tone="danger" role="alert" title="Не удалось загрузить курсы">
+            <span class="hk-caption">{{ listError }}</span>
+          </HkNote>
+          <HkButton type="button" variant="secondary" @click="refetch()">Повторить</HkButton>
+        </div>
+        <template v-else>
+          <div v-if="!courses.length" class="space-y-4">
+            <HikmaEmptyState subject="courses" title="Курсы не найдены">
+              {{
+                hasFilters
+                  ? 'Измените запрос или сбросьте фильтры.'
+                  : canCreateCourse
+                    ? 'Добавьте первый курс, чтобы планировать его офферинги.'
+                    : 'Курсы появятся после создания преподавателем.'
+              }}
+            </HikmaEmptyState>
+            <HkButton v-if="hasFilters" type="button" variant="secondary" @click="resetFilters">
+              Сбросить фильтры
+            </HkButton>
           </div>
-          <template v-else>
-            <div v-if="!courses.length" class="space-y-4">
-              <HikmaEmptyState subject="courses" title="Курсы не найдены">
-                {{
-                  hasFilters
-                    ? 'Измените запрос или сбросьте фильтры.'
-                    : canCreateCourse
-                      ? 'Добавьте первый курс, чтобы планировать его офферинги.'
-                      : 'Курсы появятся после создания преподавателем.'
-                }}
-              </HikmaEmptyState>
-              <HkButton v-if="hasFilters" type="button" variant="secondary" @click="resetFilters">
-                Сбросить фильтры
-              </HkButton>
-            </div>
-            <div v-else :aria-busy="isFetching">
-              <CourseTable
-                :courses="courses"
-                :selected-id="selectedId ?? undefined"
-                @select="selectCourse"
-                @edit="openEdit"
-                @activate="openStatus('activate', $event)"
-                @archive="openStatus('archive', $event)"
-                @restore="openStatus('restore', $event)"
-              />
-              <div
-                v-if="totalPages > 1"
-                class="border-line text-muted-ink mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4"
-              >
-                <p class="hk-caption">{{ pageLabel }}</p>
-                <div class="flex flex-wrap gap-2">
-                  <HkButton
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    :disabled="filters.page <= 1"
-                    @click="changePage(filters.page - 1)"
-                  >
-                    Назад
-                  </HkButton>
-                  <HkButton
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    :disabled="filters.page >= Math.max(1, totalPages)"
-                    @click="changePage(filters.page + 1)"
-                  >
-                    Вперёд
-                  </HkButton>
-                </div>
+          <div v-else :aria-busy="isFetching">
+            <CourseTable
+              :courses="courses"
+              :selected-id="selectedId ?? undefined"
+              @select="selectCourse"
+              @edit="openEdit"
+              @activate="openStatus('activate', $event)"
+              @archive="openStatus('archive', $event)"
+              @restore="openStatus('restore', $event)"
+            />
+            <div
+              v-if="totalPages > 1"
+              class="border-line text-muted-ink mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4"
+            >
+              <p class="hk-caption">{{ pageLabel }}</p>
+              <div class="flex flex-wrap gap-2">
+                <HkButton
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  :disabled="filters.page <= 1"
+                  @click="changePage(filters.page - 1)"
+                >
+                  Назад
+                </HkButton>
+                <HkButton
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  :disabled="filters.page >= Math.max(1, totalPages)"
+                  @click="changePage(filters.page + 1)"
+                >
+                  Вперёд
+                </HkButton>
               </div>
             </div>
-          </template>
-        </HkLoadingRegion>
-      </section>
+          </div>
+        </template>
+      </HkLoadingRegion>
+    </section>
 
-      <template v-if="selectedId">
+    <div v-else class="min-w-0 space-y-6">
+      <template v-if="selectedCourse">
         <CourseDetailPanel
-          v-if="selectedCourse"
           :course="selectedCourse"
           @close="closeCourse"
           @edit="openEdit"
@@ -499,27 +513,26 @@ async function confirmStatus() {
           @archive="openStatus('archive', $event)"
           @restore="openStatus('restore', $event)"
         />
-        <aside v-else-if="detailError" class="min-w-0 space-y-4">
-          <HkButton type="button" variant="ghost" size="sm" @click="closeCourse">
-            К списку
-          </HkButton>
-          <HkNote tone="danger" role="alert" title="Не удалось загрузить курс">
-            <span class="hk-caption">{{ detailError }}</span>
-          </HkNote>
-          <div class="flex flex-wrap gap-2">
-            <HkButton type="button" variant="secondary" @click="detailQuery.refetch()">
-              Повторить
-            </HkButton>
-            <HkButton type="button" variant="ghost" @click="closeCourse">К списку</HkButton>
-          </div>
-        </aside>
-        <div
-          v-else-if="detailLoading"
-          class="border-line bg-surface rounded-panel grid min-h-56 place-items-center border p-6"
-        >
-          <HikmaLoader label="Загружаем курс…" />
-        </div>
+        <OfferingsSection :course="selectedCourse" :notify="props.notify" />
       </template>
+      <aside v-else-if="detailError" class="min-w-0 space-y-4">
+        <HkButton type="button" variant="ghost" size="sm" @click="closeCourse"> К списку </HkButton>
+        <HkNote tone="danger" role="alert" title="Не удалось загрузить курс">
+          <span class="hk-caption">{{ detailError }}</span>
+        </HkNote>
+        <div class="flex flex-wrap gap-2">
+          <HkButton type="button" variant="secondary" @click="detailQuery.refetch()">
+            Повторить
+          </HkButton>
+          <HkButton type="button" variant="ghost" @click="closeCourse">К списку</HkButton>
+        </div>
+      </aside>
+      <div
+        v-else-if="detailLoading"
+        class="border-line bg-surface rounded-panel grid min-h-56 place-items-center border p-6"
+      >
+        <HikmaLoader label="Загружаем курс…" />
+      </div>
     </div>
 
     <CourseFormDialog

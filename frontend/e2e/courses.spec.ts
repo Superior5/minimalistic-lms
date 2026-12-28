@@ -90,10 +90,14 @@ const SUBJECT_PHYSICS_ID = '22222222-2222-4222-8222-222222222222'
 const COURSE_ALGEBRA_ID = '33333333-3333-4333-8333-333333333333'
 const COURSE_PHYSICS_ID = '44444444-4444-4444-8444-444444444444'
 const COURSE_NEW_ID = '55555555-5555-4555-8555-555555555555'
-const TERM_ID = '66666666-6666-4666-8666-666666666666'
-const OWNER_ID = '77777777-7777-4777-8777-777777777777'
-const ENROLLMENT_ID = '88888888-8888-4888-8888-888888888888'
-const OFFERING_ID = '99999999-9999-4999-8999-999999999999'
+const YEAR_ID = '66666666-6666-4666-8666-666666666666'
+const TERM_ID = '77777777-7777-4777-8777-777777777777'
+const TERM_NEXT_ID = '77777777-7777-4777-8777-888888888888'
+const OWNER_ID = '88888888-8888-4888-8888-888888888888'
+const ENROLLMENT_ID = '99999999-9999-4999-8999-999999999999'
+const OFFERING_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+const OFFERING_NEW_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+const OFFERING_OTHER_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
 
 function subjectView(overrides: Record<string, unknown> = {}) {
   return {
@@ -145,6 +149,78 @@ const physicsCourse = () =>
     status: 'DRAFT',
     subject: { id: SUBJECT_PHYSICS_ID, name: 'Физика', code: 'PHYS' },
   })
+
+function termView(overrides: Record<string, unknown> = {}) {
+  return {
+    id: TERM_ID,
+    academicYearId: YEAR_ID,
+    number: 1,
+    name: 'Осенний семестр',
+    startDate: '2026-09-01',
+    endDate: '2027-01-31',
+    isCurrent: true,
+    closedAt: null as string | null,
+    closedById: null as string | null,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+    ...overrides,
+  }
+}
+
+function offeringView(overrides: Record<string, unknown> = {}) {
+  return {
+    id: OFFERING_ID,
+    courseId: COURSE_ALGEBRA_ID,
+    academicTermId: TERM_ID,
+    title: 'Алгебра — осенний поток',
+    code: 'ALG-1',
+    academicHours: 72,
+    credits: 4,
+    assessmentTypes: ['EXAM'],
+    status: 'DRAFT',
+    archivedAt: null as string | null,
+    academicTerm: {
+      id: TERM_ID,
+      academicYearId: YEAR_ID,
+      number: 1,
+      name: 'Осенний семестр',
+      startDate: '2026-09-01',
+      endDate: '2027-01-31',
+      closedAt: null as string | null,
+    },
+    createdAt: '2026-02-01T00:00:00.000Z',
+    updatedAt: '2026-02-01T00:00:00.000Z',
+    ...overrides,
+  }
+}
+
+function registerOfferingsBase(api: Awaited<ReturnType<typeof mockApi>>) {
+  api.on('GET', '/academic-years', () => ({
+    body: {
+      items: [
+        {
+          id: YEAR_ID,
+          name: '2026/2027',
+          status: 'ACTIVE',
+          startDate: '2026-09-01',
+          endDate: '2027-06-30',
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+      page: 1,
+      limit: 100,
+      total: 1,
+      totalPages: 1,
+    },
+  }))
+  api.on('GET', `/academic-years/${YEAR_ID}/terms`, () => ({
+    body: [termView()],
+  }))
+  api.onPattern('GET', /^\/courses\/[0-9a-f-]+\/offerings$/, () => ({
+    body: { items: [], page: 1, limit: 10, total: 0, totalPages: 0 },
+  }))
+}
 
 function studentCourseView(overrides: Record<string, unknown> = {}) {
   return {
@@ -316,6 +392,7 @@ test('teacher courses directory supports filters, deep links and the course life
   test.setTimeout(60000)
   const api = await seed(page, ['TEACHER'])
   registerSubjectsLookup(api)
+  registerOfferingsBase(api)
   const algebra = courseView()
   const physics = physicsCourse()
   let created = false
@@ -491,10 +568,277 @@ test('teacher courses directory supports filters, deep links and the course life
   await expect(page.locator('.hk-notice').filter({ hasText: 'Курс восстановлен' })).toBeVisible()
 })
 
+test('teacher manages course offerings, filters and offering lifecycle', async ({ page }) => {
+  test.setTimeout(60000)
+  const api = await seed(page, ['TEACHER'])
+  registerSubjectsLookup(api)
+  registerOfferingsBase(api)
+  const course = courseView()
+  const firstTerm = termView()
+  const secondTerm = termView({
+    id: TERM_NEXT_ID,
+    number: 2,
+    name: 'Весенний семестр',
+    startDate: '2027-02-01',
+    endDate: '2027-06-30',
+    isCurrent: false,
+  })
+  api.on('GET', `/academic-years/${YEAR_ID}/terms`, () => ({
+    body: [firstTerm, secondTerm],
+  }))
+  api.on('GET', '/courses', () => ({
+    body: { items: [course], page: 1, limit: 20, total: 1, totalPages: 1 },
+  }))
+  const initialOfferings = [
+    offeringView(),
+    offeringView({
+      id: OFFERING_OTHER_ID,
+      title: 'Алгебра — весенний поток',
+      code: 'ALG-2',
+      status: 'COMPLETED',
+      academicTermId: TERM_NEXT_ID,
+      academicTerm: {
+        id: TERM_NEXT_ID,
+        academicYearId: YEAR_ID,
+        number: 2,
+        name: 'Весенний семестр',
+        startDate: '2027-02-01',
+        endDate: '2027-06-30',
+        closedAt: null,
+      },
+    }),
+  ]
+  let offerings = initialOfferings
+  const currentOffering = (id: string) => offerings.find((item) => item.id === id)
+  api.on('GET', `/courses/${COURSE_ALGEBRA_ID}/offerings`, (request) => {
+    if (request.query.page === '2') {
+      return {
+        body: {
+          items: [currentOffering(OFFERING_OTHER_ID)!],
+          page: 2,
+          limit: 10,
+          total: 25,
+          totalPages: 2,
+        },
+      }
+    }
+    const filtered = !!(request.query.status || request.query.academicTermId)
+    let items = offerings
+    if (request.query.status) items = items.filter((item) => item.status === request.query.status)
+    if (request.query.academicTermId)
+      items = items.filter((item) => item.academicTermId === request.query.academicTermId)
+    return {
+      body: {
+        items,
+        page: 1,
+        limit: 10,
+        total: filtered ? items.length : 25,
+        totalPages: filtered ? 1 : 2,
+      },
+    }
+  })
+  api.onPattern('GET', /^\/courses\/[0-9a-f-]+\/offerings\/[0-9a-f-]+$/, (request) => {
+    const offering = currentOffering(request.path.split('/').at(-1)!)
+    if (!offering)
+      return {
+        status: 404,
+        body: { statusCode: 404, message: 'Not found', code: 'COURSE_OFFERING_NOT_FOUND' },
+      }
+    return { body: offering }
+  })
+  api.on('POST', `/courses/${COURSE_ALGEBRA_ID}/offerings`, (request) => {
+    const body = request.body as {
+      academicTermId: string
+      title: string | null
+      code: string | null
+      academicHours: number | null
+      credits: number | null
+      assessmentTypes: string[]
+    }
+    const term = body.academicTermId === TERM_NEXT_ID ? secondTerm : firstTerm
+    const created = offeringView({
+      id: OFFERING_NEW_ID,
+      title: body.title,
+      code: body.code ? body.code.toUpperCase() : null,
+      academicHours: body.academicHours,
+      credits: body.credits,
+      assessmentTypes: body.assessmentTypes,
+      academicTermId: body.academicTermId,
+      academicTerm: {
+        id: term.id,
+        academicYearId: YEAR_ID,
+        number: term.number,
+        name: term.name,
+        startDate: term.startDate,
+        endDate: term.endDate,
+        closedAt: null,
+      },
+    })
+    offerings = [...offerings, created]
+    return { status: 201, body: created }
+  })
+  api.on('PATCH', `/courses/${COURSE_ALGEBRA_ID}/offerings/${OFFERING_NEW_ID}`, (request) => {
+    const current = currentOffering(OFFERING_NEW_ID)!
+    const updated = { ...current, ...(request.body as Record<string, unknown>) }
+    offerings = offerings.map((item) => (item.id === OFFERING_NEW_ID ? updated : item))
+    return { body: updated }
+  })
+  for (const [suffix, status] of [
+    ['activate', 'ACTIVE'],
+    ['complete', 'COMPLETED'],
+    ['reopen', 'ACTIVE'],
+    ['archive', 'ARCHIVED'],
+  ] as const) {
+    api.on('PATCH', `/courses/${COURSE_ALGEBRA_ID}/offerings/${OFFERING_NEW_ID}/${suffix}`, () => {
+      const current = currentOffering(OFFERING_NEW_ID)!
+      const updated = {
+        ...current,
+        status,
+        archivedAt: status === 'ARCHIVED' ? '2026-03-05T00:00:00.000Z' : null,
+      }
+      offerings = offerings.map((item) => (item.id === OFFERING_NEW_ID ? updated : item))
+      return { body: updated }
+    })
+  }
+
+  await page.goto(`/space/teacher/courses?course=${COURSE_ALGEBRA_ID}`)
+  await expect(page.getByRole('heading', { level: 2, name: 'Офферинги' })).toBeVisible()
+  await expect(page.locator('table.offerings-table tbody tr')).toHaveCount(2)
+  await expect(page.getByText('Алгебра — осенний поток')).toBeVisible()
+
+  await page.getByRole('combobox', { name: 'Статус офферинга' }).click()
+  await page.getByRole('option', { name: 'Завершён' }).click()
+  await expect(page).toHaveURL(/offeringStatus=COMPLETED/)
+  await expect(page.locator('table.offerings-table tbody tr')).toHaveCount(1)
+  expect(
+    api.calls.filter((call) => call.path === `/courses/${COURSE_ALGEBRA_ID}/offerings`).at(-1)
+      ?.query.status,
+  ).toBe('COMPLETED')
+
+  await page.getByRole('button', { name: 'Сбросить' }).click()
+  await page.getByRole('combobox', { name: 'Семестр' }).click()
+  await page.getByRole('option', { name: '2026/2027 · Семестр 2 · Весенний семестр' }).click()
+  await expect(page).toHaveURL(new RegExp(`offeringTermId=${TERM_NEXT_ID}`))
+  await expect(page.locator('table.offerings-table tbody tr')).toHaveCount(1)
+  expect(
+    api.calls.filter((call) => call.path === `/courses/${COURSE_ALGEBRA_ID}/offerings`).at(-1)
+      ?.query.academicTermId,
+  ).toBe(TERM_NEXT_ID)
+
+  await page.getByRole('button', { name: 'Сбросить' }).click()
+  await page.getByRole('button', { name: 'Вперёд' }).click()
+  await expect(page).toHaveURL(/offeringPage=2/)
+  await expect(page.getByText('Страница 2 из 2 · всего 25')).toBeVisible()
+  await page.getByRole('button', { name: 'Назад' }).click()
+
+  await page.goto(
+    `/space/teacher/courses?course=${COURSE_ALGEBRA_ID}&offering=${OFFERING_OTHER_ID}&offeringStatus=DRAFT`,
+  )
+  const deepDetail = page.getByRole('region', { name: 'Офферинг' })
+  await expect(
+    deepDetail.getByRole('heading', { level: 2, name: 'Алгебра — весенний поток' }),
+  ).toBeVisible()
+  await expect(deepDetail.getByText('Завершён', { exact: true })).toBeVisible()
+
+  await page.goto(`/space/teacher/courses?course=${COURSE_ALGEBRA_ID}`)
+  await page.getByRole('button', { name: 'Добавить офферинг' }).click()
+  const form = page.getByRole('dialog')
+  await expect(form.getByRole('heading', { name: 'Новый офферинг' })).toBeVisible()
+  await form.getByRole('button', { name: 'Создать офферинг' }).click()
+  await expect(form.getByRole('alert').filter({ hasText: 'Выберите семестр' })).toBeVisible()
+  await form.getByRole('combobox', { name: 'Семестр' }).click()
+  await expect(
+    page.getByRole('option', { name: '2026/2027 · Семестр 2 · Весенний семестр' }),
+  ).toBeVisible()
+  await page.getByRole('option', { name: '2026/2027 · Семестр 1 · Осенний семестр' }).click()
+  await form.getByRole('textbox', { name: 'Название потока' }).fill('Геометрия — поток')
+  await form.getByRole('textbox', { name: 'Код потока' }).fill('geo-1')
+  await form.getByRole('textbox', { name: 'Академические часы' }).fill('72')
+  await form.getByRole('textbox', { name: 'Кредиты' }).fill('4,5')
+  await form.getByRole('checkbox', { name: 'Экзамен' }).check()
+  await form.getByRole('button', { name: 'Создать офферинг' }).click()
+  await expect(form).toHaveCount(0)
+  await expect(page).toHaveURL(new RegExp(`offering=${OFFERING_NEW_ID}`))
+  await expect(page.locator('.hk-notice').filter({ hasText: 'Офферинг создан' })).toBeVisible()
+  const post = api.calls.find(
+    (call) => call.method === 'POST' && call.path === `/courses/${COURSE_ALGEBRA_ID}/offerings`,
+  )
+  expect(post?.body).toEqual({
+    academicTermId: TERM_ID,
+    title: 'Геометрия — поток',
+    code: 'geo-1',
+    academicHours: 72,
+    credits: 4.5,
+    assessmentTypes: ['EXAM'],
+  })
+
+  const detail = page.getByRole('region', { name: 'Офферинг' })
+  await expect(detail.getByRole('heading', { level: 2, name: 'Геометрия — поток' })).toBeVisible()
+  await detail.getByRole('button', { name: 'Редактировать' }).click()
+  const edit = page.getByRole('dialog')
+  await expect(edit.getByRole('heading', { name: 'Редактировать офферинг' })).toBeVisible()
+  await edit.getByRole('textbox', { name: 'Название потока' }).fill('Геометрия — поток 2')
+  await edit.getByRole('button', { name: 'Сохранить изменения' }).click()
+  await expect(edit).toHaveCount(0)
+  const patch = api.calls.find(
+    (call) =>
+      call.method === 'PATCH' &&
+      call.path === `/courses/${COURSE_ALGEBRA_ID}/offerings/${OFFERING_NEW_ID}`,
+  )
+  expect(patch?.body).toMatchObject({
+    title: 'Геометрия — поток 2',
+    code: 'GEO-1',
+    academicHours: 72,
+    credits: 4.5,
+    assessmentTypes: ['EXAM'],
+  })
+  expect(patch?.body).not.toHaveProperty('academicTermId')
+
+  await detail.getByRole('button', { name: 'Активировать' }).click()
+  const activate = page.getByRole('dialog')
+  await expect(activate.getByRole('heading', { name: 'Активировать офферинг?' })).toBeVisible()
+  await activate.getByRole('button', { name: 'Активировать' }).click()
+  await expect(activate).toHaveCount(0)
+  await expect(detail.getByText('Активный', { exact: true })).toBeVisible()
+
+  await detail.getByRole('button', { name: 'Завершить' }).click()
+  const complete = page.getByRole('dialog')
+  await expect(complete.getByRole('heading', { name: 'Завершить офферинг?' })).toBeVisible()
+  await complete.getByRole('button', { name: 'Завершить' }).click()
+  await expect(complete).toHaveCount(0)
+  await expect(detail.getByText('Завершён', { exact: true })).toBeVisible()
+
+  await detail.getByRole('button', { name: 'Переоткрыть' }).click()
+  const reopen = page.getByRole('dialog')
+  await expect(reopen.getByRole('heading', { name: 'Переоткрыть офферинг?' })).toBeVisible()
+  await reopen.getByRole('button', { name: 'Переоткрыть' }).click()
+  await expect(reopen).toHaveCount(0)
+  await expect(detail.getByText('Активный', { exact: true })).toBeVisible()
+
+  await detail.getByRole('button', { name: 'Завершить' }).click()
+  const completeAgain = page.getByRole('dialog')
+  await expect(completeAgain.getByRole('heading', { name: 'Завершить офферинг?' })).toBeVisible()
+  await completeAgain.getByRole('button', { name: 'Завершить' }).click()
+  await expect(completeAgain).toHaveCount(0)
+  await detail.getByRole('button', { name: 'Архивировать' }).click()
+  const archive = page.getByRole('dialog')
+  await expect(archive.getByRole('heading', { name: 'Архивировать офферинг?' })).toBeVisible()
+  await archive.getByRole('button', { name: 'Архивировать' }).click()
+  await expect(archive).toHaveCount(0)
+  await expect(detail.getByText('В архиве', { exact: true })).toBeVisible()
+  await expect(detail.getByText('Офферинг в архиве и доступен только для просмотра.')).toBeVisible()
+  await expect(detail.getByRole('button', { name: 'Редактировать' })).toBeDisabled()
+  await expect(page.locator('.hk-notice').filter({ hasText: 'Офферинг архивирован' })).toBeVisible()
+
+  await detail.getByRole('button', { name: 'К офферингам' }).click()
+  await expect(page.getByRole('heading', { level: 2, name: 'Офферинги' })).toBeVisible()
+})
+
 test('admin-only workspace can manage existing courses but cannot create them', async ({
   page,
 }) => {
   const api = await seed(page, ['ADMIN'])
+  registerOfferingsBase(api)
   api.on('GET', '/subjects', () => ({
     body: { items: [subjectView()], page: 1, limit: 100, total: 1, totalPages: 1 },
   }))

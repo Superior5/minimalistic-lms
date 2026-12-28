@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   courseListQuery,
   courseQuery,
+  offeringListQuery,
   parseCourseQuery,
   parseStudentCourseQuery,
   parseSubjectQuery,
@@ -13,6 +14,8 @@ import {
 
 const SUBJECT_ID = '11111111-1111-4111-8111-111111111111'
 const COURSE_ID = '22222222-2222-4222-8222-222222222222'
+const OFFERING_ID = '33333333-3333-4333-8333-333333333333'
+const TERM_ID = '44444444-4444-4444-8444-444444444444'
 
 describe('subject list query', () => {
   it('parses and serializes search and pagination', () => {
@@ -44,6 +47,10 @@ describe('course list query', () => {
       status: undefined,
       subjectId: undefined,
       courseId: undefined,
+      offeringId: undefined,
+      offeringPage: 1,
+      offeringStatus: undefined,
+      offeringTermId: undefined,
     })
     expect(
       parseCourseQuery({
@@ -52,6 +59,10 @@ describe('course list query', () => {
         status: 'DRAFT',
         subjectId: SUBJECT_ID,
         course: COURSE_ID,
+        offering: OFFERING_ID,
+        offeringPage: '3',
+        offeringStatus: 'COMPLETED',
+        offeringTermId: TERM_ID,
       }),
     ).toEqual({
       page: 2,
@@ -59,6 +70,10 @@ describe('course list query', () => {
       status: 'DRAFT',
       subjectId: SUBJECT_ID,
       courseId: COURSE_ID,
+      offeringId: OFFERING_ID,
+      offeringPage: 3,
+      offeringStatus: 'COMPLETED',
+      offeringTermId: TERM_ID,
     })
     expect(
       parseCourseQuery({
@@ -66,6 +81,10 @@ describe('course list query', () => {
         status: 'UNKNOWN',
         subjectId: 'bad',
         course: 'bad',
+        offering: 'bad',
+        offeringPage: '0',
+        offeringStatus: 'UNKNOWN',
+        offeringTermId: 'bad',
       }),
     ).toEqual({
       page: 1,
@@ -73,10 +92,14 @@ describe('course list query', () => {
       status: undefined,
       subjectId: undefined,
       courseId: undefined,
+      offeringId: undefined,
+      offeringPage: 1,
+      offeringStatus: undefined,
+      offeringTermId: undefined,
     })
   })
 
-  it('omits defaults and preserves the selected course in the route', () => {
+  it('omits defaults and preserves the selected course and offering in the route', () => {
     expect(
       courseQuery({
         page: 1,
@@ -84,6 +107,10 @@ describe('course list query', () => {
         status: undefined,
         subjectId: undefined,
         courseId: undefined,
+        offeringId: undefined,
+        offeringPage: 1,
+        offeringStatus: undefined,
+        offeringTermId: undefined,
       }),
     ).toEqual({})
     expect(
@@ -93,6 +120,10 @@ describe('course list query', () => {
         status: 'ACTIVE',
         subjectId: SUBJECT_ID,
         courseId: COURSE_ID,
+        offeringId: OFFERING_ID,
+        offeringPage: 3,
+        offeringStatus: 'COMPLETED',
+        offeringTermId: TERM_ID,
       }),
     ).toEqual({
       page: '2',
@@ -100,34 +131,57 @@ describe('course list query', () => {
       status: 'ACTIVE',
       subjectId: SUBJECT_ID,
       course: COURSE_ID,
+      offering: OFFERING_ID,
+      offeringPage: '3',
+      offeringStatus: 'COMPLETED',
+      offeringTermId: TERM_ID,
     })
   })
 
-  it('builds list requests without the selected course', () => {
-    expect(
-      courseListQuery({
-        page: 1,
-        search: ' Алгебра ',
-        status: 'DRAFT',
-        subjectId: SUBJECT_ID,
-        courseId: COURSE_ID,
-      }),
-    ).toEqual({
+  it('builds course and offering list requests with independent filters', () => {
+    const filters = {
+      page: 1,
+      search: ' Алгебра ',
+      status: 'DRAFT' as const,
+      subjectId: SUBJECT_ID,
+      courseId: COURSE_ID,
+      offeringId: OFFERING_ID,
+      offeringPage: 3,
+      offeringStatus: 'COMPLETED' as const,
+      offeringTermId: TERM_ID,
+    }
+    expect(courseListQuery(filters)).toEqual({
       page: 1,
       limit: 20,
       search: 'Алгебра',
       status: 'DRAFT',
       subjectId: SUBJECT_ID,
     })
+    expect(offeringListQuery(filters)).toEqual({
+      page: 3,
+      limit: 10,
+      status: 'COMPLETED',
+      academicTermId: TERM_ID,
+    })
     expect(
       courseListQuery({
-        page: 1,
+        ...filters,
         search: '',
         status: undefined,
         subjectId: undefined,
-        courseId: undefined,
+        offeringPage: 1,
+        offeringStatus: undefined,
+        offeringTermId: undefined,
       }),
     ).toEqual({ page: 1, limit: 20 })
+    expect(
+      offeringListQuery({
+        ...filters,
+        offeringPage: 1,
+        offeringStatus: undefined,
+        offeringTermId: undefined,
+      }),
+    ).toEqual({ page: 1, limit: 10 })
   })
 })
 

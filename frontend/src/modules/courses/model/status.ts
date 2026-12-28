@@ -1,4 +1,4 @@
-import type { CourseStatus, StudentCourseStatus } from '../api/coursesApi'
+import type { CourseStatus, OfferingStatus, StudentCourseStatus } from '../api/coursesApi'
 
 type BadgeTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info'
 
@@ -13,6 +13,27 @@ export const courseStatusLabels: Record<CourseStatus, string> = {
 export const courseStatusTones: Record<CourseStatus, BadgeTone> = {
   DRAFT: 'warning',
   ACTIVE: 'success',
+  ARCHIVED: 'neutral',
+}
+
+export const offeringStatuses: readonly OfferingStatus[] = [
+  'DRAFT',
+  'ACTIVE',
+  'COMPLETED',
+  'ARCHIVED',
+]
+
+export const offeringStatusLabels: Record<OfferingStatus, string> = {
+  DRAFT: 'Черновик',
+  ACTIVE: 'Активный',
+  COMPLETED: 'Завершён',
+  ARCHIVED: 'В архиве',
+}
+
+export const offeringStatusTones: Record<OfferingStatus, BadgeTone> = {
+  DRAFT: 'warning',
+  ACTIVE: 'success',
+  COMPLETED: 'info',
   ARCHIVED: 'neutral',
 }
 
@@ -39,6 +60,15 @@ export const studentCourseStatusTones: Record<StudentCourseStatus, BadgeTone> = 
 
 export type AssessmentType =
   'EXAM' | 'CREDIT' | 'GRADED_CREDIT' | 'COURSE_WORK' | 'COURSE_PROJECT' | 'OTHER'
+
+export const assessmentTypes: readonly AssessmentType[] = [
+  'EXAM',
+  'CREDIT',
+  'GRADED_CREDIT',
+  'COURSE_WORK',
+  'COURSE_PROJECT',
+  'OTHER',
+]
 
 export const assessmentTypeLabels: Record<AssessmentType, string> = {
   EXAM: 'Экзамен',

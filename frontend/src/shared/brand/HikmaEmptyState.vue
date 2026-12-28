@@ -2,7 +2,15 @@
 import HikmaIllustration from './HikmaIllustration.vue'
 defineProps<{
   subject:
-    'years' | 'terms' | 'teachers' | 'students' | 'groups' | 'memberships' | 'subjects' | 'courses'
+    | 'years'
+    | 'terms'
+    | 'teachers'
+    | 'students'
+    | 'groups'
+    | 'memberships'
+    | 'subjects'
+    | 'courses'
+    | 'offerings'
   title: string
 }>()
 </script>

@@ -2,14 +2,17 @@ import type { LocationQuery } from 'vue-router'
 import type {
   CourseListQuery,
   CourseStatus,
+  OfferingListQuery,
+  OfferingStatus,
   StudentCourseListQuery,
   StudentCourseStatus,
   SubjectListQuery,
 } from '../api/coursesApi'
-import { courseStatuses, studentCourseStatuses } from './status'
+import { courseStatuses, offeringStatuses, studentCourseStatuses } from './status'
 
 export const SUBJECTS_PAGE_SIZE = 20
 export const COURSES_PAGE_SIZE = 20
+export const OFFERINGS_PAGE_SIZE = 10
 export const STUDENT_COURSES_PAGE_SIZE = 20
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -66,6 +69,10 @@ export interface CourseListFilters {
   status: CourseStatus | undefined
   subjectId: string | undefined
   courseId: string | undefined
+  offeringId: string | undefined
+  offeringPage: number
+  offeringStatus: OfferingStatus | undefined
+  offeringTermId: string | undefined
 }
 
 export function parseCourseQuery(query: LocationQuery): CourseListFilters {
@@ -73,12 +80,21 @@ export function parseCourseQuery(query: LocationQuery): CourseListFilters {
   const status = courseStatuses.find((item) => item === statusValue)
   const subjectValue = firstValue(query.subjectId)
   const courseValue = firstValue(query.course)
+  const offeringValue = firstValue(query.offering)
+  const offeringStatusValue = firstValue(query.offeringStatus)
+  const offeringStatus = offeringStatuses.find((item) => item === offeringStatusValue)
+  const offeringTermValue = firstValue(query.offeringTermId)
   return {
     page: parsePage(query.page),
     search: firstValue(query.search) ?? '',
     status,
     subjectId: subjectValue && uuidPattern.test(subjectValue) ? subjectValue : undefined,
     courseId: courseValue && uuidPattern.test(courseValue) ? courseValue : undefined,
+    offeringId: offeringValue && uuidPattern.test(offeringValue) ? offeringValue : undefined,
+    offeringPage: parsePage(query.offeringPage),
+    offeringStatus,
+    offeringTermId:
+      offeringTermValue && uuidPattern.test(offeringTermValue) ? offeringTermValue : undefined,
   }
 }
 
@@ -90,6 +106,10 @@ export function courseQuery(filters: CourseListFilters): Record<string, string> 
   if (filters.status) query.status = filters.status
   if (filters.subjectId) query.subjectId = filters.subjectId
   if (filters.courseId) query.course = filters.courseId
+  if (filters.offeringId) query.offering = filters.offeringId
+  if (filters.offeringPage > 1) query.offeringPage = String(filters.offeringPage)
+  if (filters.offeringStatus) query.offeringStatus = filters.offeringStatus
+  if (filters.offeringTermId) query.offeringTermId = filters.offeringTermId
   return query
 }
 
@@ -104,6 +124,18 @@ export function courseListQuery(
     ...(search ? { search } : {}),
     ...(filters.status ? { status: filters.status } : {}),
     ...(filters.subjectId ? { subjectId: filters.subjectId } : {}),
+  }
+}
+
+export function offeringListQuery(
+  filters: CourseListFilters,
+  limit = OFFERINGS_PAGE_SIZE,
+): OfferingListQuery {
+  return {
+    page: filters.offeringPage,
+    limit,
+    ...(filters.offeringStatus ? { status: filters.offeringStatus } : {}),
+    ...(filters.offeringTermId ? { academicTermId: filters.offeringTermId } : {}),
   }
 }
 

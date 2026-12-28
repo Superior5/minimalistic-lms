@@ -5,6 +5,7 @@ import {
   CalendarDays,
   ClipboardList,
   GraduationCap,
+  Layers,
   Library,
   Users,
   UsersRound,
@@ -20,6 +21,7 @@ const placeholders = {
   memberships: ClipboardList,
   subjects: Library,
   courses: BookMarked,
+  offerings: Layers,
 }
 defineProps<{ subject: keyof typeof placeholders }>()
 </script>
