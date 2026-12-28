@@ -98,6 +98,18 @@ const ENROLLMENT_ID = '99999999-9999-4999-8999-999999999999'
 const OFFERING_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const OFFERING_NEW_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
 const OFFERING_OTHER_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+const STUDENT_IVANOV_ID = 'd1111111-1111-4111-8111-111111111111'
+const STUDENT_PETROVA_ID = 'd2222222-2222-4222-8222-222222222222'
+const STUDENT_SIDOROV_ID = 'd3333333-3333-4333-8333-333333333333'
+const GROUP_A_ID = 'e1111111-1111-4111-8111-111111111111'
+const GROUP_B_ID = 'e2222222-2222-4222-8222-222222222222'
+const STATE_A_ID = 'f1111111-1111-4111-8111-111111111111'
+const STATE_B_ID = 'f2222222-2222-4222-8222-222222222222'
+const LINK_A_ID = 'a1111111-1111-4111-8111-111111111111'
+const LINK_B_ID = 'a2222222-2222-4222-8222-222222222222'
+const ENROLLMENT_1_ID = 'b1111111-1111-4111-8111-111111111111'
+const ENROLLMENT_2_ID = 'b2222222-2222-4222-8222-222222222222'
+const ENROLLMENT_3_ID = 'b3333333-3333-4333-8333-333333333333'
 
 function subjectView(overrides: Record<string, unknown> = {}) {
   return {
@@ -219,6 +231,111 @@ function registerOfferingsBase(api: Awaited<ReturnType<typeof mockApi>>) {
   }))
   api.onPattern('GET', /^\/courses\/[0-9a-f-]+\/offerings$/, () => ({
     body: { items: [], page: 1, limit: 10, total: 0, totalPages: 0 },
+  }))
+}
+
+const studentIvanov = () => ({
+  id: STUDENT_IVANOV_ID,
+  email: 'ivanov@example.test',
+  firstName: 'Иван',
+  lastName: 'Иванов',
+  middleName: 'Петрович',
+  isActive: true,
+  studentNumber: '20260001',
+})
+const studentPetrova = () => ({
+  id: STUDENT_PETROVA_ID,
+  email: 'petrova@example.test',
+  firstName: 'Мария',
+  lastName: 'Петрова',
+  middleName: 'Сергеевна',
+  isActive: true,
+  studentNumber: '20260002',
+})
+const studentSidorov = () => ({
+  id: STUDENT_SIDOROV_ID,
+  email: 'sidorov@example.test',
+  firstName: 'Сидор',
+  lastName: 'Сидоров',
+  middleName: null,
+  isActive: true,
+  studentNumber: '20260003',
+})
+
+function enrollmentView(overrides: Record<string, unknown> = {}) {
+  return {
+    id: ENROLLMENT_1_ID,
+    courseOfferingId: OFFERING_ID,
+    student: studentIvanov(),
+    status: 'ACTIVE',
+    statusChangedAt: '2026-09-02T10:00:00.000Z',
+    manualOverride: 'INCLUDE' as 'INCLUDE' | 'EXCLUDE' | 'CLEAR' | null,
+    createdAt: '2026-09-01T08:00:00.000Z',
+    updatedAt: '2026-09-02T10:00:00.000Z',
+    ...overrides,
+  }
+}
+
+function teacherGroup(id: string, code: string, name: string) {
+  return {
+    id,
+    code,
+    name,
+    admissionYear: 2024,
+    description: null,
+    status: 'ACTIVE',
+    currentAcademicYear: null,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  }
+}
+
+function groupState(id: string, groupId: string, studyYear: number) {
+  return {
+    id,
+    groupId,
+    academicYearId: YEAR_ID,
+    studyYear,
+    status: 'ACTIVE',
+    academicYear: { id: YEAR_ID, name: '2026/2027', status: 'ACTIVE' },
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  }
+}
+
+function offeringGroupView(overrides: Record<string, unknown> = {}) {
+  return {
+    id: LINK_A_ID,
+    courseOfferingId: OFFERING_ID,
+    groupAcademicYearId: STATE_A_ID,
+    groupId: GROUP_A_ID,
+    groupCode: 'ИВТ-24',
+    groupName: 'Информатика 24',
+    academicYearId: YEAR_ID,
+    studyYear: 2,
+    assignedAt: '2026-09-01T09:00:00.000Z',
+    assignedByUserId: OWNER_ID,
+    endedAt: null as string | null,
+    endedByUserId: null as string | null,
+    endReason: null as string | null,
+    createdAt: '2026-09-01T09:00:00.000Z',
+    updatedAt: '2026-09-01T09:00:00.000Z',
+    ...overrides,
+  }
+}
+
+function registerOfferingWorkspace(
+  api: Awaited<ReturnType<typeof mockApi>>,
+  offering = offeringView({ status: 'ACTIVE' }),
+) {
+  registerSubjectsLookup(api)
+  registerOfferingsBase(api)
+  const course = courseView()
+  api.on('GET', '/courses', () => ({
+    body: { items: [course], page: 1, limit: 20, total: 1, totalPages: 1 },
+  }))
+  api.on('GET', `/courses/${COURSE_ALGEBRA_ID}/offerings/${offering.id}`, () => ({
+    body: offering,
   }))
 }
 
@@ -646,6 +763,9 @@ test('teacher manages course offerings, filters and offering lifecycle', async (
       }
     return { body: offering }
   })
+  api.onPattern('GET', /^\/courses\/[0-9a-f-]+\/offerings\/[0-9a-f-]+\/enrollments$/, () => ({
+    body: { items: [], page: 1, limit: 20, total: 0, totalPages: 0 },
+  }))
   api.on('POST', `/courses/${COURSE_ALGEBRA_ID}/offerings`, (request) => {
     const body = request.body as {
       academicTermId: string
@@ -832,6 +952,471 @@ test('teacher manages course offerings, filters and offering lifecycle', async (
 
   await detail.getByRole('button', { name: 'К офферингам' }).click()
   await expect(page.getByRole('heading', { level: 2, name: 'Офферинги' })).toBeVisible()
+})
+
+test('groups panel assigns, ends and deletes offering group links', async ({ page }) => {
+  const api = await seed(page, ['TEACHER'])
+  const offering = offeringView({ status: 'ACTIVE' })
+  registerOfferingWorkspace(api, offering)
+  const groupA = teacherGroup(GROUP_A_ID, 'ИВТ-24', 'Информатика 24')
+  const groupB = teacherGroup(GROUP_B_ID, 'ПИ-23', 'Прикладная информатика 23')
+  api.on('GET', '/teacher/groups', () => ({
+    body: { items: [groupA, groupB], page: 1, limit: 100, total: 2, totalPages: 1 },
+  }))
+  api.on('GET', `/teacher/groups/${GROUP_A_ID}/academic-years`, () => ({
+    body: [groupState(STATE_A_ID, GROUP_A_ID, 2)],
+  }))
+  api.on('GET', `/teacher/groups/${GROUP_B_ID}/academic-years`, () => ({
+    body: [groupState(STATE_B_ID, GROUP_B_ID, 1)],
+  }))
+  let links = [offeringGroupView()]
+  api.on('GET', `/courses/${COURSE_ALGEBRA_ID}/offerings/${OFFERING_ID}/groups`, () => ({
+    body: links,
+  }))
+  api.on('POST', `/courses/${COURSE_ALGEBRA_ID}/offerings/${OFFERING_ID}/groups`, (request) => {
+    const body = request.body as { groupAcademicYearId: string }
+    expect(body).toEqual({ groupAcademicYearId: STATE_B_ID })
+    const created = offeringGroupView({
+      id: LINK_B_ID,
+      groupAcademicYearId: STATE_B_ID,
+      groupId: GROUP_B_ID,
+      groupCode: 'ПИ-23',
+      groupName: 'Прикладная информатика 23',
+      studyYear: 1,
+      assignedAt: '2026-09-03T09:00:00.000Z',
+    })
+    links = [...links, created]
+    return { status: 201, body: { ...created, enrolledCount: 2 } }
+  })
+  api.on(
+    'PATCH',
+    `/courses/${COURSE_ALGEBRA_ID}/offerings/${OFFERING_ID}/groups/${LINK_B_ID}/end`,
+    (request) => {
+      const body = request.body as { reason?: string }
+      expect(body).toEqual({ reason: 'Группа переведена' })
+      const updated = {
+        ...links.find((link) => link.id === LINK_B_ID)!,
+        endedAt: '2026-09-04T09:00:00.000Z',
+        endedByUserId: OWNER_ID,
+        endReason: 'Группа переведена',
+      }
+      links = links.map((link) => (link.id === LINK_B_ID ? updated : link))
+      return { body: updated }
+    },
+  )
+  api.on(
+    'DELETE',
+    `/courses/${COURSE_ALGEBRA_ID}/offerings/${OFFERING_ID}/groups/${LINK_B_ID}`,
+    () => {
+      links = links.filter((link) => link.id !== LINK_B_ID)
+      return { body: { id: LINK_B_ID, deleted: true } }
+    },
+  )
+
+  await page.goto(
+    `/space/teacher/courses?course=${COURSE_ALGEBRA_ID}&offering=${OFFERING_ID}&panel=groups`,
+  )
+  await expect(page.getByRole('region', { name: 'Офферинг' })).toBeVisible()
+  const tabs = page.getByRole('navigation', { name: 'Разделы офферинга' })
+  await expect(tabs.getByRole('link', { name: 'Группы' })).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('heading', { level: 3, name: 'Группы офферинга' })).toBeVisible()
+  await expect(page.getByText('Информатика 24')).toBeVisible()
+  await expect(page.getByText('Активна', { exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Назначить группу' }).click()
+  const assign = page.getByRole('dialog')
+  await expect(assign.getByRole('heading', { name: 'Назначить группу' })).toBeVisible()
+  await assign.getByRole('combobox', { name: 'Группа' }).click()
+  await expect(page.getByRole('option', { name: /Информатика 24/ })).toHaveCount(0)
+  await page.getByRole('option', { name: 'ПИ-23 — Прикладная информатика 23 · 1 курс' }).click()
+  await assign.getByRole('button', { name: 'Назначить группу' }).click()
+  await expect(assign).toHaveCount(0)
+  await expect(
+    page.locator('.hk-notice').filter({ hasText: 'Группа назначена · автоматически зачислено: 2' }),
+  ).toBeVisible()
+  await expect(page.getByText('Прикладная информатика 23')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Действия с группой — Прикладная информатика 23' }).click()
+  await page.getByRole('menuitem', { name: 'Завершить участие' }).click()
+  const end = page.getByRole('dialog')
+  await expect(end.getByRole('heading', { name: 'Завершить участие группы?' })).toBeVisible()
+  await end.getByRole('textbox', { name: 'Причина завершения' }).fill('Группа переведена')
+  await end.getByRole('button', { name: 'Завершить участие' }).click()
+  await expect(end).toHaveCount(0)
+  await expect(
+    page.locator('.hk-notice').filter({ hasText: 'Участие группы завершено' }),
+  ).toBeVisible()
+  await expect(page.getByText('Завершена', { exact: true })).toBeVisible()
+  await expect(page.getByText('Причина:')).toBeVisible()
+  await expect(page.getByText('Группа переведена')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Действия с группой — Прикладная информатика 23' }).click()
+  await page.getByRole('menuitem', { name: 'Удалить ссылку' }).click()
+  const remove = page.getByRole('dialog')
+  await expect(remove.getByRole('heading', { name: 'Удалить ссылку на группу?' })).toBeVisible()
+  await remove.getByRole('button', { name: 'Удалить ссылку' }).click()
+  await expect(remove).toHaveCount(0)
+  await expect(
+    page.locator('.hk-notice').filter({ hasText: 'Ссылка на группу удалена' }),
+  ).toBeVisible()
+  await expect(page.getByText('Прикладная информатика 23')).toHaveCount(0)
+  await expect(page.getByText('Информатика 24')).toBeVisible()
+})
+
+test('enrollments panel filters, manually enrolls, changes status and clears overrides', async ({
+  page,
+}) => {
+  test.setTimeout(60000)
+  const api = await seed(page, ['TEACHER'])
+  const offering = offeringView({ status: 'ACTIVE' })
+  registerOfferingWorkspace(api, offering)
+  const enrollment1 = enrollmentView()
+  const enrollment2 = enrollmentView({
+    id: ENROLLMENT_2_ID,
+    student: studentPetrova(),
+    status: 'WITHDRAWN',
+    statusChangedAt: '2026-10-01T10:00:00.000Z',
+    manualOverride: 'EXCLUDE',
+  })
+  let enrollments = [enrollment1, enrollment2]
+  api.on('GET', `/courses/${COURSE_ALGEBRA_ID}/offerings/${OFFERING_ID}/enrollments`, (request) => {
+    if (request.query.page === '2') {
+      return {
+        body: { items: [enrollment2], page: 2, limit: 20, total: 25, totalPages: 2 },
+      }
+    }
+    let items = enrollments
+    if (request.query.search === 'Петр')
+      items = items.filter((item) => item.student.lastName.includes('Петр'))
+    if (request.query.status) items = items.filter((item) => item.status === request.query.status)
+    return {
+      body: { items, page: 1, limit: 20, total: items.length, totalPages: 1 },
+    }
+  })
+  api.on('GET', '/teacher/students', (request) => {
+    const item = studentSidorov()
+    const student = {
+      id: item.id,
+      email: item.email,
+      firstName: item.firstName,
+      lastName: item.lastName,
+      middleName: item.middleName,
+      isActive: item.isActive,
+      studentNumber: item.studentNumber,
+    }
+    const items = !request.query.search || request.query.search === 'Сид' ? [student] : []
+    return {
+      body: { items, page: 1, limit: 20, total: items.length, totalPages: items.length ? 1 : 0 },
+    }
+  })
+  api.on(
+    'POST',
+    `/courses/${COURSE_ALGEBRA_ID}/offerings/${OFFERING_ID}/enrollments`,
+    (request) => {
+      const body = request.body as { studentId: string; reason: string }
+      expect(body).toEqual({
+        studentId: STUDENT_SIDOROV_ID,
+        reason: 'Перевод из другой группы',
+      })
+      const created = enrollmentView({
+        id: ENROLLMENT_3_ID,
+        student: studentSidorov(),
+        manualOverride: 'INCLUDE',
+      })
+      enrollments = [...enrollments, created]
+      return { status: 201, body: created }
+    },
+  )
+  api.on(
+    'PATCH',
+    `/courses/${COURSE_ALGEBRA_ID}/offerings/${OFFERING_ID}/enrollments/${ENROLLMENT_1_ID}/status`,
+    (request) => {
+      const body = request.body as { status: string; reason: string }
+      expect(body).toEqual({ status: 'COMPLETED', reason: 'Курс завершён' })
+      const updated = {
+        ...enrollments.find((item) => item.id === ENROLLMENT_1_ID)!,
+        status: body.status,
+        manualOverride: 'EXCLUDE' as const,
+        statusChangedAt: '2026-11-01T10:00:00.000Z',
+      }
+      enrollments = enrollments.map((item) => (item.id === ENROLLMENT_1_ID ? updated : item))
+      return { body: updated }
+    },
+  )
+  api.on(
+    'DELETE',
+    `/courses/${COURSE_ALGEBRA_ID}/offerings/${OFFERING_ID}/enrollments/${ENROLLMENT_1_ID}/override`,
+    (request) => {
+      const body = request.body as { reason: string }
+      expect(body).toEqual({ reason: 'Вернуть синхронизации' })
+      const updated = {
+        ...enrollments.find((item) => item.id === ENROLLMENT_1_ID)!,
+        manualOverride: null,
+      }
+      enrollments = enrollments.map((item) => (item.id === ENROLLMENT_1_ID ? updated : item))
+      return { body: updated }
+    },
+  )
+
+  await page.goto(`/space/teacher/courses?course=${COURSE_ALGEBRA_ID}&offering=${OFFERING_ID}`)
+  await expect(page.getByRole('heading', { level: 3, name: 'Зачисления' })).toBeVisible()
+  await expect(page.locator('table.enrollments-table tbody tr')).toHaveCount(2)
+  await expect(page.getByText('Иванов Иван Петрович')).toBeVisible()
+  await expect(page.getByText('Включён вручную')).toBeVisible()
+
+  await page.getByRole('searchbox', { name: 'Поиск' }).fill('Петр')
+  await expect(page).toHaveURL(/enrollmentSearch=%D0%9F%D0%B5%D1%82%D1%80/)
+  await expect(page.locator('table.enrollments-table tbody tr')).toHaveCount(1)
+  expect(
+    api.calls
+      .filter(
+        (call) =>
+          call.path === `/courses/${COURSE_ALGEBRA_ID}/offerings/${OFFERING_ID}/enrollments`,
+      )
+      .at(-1)?.query.search,
+  ).toBe('Петр')
+  await page.getByRole('button', { name: 'Сбросить' }).click()
+  await page.getByRole('combobox', { name: 'Статус зачисления' }).click()
+  await page.getByRole('option', { name: 'Выбыл' }).click()
+  await expect(page).toHaveURL(/enrollmentStatus=WITHDRAWN/)
+  await expect(page.locator('table.enrollments-table tbody tr')).toHaveCount(1)
+  expect(
+    api.calls
+      .filter(
+        (call) =>
+          call.path === `/courses/${COURSE_ALGEBRA_ID}/offerings/${OFFERING_ID}/enrollments`,
+      )
+      .at(-1)?.query.status,
+  ).toBe('WITHDRAWN')
+  await page.getByRole('button', { name: 'Сбросить' }).click()
+
+  await page.getByRole('button', { name: 'Зачислить вручную' }).click()
+  const manual = page.getByRole('dialog')
+  await expect(manual.getByRole('heading', { name: 'Зачислить студента вручную' })).toBeVisible()
+  await manual.getByRole('searchbox', { name: 'Поиск студента' }).fill('Сид')
+  await expect
+    .poll(() =>
+      api.calls.some((call) => call.path === '/teacher/students' && call.query.search === 'Сид'),
+    )
+    .toBe(true)
+  await manual.getByRole('combobox', { name: 'Студент' }).click()
+  await page.getByRole('option', { name: 'Сидоров Сидор · sidorov@example.test' }).click()
+  await manual.getByRole('textbox', { name: 'Причина' }).fill('Перевод из другой группы')
+  await manual.getByRole('button', { name: 'Зачислить' }).click()
+  await expect(manual).toHaveCount(0)
+  await expect(page.locator('.hk-notice').filter({ hasText: 'Студент зачислен' })).toBeVisible()
+  await expect(page.getByText('Сидоров Сидор')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Действия с зачислением — Иванов Иван Петрович' }).click()
+  await page.getByRole('menuitem', { name: 'Изменить статус' }).click()
+  const statusDialog = page.getByRole('dialog')
+  await expect(
+    statusDialog.getByRole('heading', { name: 'Изменить статус зачисления' }),
+  ).toBeVisible()
+  await statusDialog.getByRole('combobox', { name: 'Новый статус' }).click()
+  await page.getByRole('option', { name: 'Завершено' }).click()
+  await statusDialog.getByRole('textbox', { name: 'Причина' }).fill('Курс завершён')
+  await statusDialog.getByRole('button', { name: 'Изменить статус' }).click()
+  await expect(statusDialog).toHaveCount(0)
+  await expect(
+    page.locator('.hk-notice').filter({ hasText: 'Статус зачисления изменён' }),
+  ).toBeVisible()
+  const ivanovRow = page.locator('table.enrollments-table tbody tr', { hasText: 'Иванов' })
+  await expect(ivanovRow.getByText('Завершено', { exact: true })).toBeVisible()
+  await expect(ivanovRow.getByText('Исключён вручную')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Действия с зачислением — Иванов Иван Петрович' }).click()
+  await page.getByRole('menuitem', { name: 'Очистить ручное решение' }).click()
+  const clear = page.getByRole('dialog')
+  await expect(clear.getByRole('heading', { name: 'Очистить ручное решение?' })).toBeVisible()
+  await clear.getByRole('textbox', { name: 'Причина' }).fill('Вернуть синхронизации')
+  await clear.getByRole('button', { name: 'Очистить решение' }).click()
+  await expect(clear).toHaveCount(0)
+  await expect(
+    page.locator('.hk-notice').filter({ hasText: 'Ручное решение очищено' }),
+  ).toBeVisible()
+  await expect(ivanovRow.getByText('Исключён вручную')).toHaveCount(0)
+  await expect(ivanovRow.getByText('Включён вручную')).toHaveCount(0)
+})
+
+test('sync panel confirms selection, shows conflict details and refreshes preview', async ({
+  page,
+}) => {
+  const api = await seed(page, ['TEACHER'])
+  const offering = offeringView({ status: 'ACTIVE' })
+  registerOfferingWorkspace(api, offering)
+  const diffItem = (
+    student: {
+      id: string
+      email: string
+      firstName: string
+      lastName: string
+      middleName: string | null
+      isActive: boolean
+    },
+    overrides: Record<string, unknown> = {},
+  ) => ({
+    student: {
+      id: student.id,
+      email: student.email,
+      firstName: student.firstName,
+      lastName: student.lastName,
+      middleName: student.middleName,
+      isActive: student.isActive,
+    },
+    enrollmentId: null,
+    currentStatus: null,
+    statusChangedAt: null,
+    grounds: [],
+    manualOverride: null,
+    proposedAction: 'NONE',
+    reason: null,
+    ...overrides,
+  })
+  const diffOne = {
+    offeringId: OFFERING_ID,
+    generatedAt: '2026-09-05T10:00:00.000Z',
+    summary: { add: 1, remove: 1, none: 1 },
+    items: [
+      diffItem(studentIvanov(), {
+        proposedAction: 'ADD',
+        grounds: [
+          {
+            courseOfferingGroupId: LINK_A_ID,
+            groupAcademicYearId: STATE_A_ID,
+            groupId: GROUP_A_ID,
+            groupCode: 'ИВТ-24',
+            groupName: 'Информатика 24',
+          },
+        ],
+      }),
+      diffItem(studentPetrova(), {
+        enrollmentId: ENROLLMENT_2_ID,
+        currentStatus: 'ACTIVE',
+        statusChangedAt: '2026-09-02T10:00:00.000Z',
+        manualOverride: 'EXCLUDE',
+        proposedAction: 'REMOVE',
+        reason: 'MANUAL_OVERRIDE',
+      }),
+      diffItem(studentSidorov(), { proposedAction: 'NONE', reason: 'NO_GROUNDS' }),
+    ],
+  }
+  const diffTwo = {
+    ...diffOne,
+    generatedAt: '2026-09-05T10:05:00.000Z',
+    summary: { add: 0, remove: 1, none: 2 },
+    items: [
+      diffItem(studentIvanov(), { proposedAction: 'NONE', reason: 'MANUAL_OVERRIDE' }),
+      diffItem(studentPetrova(), {
+        enrollmentId: ENROLLMENT_2_ID,
+        currentStatus: 'ACTIVE',
+        statusChangedAt: '2026-09-02T10:00:00.000Z',
+        manualOverride: 'EXCLUDE',
+        proposedAction: 'REMOVE',
+        reason: 'MANUAL_OVERRIDE',
+      }),
+      diffItem(studentSidorov(), { proposedAction: 'NONE', reason: 'NO_GROUNDS' }),
+    ],
+  }
+  let currentDiff = diffOne
+  let diffCalls = 0
+  let syncCalls = 0
+  api.on('GET', `/courses/${COURSE_ALGEBRA_ID}/offerings/${OFFERING_ID}/enrollment-diff`, () => {
+    diffCalls++
+    return { body: currentDiff }
+  })
+  api.on(
+    'POST',
+    `/courses/${COURSE_ALGEBRA_ID}/offerings/${OFFERING_ID}/enrollment-sync`,
+    (request) => {
+      syncCalls++
+      const body = request.body as {
+        items: { studentId: string; action: string }[]
+        reason?: string
+        confirm: boolean
+      }
+      if (syncCalls === 1) {
+        expect(body).toEqual({
+          items: [{ studentId: STUDENT_IVANOV_ID, action: 'ADD' }],
+          confirm: true,
+        })
+        currentDiff = diffTwo
+        return {
+          status: 409,
+          body: {
+            statusCode: 409,
+            code: 'ENROLLMENT_SYNC_CONFLICT',
+            message: 'enrollment sync conflict',
+            conflicts: [
+              {
+                studentId: STUDENT_IVANOV_ID,
+                requestedAction: 'ADD',
+                proposedAction: 'NONE',
+                reason: 'MANUAL_OVERRIDE',
+              },
+            ],
+          },
+        }
+      }
+      expect(body).toEqual({
+        items: [{ studentId: STUDENT_PETROVA_ID, action: 'REMOVE' }],
+        reason: 'Плановая синхронизация',
+        confirm: true,
+      })
+      return {
+        body: {
+          offeringId: OFFERING_ID,
+          applied: 1,
+          items: [
+            {
+              studentId: STUDENT_PETROVA_ID,
+              action: 'REMOVE',
+              enrollmentId: ENROLLMENT_2_ID,
+              status: 'WITHDRAWN',
+            },
+          ],
+        },
+      }
+    },
+  )
+
+  await page.goto(
+    `/space/teacher/courses?course=${COURSE_ALGEBRA_ID}&offering=${OFFERING_ID}&panel=sync`,
+  )
+  await expect(
+    page.getByRole('heading', { level: 3, name: 'Синхронизация зачислений' }),
+  ).toBeVisible()
+  await expect(page.getByText('Добавить: 1')).toBeVisible()
+  await expect(page.getByText('Исключить: 1')).toBeVisible()
+  await expect(page.getByText('Без изменений: 1')).toBeVisible()
+  await page.getByRole('checkbox', { name: 'Иванов Иван Петрович' }).check()
+  await page.getByRole('button', { name: /Синхронизировать выбранные \(1\)/ }).click()
+  const confirm = page.getByRole('dialog')
+  await expect(confirm.getByRole('heading', { name: 'Применить синхронизацию?' })).toBeVisible()
+  await expect(confirm.getByText('Иванов Иван Петрович — Добавить')).toBeVisible()
+  await confirm.getByRole('button', { name: 'Синхронизировать' }).click()
+  await expect(confirm).toHaveCount(0)
+  const conflict = page.locator('.hk-note').filter({ hasText: 'Конфликт синхронизации' })
+  await expect(conflict).toBeVisible()
+  await expect(conflict.getByText('Действие перекрыто ручным решением.')).toBeVisible()
+  await expect.poll(() => diffCalls).toBeGreaterThanOrEqual(2)
+  await expect(page.getByRole('checkbox', { name: 'Иванов Иван Петрович' })).toHaveCount(0)
+
+  await page.getByRole('checkbox', { name: 'Петрова Мария Сергеевна' }).check()
+  await page
+    .getByRole('textbox', { name: 'Комментарий к синхронизации' })
+    .fill('Плановая синхронизация')
+  await page.getByRole('button', { name: /Синхронизировать выбранные \(1\)/ }).click()
+  const finalConfirm = page.getByRole('dialog')
+  await expect(finalConfirm.getByText('Петрова Мария Сергеевна — Исключить')).toBeVisible()
+  await finalConfirm.getByRole('button', { name: 'Синхронизировать' }).click()
+  await expect(finalConfirm).toHaveCount(0)
+  await expect(
+    page.locator('.hk-notice').filter({ hasText: 'Синхронизация применена: 1' }),
+  ).toBeVisible()
+  await expect(page.locator('.hk-note').filter({ hasText: 'Конфликт синхронизации' })).toHaveCount(
+    0,
+  )
 })
 
 test('admin-only workspace can manage existing courses but cannot create them', async ({

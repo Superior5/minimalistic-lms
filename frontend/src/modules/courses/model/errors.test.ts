@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError } from '@/shared/api'
-import { courseErrorMessage } from './errors'
+import { courseErrorMessage, enrollmentSyncConflicts, syncConflictReasonLabel } from './errors'
 
 function apiError(overrides: {
   reason?: 'http' | 'network' | 'aborted' | 'unconfigured'
@@ -41,5 +41,40 @@ describe('course error messages', () => {
     expect(courseErrorMessage(new Error('unknown'))).toBe(
       'Не удалось выполнить запрос. Попробуйте ещё раз.',
     )
+  })
+
+  it('extracts enrollment sync conflicts and maps their reasons', () => {
+    const conflict = new ApiError({
+      reason: 'http',
+      statusCode: 409,
+      code: 'ENROLLMENT_SYNC_CONFLICT',
+      messages: ['enrollment sync conflict'],
+      details: {
+        conflicts: [
+          {
+            studentId: 'd1111111-1111-4111-8111-111111111111',
+            requestedAction: 'ADD',
+            proposedAction: 'NONE',
+            reason: 'MANUAL_OVERRIDE',
+          },
+        ],
+      },
+    })
+    expect(enrollmentSyncConflicts(conflict)).toEqual([
+      {
+        studentId: 'd1111111-1111-4111-8111-111111111111',
+        requestedAction: 'ADD',
+        proposedAction: 'NONE',
+        reason: 'MANUAL_OVERRIDE',
+      },
+    ])
+    expect(syncConflictReasonLabel('MANUAL_OVERRIDE')).toBe('Действие перекрыто ручным решением.')
+    expect(syncConflictReasonLabel('UNKNOWN')).toBe('Предпросмотр изменился.')
+    expect(enrollmentSyncConflicts(new Error('not api'))).toEqual([])
+    expect(
+      enrollmentSyncConflicts(
+        new ApiError({ reason: 'http', statusCode: 409, messages: [], details: {} }),
+      ),
+    ).toEqual([])
   })
 })

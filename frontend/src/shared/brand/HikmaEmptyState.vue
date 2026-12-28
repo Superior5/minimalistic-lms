@@ -11,6 +11,7 @@ defineProps<{
     | 'subjects'
     | 'courses'
     | 'offerings'
+    | 'enrollments'
   title: string
 }>()
 </script>

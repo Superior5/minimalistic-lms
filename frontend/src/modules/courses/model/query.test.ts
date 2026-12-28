@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   courseListQuery,
   courseQuery,
+  enrollmentListQuery,
   offeringListQuery,
   parseCourseQuery,
   parseStudentCourseQuery,
@@ -39,19 +40,25 @@ describe('subject list query', () => {
   })
 })
 
+const baseFilters = {
+  page: 1,
+  search: '',
+  status: undefined,
+  subjectId: undefined,
+  courseId: undefined,
+  offeringId: undefined,
+  offeringPage: 1,
+  offeringStatus: undefined,
+  offeringTermId: undefined,
+  panel: 'enrollments' as const,
+  enrollmentSearch: '',
+  enrollmentStatus: undefined,
+  enrollmentPage: 1,
+}
+
 describe('course list query', () => {
   it('parses and normalizes URL filters including selected course', () => {
-    expect(parseCourseQuery({})).toEqual({
-      page: 1,
-      search: '',
-      status: undefined,
-      subjectId: undefined,
-      courseId: undefined,
-      offeringId: undefined,
-      offeringPage: 1,
-      offeringStatus: undefined,
-      offeringTermId: undefined,
-    })
+    expect(parseCourseQuery({})).toEqual(baseFilters)
     expect(
       parseCourseQuery({
         page: '2',
@@ -63,8 +70,13 @@ describe('course list query', () => {
         offeringPage: '3',
         offeringStatus: 'COMPLETED',
         offeringTermId: TERM_ID,
+        panel: 'sync',
+        enrollmentSearch: 'Иванов',
+        enrollmentStatus: 'WITHDRAWN',
+        enrollmentPage: '4',
       }),
     ).toEqual({
+      ...baseFilters,
       page: 2,
       search: 'Алгебра',
       status: 'DRAFT',
@@ -74,6 +86,10 @@ describe('course list query', () => {
       offeringPage: 3,
       offeringStatus: 'COMPLETED',
       offeringTermId: TERM_ID,
+      panel: 'sync',
+      enrollmentSearch: 'Иванов',
+      enrollmentStatus: 'WITHDRAWN',
+      enrollmentPage: 4,
     })
     expect(
       parseCourseQuery({
@@ -85,36 +101,18 @@ describe('course list query', () => {
         offeringPage: '0',
         offeringStatus: 'UNKNOWN',
         offeringTermId: 'bad',
+        panel: 'unknown',
+        enrollmentStatus: 'UNKNOWN',
+        enrollmentPage: '0',
       }),
-    ).toEqual({
-      page: 1,
-      search: '',
-      status: undefined,
-      subjectId: undefined,
-      courseId: undefined,
-      offeringId: undefined,
-      offeringPage: 1,
-      offeringStatus: undefined,
-      offeringTermId: undefined,
-    })
+    ).toEqual(baseFilters)
   })
 
   it('omits defaults and preserves the selected course and offering in the route', () => {
+    expect(courseQuery(baseFilters)).toEqual({})
     expect(
       courseQuery({
-        page: 1,
-        search: ' ',
-        status: undefined,
-        subjectId: undefined,
-        courseId: undefined,
-        offeringId: undefined,
-        offeringPage: 1,
-        offeringStatus: undefined,
-        offeringTermId: undefined,
-      }),
-    ).toEqual({})
-    expect(
-      courseQuery({
+        ...baseFilters,
         page: 2,
         search: ' Алгебра ',
         status: 'ACTIVE',
@@ -124,6 +122,10 @@ describe('course list query', () => {
         offeringPage: 3,
         offeringStatus: 'COMPLETED',
         offeringTermId: TERM_ID,
+        panel: 'sync',
+        enrollmentSearch: ' Иванов ',
+        enrollmentStatus: 'WITHDRAWN',
+        enrollmentPage: 4,
       }),
     ).toEqual({
       page: '2',
@@ -135,12 +137,16 @@ describe('course list query', () => {
       offeringPage: '3',
       offeringStatus: 'COMPLETED',
       offeringTermId: TERM_ID,
+      panel: 'sync',
+      enrollmentSearch: 'Иванов',
+      enrollmentStatus: 'WITHDRAWN',
+      enrollmentPage: '4',
     })
   })
 
-  it('builds course and offering list requests with independent filters', () => {
+  it('builds course, offering and enrollment list requests with independent filters', () => {
     const filters = {
-      page: 1,
+      ...baseFilters,
       search: ' Алгебра ',
       status: 'DRAFT' as const,
       subjectId: SUBJECT_ID,
@@ -149,6 +155,10 @@ describe('course list query', () => {
       offeringPage: 3,
       offeringStatus: 'COMPLETED' as const,
       offeringTermId: TERM_ID,
+      panel: 'enrollments' as const,
+      enrollmentSearch: ' Иванов ',
+      enrollmentStatus: 'WITHDRAWN' as const,
+      enrollmentPage: 4,
     }
     expect(courseListQuery(filters)).toEqual({
       page: 1,
@@ -163,15 +173,18 @@ describe('course list query', () => {
       status: 'COMPLETED',
       academicTermId: TERM_ID,
     })
+    expect(enrollmentListQuery(filters)).toEqual({
+      page: 4,
+      limit: 20,
+      search: 'Иванов',
+      status: 'WITHDRAWN',
+    })
     expect(
       courseListQuery({
         ...filters,
         search: '',
         status: undefined,
         subjectId: undefined,
-        offeringPage: 1,
-        offeringStatus: undefined,
-        offeringTermId: undefined,
       }),
     ).toEqual({ page: 1, limit: 20 })
     expect(
@@ -182,6 +195,14 @@ describe('course list query', () => {
         offeringTermId: undefined,
       }),
     ).toEqual({ page: 1, limit: 10 })
+    expect(
+      enrollmentListQuery({
+        ...filters,
+        enrollmentSearch: '',
+        enrollmentStatus: undefined,
+        enrollmentPage: 1,
+      }),
+    ).toEqual({ page: 1, limit: 20 })
   })
 })
 

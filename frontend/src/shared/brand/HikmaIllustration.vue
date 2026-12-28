@@ -3,6 +3,7 @@ import {
   BookMarked,
   BookOpen,
   CalendarDays,
+  ClipboardCheck,
   ClipboardList,
   GraduationCap,
   Layers,
@@ -22,6 +23,7 @@ const placeholders = {
   subjects: Library,
   courses: BookMarked,
   offerings: Layers,
+  enrollments: ClipboardCheck,
 }
 defineProps<{ subject: keyof typeof placeholders }>()
 </script>

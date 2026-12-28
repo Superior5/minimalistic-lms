@@ -34,9 +34,52 @@ const notFoundMessages: Record<string, string> = {
   SUBJECT_NOT_FOUND: 'Предмет не найден.',
   COURSE_NOT_FOUND: 'Курс не найден.',
   COURSE_OFFERING_NOT_FOUND: 'Офферинг не найден.',
+  COURSE_ENROLLMENT_NOT_FOUND: 'Зачисление не найдено.',
   GROUP_NOT_FOUND: 'Группа не найдена.',
   GROUP_ACADEMIC_YEAR_NOT_FOUND: 'Годовой состав группы не найден.',
   STUDENT_NOT_FOUND: 'Студент не найден.',
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+export interface EnrollmentSyncConflict {
+  studentId: string
+  requestedAction: string
+  proposedAction: string | null
+  reason: string
+}
+
+export function enrollmentSyncConflicts(error: unknown): readonly EnrollmentSyncConflict[] {
+  if (!(error instanceof ApiError) || !isRecord(error.details)) return []
+  const raw = error.details.conflicts
+  if (!Array.isArray(raw)) return []
+  return raw.flatMap((item) => {
+    if (!isRecord(item) || typeof item.studentId !== 'string') return []
+    if (typeof item.requestedAction !== 'string' || typeof item.reason !== 'string') return []
+    return [
+      {
+        studentId: item.studentId,
+        requestedAction: item.requestedAction,
+        proposedAction: typeof item.proposedAction === 'string' ? item.proposedAction : null,
+        reason: item.reason,
+      },
+    ]
+  })
+}
+
+const syncConflictReasonMessages: Record<string, string> = {
+  NOT_IN_DIFF: 'Студент больше не входит в предпросмотр синхронизации.',
+  STUDENT_ACCOUNT_INACTIVE: 'Учётная запись студента неактивна.',
+  STUDENT_ACCOUNT_UNAVAILABLE: 'Учётная запись студента недоступна.',
+  STUDENT_PROFILE_INVALID: 'Профиль студента заполнен некорректно.',
+  COURSE_ENROLLMENT_ALREADY_ACTIVE: 'Зачисление уже активно.',
+  MANUAL_OVERRIDE: 'Действие перекрыто ручным решением.',
+}
+
+export function syncConflictReasonLabel(reason: string): string {
+  return syncConflictReasonMessages[reason] ?? 'Предпросмотр изменился.'
 }
 
 export function courseErrorMessage(error: unknown): string {

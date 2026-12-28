@@ -25,6 +25,12 @@ const canCreateCourse = computed(() => (state.user?.roles ?? []).includes('TEACH
 <template>
   <HkToastProvider v-slot="{ notify }">
     <StudentCoursesWorkspace v-if="mode === 'student'" />
-    <CoursesWorkspace v-else :notify="notify" :mode="mode" :can-create-course="canCreateCourse" />
+    <CoursesWorkspace
+      v-else
+      :notify="notify"
+      :mode="mode === 'admin' ? 'admin' : 'teacher'"
+      :can-create-course="canCreateCourse"
+      :can-assign-groups="canCreateCourse"
+    />
   </HkToastProvider>
 </template>

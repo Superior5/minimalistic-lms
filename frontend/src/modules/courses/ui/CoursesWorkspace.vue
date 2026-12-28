@@ -38,6 +38,7 @@ const props = defineProps<{
   notify: (message: string) => void
   mode: 'admin' | 'teacher'
   canCreateCourse: boolean
+  canAssignGroups: boolean
 }>()
 
 const route = useRoute()
@@ -288,6 +289,10 @@ async function submitForm(payload: CourseFormPayload) {
           offeringPage: 1,
           offeringStatus: undefined,
           offeringTermId: undefined,
+          panel: 'enrollments',
+          enrollmentSearch: '',
+          enrollmentStatus: undefined,
+          enrollmentPage: 1,
         }),
       })
       props.notify('Курс создан')
@@ -513,7 +518,12 @@ async function confirmStatus() {
           @archive="openStatus('archive', $event)"
           @restore="openStatus('restore', $event)"
         />
-        <OfferingsSection :course="selectedCourse" :notify="props.notify" />
+        <OfferingsSection
+          :course="selectedCourse"
+          :mode="props.mode"
+          :can-assign-groups="props.canAssignGroups"
+          :notify="props.notify"
+        />
       </template>
       <aside v-else-if="detailError" class="min-w-0 space-y-4">
         <HkButton type="button" variant="ghost" size="sm" @click="closeCourse"> К списку </HkButton>

@@ -58,6 +58,42 @@ export const studentCourseStatusTones: Record<StudentCourseStatus, BadgeTone> = 
   WITHDRAWN: 'neutral',
 }
 
+export const enrollmentStatuses: readonly StudentCourseStatus[] = studentCourseStatuses
+export const enrollmentStatusLabels = studentCourseStatusLabels
+export const enrollmentStatusTones = studentCourseStatusTones
+
+const nextEnrollmentStatuses: Record<StudentCourseStatus, readonly StudentCourseStatus[]> = {
+  ACTIVE: ['COMPLETED', 'TRANSFERRED', 'WITHDRAWN'],
+  COMPLETED: ['ACTIVE'],
+  TRANSFERRED: ['ACTIVE'],
+  WITHDRAWN: ['ACTIVE'],
+}
+
+export function enrollmentNextStatuses(
+  status: StudentCourseStatus,
+): readonly StudentCourseStatus[] {
+  return nextEnrollmentStatuses[status]
+}
+
+export type ManualOverride = 'INCLUDE' | 'EXCLUDE' | null
+
+export const manualOverrideLabels: Record<'INCLUDE' | 'EXCLUDE', string> = {
+  INCLUDE: 'Включён вручную',
+  EXCLUDE: 'Исключён вручную',
+}
+
+export const syncActionLabels: Record<'ADD' | 'REMOVE' | 'NONE', string> = {
+  ADD: 'Добавить',
+  REMOVE: 'Исключить',
+  NONE: 'Без изменений',
+}
+
+export const syncActionTones: Record<'ADD' | 'REMOVE' | 'NONE', BadgeTone> = {
+  ADD: 'success',
+  REMOVE: 'danger',
+  NONE: 'neutral',
+}
+
 export type AssessmentType =
   'EXAM' | 'CREDIT' | 'GRADED_CREDIT' | 'COURSE_WORK' | 'COURSE_PROJECT' | 'OTHER'
 

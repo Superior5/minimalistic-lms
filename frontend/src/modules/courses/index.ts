@@ -1,13 +1,29 @@
 export {
   createCoursesApi,
   useCoursesApi,
+  type CourseGroupState,
+  type CourseGroupView,
   type CourseListQuery,
   type CourseStatus,
+  type CourseStudentOption,
   type CourseView,
   type CoursesPage,
   type CreateCourseDto,
   type CreateCourseOfferingDto,
+  type CreateManualEnrollmentDto,
   type CreateSubjectDto,
+  type DeletedOfferingGroup,
+  type EnrollmentDiffItem,
+  type EnrollmentDiffView,
+  type EnrollmentListQuery,
+  type EnrollmentStatus,
+  type EnrollmentSyncDto,
+  type EnrollmentSyncItemDto,
+  type EnrollmentSyncResult,
+  type EnrollmentView,
+  type EnrollmentsPage,
+  type OfferingGroupAssignment,
+  type OfferingGroupView,
   type OfferingListQuery,
   type OfferingStatus,
   type OfferingView,
@@ -22,10 +38,16 @@ export {
   type TermView,
   type UpdateCourseDto,
   type UpdateCourseOfferingDto,
+  type UpdateEnrollmentStatusDto,
   type UpdateSubjectDto,
   type YearView,
 } from './api/coursesApi'
-export { courseErrorMessage } from './model/errors'
+export {
+  courseErrorMessage,
+  enrollmentSyncConflicts,
+  syncConflictReasonLabel,
+  type EnrollmentSyncConflict,
+} from './model/errors'
 export {
   offeringActions,
   type OfferingActionDescriptor,
@@ -39,11 +61,19 @@ export {
   courseCoverLabel,
   courseCoverOptions,
 } from './model/courseArtwork'
-export { formatCredits, formatDate, formatDateTime } from './model/format'
+export {
+  formatCredits,
+  formatDate,
+  formatDateTime,
+  personFullName,
+  type PersonName,
+} from './model/format'
 export {
   courseListQuery,
   courseQuery,
   COURSES_PAGE_SIZE,
+  enrollmentListQuery,
+  ENROLLMENTS_PAGE_SIZE,
   offeringListQuery,
   OFFERINGS_PAGE_SIZE,
   parseCourseQuery,
@@ -56,6 +86,7 @@ export {
   subjectQuery,
   SUBJECTS_PAGE_SIZE,
   type CourseListFilters,
+  type OfferingPanel,
   type StudentCourseListFilters,
   type SubjectListFilters,
 } from './model/query'
@@ -66,13 +97,21 @@ export {
   courseStatusLabels,
   courseStatusTones,
   courseStatuses,
+  enrollmentNextStatuses,
+  enrollmentStatusLabels,
+  enrollmentStatusTones,
+  enrollmentStatuses,
+  manualOverrideLabels,
   offeringStatusLabels,
   offeringStatusTones,
   offeringStatuses,
   studentCourseStatusLabels,
   studentCourseStatusTones,
   studentCourseStatuses,
+  syncActionLabels,
+  syncActionTones,
   type AssessmentType,
+  type ManualOverride,
 } from './model/status'
 export {
   courseFormPayload,

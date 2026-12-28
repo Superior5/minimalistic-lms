@@ -21,6 +21,7 @@ import ConfirmDialog from './ConfirmDialog.vue'
 import OfferingDetailPanel from './OfferingDetailPanel.vue'
 import OfferingFormDialog from './OfferingFormDialog.vue'
 import OfferingListSkeleton from './OfferingListSkeleton.vue'
+import OfferingPanels from './OfferingPanels.vue'
 import OfferingTable from './OfferingTable.vue'
 import HikmaEmptyState from '@/shared/brand/HikmaEmptyState.vue'
 import HikmaLoader from '@/shared/brand/HikmaLoader.vue'
@@ -39,6 +40,8 @@ interface OfferingTermEntry {
 
 const props = defineProps<{
   course: CourseView
+  mode: 'admin' | 'teacher'
+  canAssignGroups: boolean
   notify: (message: string) => void
 }>()
 
@@ -488,18 +491,27 @@ async function confirmOfferingStatus() {
     </template>
 
     <template v-else>
-      <OfferingDetailPanel
-        v-if="selectedOffering"
-        :course="props.course"
-        :offering="selectedOffering"
-        :period-open="periodOpen(selectedOffering)"
-        @close="closeOffering"
-        @edit="openEditOffering"
-        @activate="openOfferingStatus('activate', $event)"
-        @complete="openOfferingStatus('complete', $event)"
-        @archive="openOfferingStatus('archive', $event)"
-        @reopen="openOfferingStatus('reopen', $event)"
-      />
+      <template v-if="selectedOffering">
+        <OfferingDetailPanel
+          :course="props.course"
+          :offering="selectedOffering"
+          :period-open="periodOpen(selectedOffering)"
+          @close="closeOffering"
+          @edit="openEditOffering"
+          @activate="openOfferingStatus('activate', $event)"
+          @complete="openOfferingStatus('complete', $event)"
+          @archive="openOfferingStatus('archive', $event)"
+          @reopen="openOfferingStatus('reopen', $event)"
+        />
+        <OfferingPanels
+          :course="props.course"
+          :offering="selectedOffering"
+          :mode="props.mode"
+          :can-assign-groups="props.canAssignGroups"
+          :period-open="periodOpen(selectedOffering)"
+          :notify="props.notify"
+        />
+      </template>
       <div v-else-if="detailError" class="space-y-4">
         <HkButton type="button" variant="ghost" size="sm" @click="closeOffering">
           К офферингам

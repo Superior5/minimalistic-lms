@@ -24,6 +24,16 @@ export function formatDateTime(value: string | null | undefined): string {
   return dateTimeFormatter.format(date)
 }
 
+export interface PersonName {
+  lastName: string
+  firstName: string
+  middleName: string | null
+}
+
+export function personFullName(person: PersonName): string {
+  return [person.lastName, person.firstName, person.middleName].filter(Boolean).join(' ')
+}
+
 export function formatCredits(value: number | null | undefined): string {
   return value === null || value === undefined ? '—' : creditsFormatter.format(value)
 }
