@@ -76,6 +76,7 @@ export interface CourseListQuery {
 }
 
 export interface StudentCourseListQuery {
+  period?: 'current' | 'upcoming' | 'archive'
   page: number
   limit: number
   status?: StudentCourseStatus

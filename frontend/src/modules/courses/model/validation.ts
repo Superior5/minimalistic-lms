@@ -19,7 +19,7 @@ export interface SubjectFormPayload {
 export function validateSubjectForm(fields: SubjectFormFields): SubjectFormErrors {
   const errors: SubjectFormErrors = {}
   const name = fields.name.trim()
-  if (!name) errors.name = 'Введите название предмета'
+  if (!name) errors.name = 'Введите название дисциплины'
   else if (name.length > 255) errors.name = 'Не более 255 символов'
   const code = fields.code.trim()
   if (code.length > 50) errors.code = 'Не более 50 символов'
@@ -57,8 +57,8 @@ export interface CourseFormPayload {
 
 export function validateCourseForm(fields: CourseFormFields): CourseFormErrors {
   const errors: CourseFormErrors = {}
-  if (!fields.subjectId) errors.subjectId = 'Выберите предмет'
-  else if (!uuidPattern.test(fields.subjectId)) errors.subjectId = 'Выберите предмет из списка'
+  if (!fields.subjectId) errors.subjectId = 'Выберите дисциплину'
+  else if (!uuidPattern.test(fields.subjectId)) errors.subjectId = 'Выберите дисциплину из списка'
   const title = fields.title.trim()
   if (!title) errors.title = 'Введите название курса'
   else if (title.length > 255) errors.title = 'Не более 255 символов'

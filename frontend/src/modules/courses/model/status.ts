@@ -123,7 +123,7 @@ const enrollmentReasonMessages: Record<string, string> = {
   ACTIVE_GROUP_GROUND: 'Активная группа',
   MANUAL_INCLUDE: 'Ручное включение',
   MANUAL_EXCLUDE: 'Ручное исключение',
-  MANUAL_OVERRIDE: 'Ручное решение',
+  MANUAL_OVERRIDE: 'Индивидуальное правило',
   NO_ACTIVE_GROUP_GROUND: 'Нет активной группы',
   NO_GROUNDS: 'Нет оснований',
 }

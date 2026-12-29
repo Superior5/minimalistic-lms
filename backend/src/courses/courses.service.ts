@@ -7,6 +7,7 @@ import { TeacherProfile } from '../users/entities';
 import {
   Course,
   CourseOffering,
+  CourseEnrollment,
   CourseOfferingStatus,
   CourseStatus,
   Subject,
@@ -71,7 +72,14 @@ export class CoursesService {
     const builder = this.db.manager
       .getRepository(Course)
       .createQueryBuilder('course')
-      .innerJoinAndSelect('course.subject', 'subject');
+      .innerJoinAndSelect('course.subject', 'subject')
+      .leftJoin('course.owner', 'owner')
+      .addSelect([
+        'owner.id',
+        'owner.firstName',
+        'owner.lastName',
+        'owner.middleName',
+      ]);
     if (!this.policy.isAdmin(user))
       builder.andWhere('course.ownerId = :ownerId', { ownerId: user.id });
     else if (q.ownerId)
@@ -94,7 +102,47 @@ export class CoursesService {
       .skip(skip)
       .take(take)
       .getManyAndCount();
-    return result(q, rows.map(courseView), total);
+    const summaries = rows.length
+      ? await this.db.manager
+          .createQueryBuilder(CourseOffering, 'o')
+          .innerJoin('o.academicTerm', 'term')
+          .leftJoin(
+            CourseEnrollment,
+            'e',
+            "e.courseOfferingId = o.id AND e.status = 'ACTIVE'",
+          )
+          .select('o.courseId', 'courseId')
+          .addSelect('o.id', 'id')
+          .addSelect('COALESCE(o.title, o.code, term.name)', 'name')
+          .addSelect('COUNT(e.id)::int', 'students')
+          .where('o.courseId IN (:...ids)', { ids: rows.map((c) => c.id) })
+          .andWhere("o.status = 'ACTIVE'")
+          .groupBy('o.id')
+          .addGroupBy('term.id')
+          .orderBy('term.startDate', 'ASC')
+          .addOrderBy('o.id', 'ASC')
+          .getRawMany<{
+            courseId: string;
+            id: string;
+            name: string;
+            students: number;
+          }>()
+      : [];
+    return result(
+      q,
+      rows.map((c) => ({
+        ...courseView(c),
+        ownerName: c.owner
+          ? [c.owner.lastName, c.owner.firstName, c.owner.middleName]
+              .filter(Boolean)
+              .join(' ')
+          : '—',
+        openOfferings: summaries
+          .filter((s) => s.courseId === c.id)
+          .map(({ id, name, students }) => ({ id, name, students })),
+      })),
+      total,
+    );
   }
 
   async detail(user: AuthenticatedUser, id: string): Promise<CourseView> {

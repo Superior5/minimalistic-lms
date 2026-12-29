@@ -19,13 +19,13 @@ describe('course error messages', () => {
   it('maps stable domain codes and statuses', () => {
     expect(
       courseErrorMessage(apiError({ statusCode: 409, code: 'SUBJECT_CODE_ALREADY_EXISTS' })),
-    ).toBe('Предмет с таким кодом уже существует.')
+    ).toBe('Дисциплина с таким кодом уже существует.')
     expect(
       courseErrorMessage(apiError({ statusCode: 409, code: 'COURSE_HAS_OFFERINGS' })),
     ).toContain('нельзя архивировать')
     expect(
       courseErrorMessage(apiError({ statusCode: 409, code: 'COURSE_SUBJECT_LOCKED' })),
-    ).toContain('после создания первого офферинга')
+    ).toContain('после создания первого потока')
     expect(
       courseErrorMessage(apiError({ statusCode: 403, code: 'TEACHER_ROLE_REQUIRED' })),
     ).toContain('только преподаватель')
@@ -34,7 +34,7 @@ describe('course error messages', () => {
     )
     expect(
       courseErrorMessage(apiError({ statusCode: 409, code: 'ENROLLMENT_SYNC_CONFLICT' })),
-    ).toContain('Обновите предпросмотр')
+    ).toContain('Проверьте обновлённый список')
     expect(courseErrorMessage(apiError({ reason: 'network' }))).toContain(
       'Не удалось связаться с сервером',
     )
@@ -68,7 +68,9 @@ describe('course error messages', () => {
         reason: 'MANUAL_OVERRIDE',
       },
     ])
-    expect(syncConflictReasonLabel('MANUAL_OVERRIDE')).toBe('Действие перекрыто ручным решением.')
+    expect(syncConflictReasonLabel('MANUAL_OVERRIDE')).toBe(
+      'Для студента действует индивидуальное правило.',
+    )
     expect(syncConflictReasonLabel('UNKNOWN')).toBe('Предпросмотр изменился.')
     expect(enrollmentSyncConflicts(new Error('not api'))).toEqual([])
     expect(

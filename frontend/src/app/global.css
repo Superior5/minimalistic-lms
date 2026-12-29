@@ -29,3 +29,69 @@
     color: var(--hk-code-text);
   }
 }
+
+/* Keep link text aligned with adjacent captions. Leave room inside scrollable tables. */
+@layer components {
+  :is(a[href], button).text-link,
+  a[href] .text-link {
+    padding-inline: var(--hk-space-1);
+    margin-inline: calc(-1 * var(--hk-space-1));
+  }
+}
+table th[scope='row']:has(> .text-link) {
+  padding-inline-start: var(--hk-space-1);
+}
+
+/* Navigation actions may be links or buttons that open a detail view. */
+:is(a[href], button:enabled).text-link,
+a[href]:has(.text-link) {
+  cursor: pointer;
+}
+:is(a[href], button:enabled).text-link,
+a[href] .text-link {
+  transition:
+    color var(--hk-time-fast) var(--hk-ease-out),
+    background-color var(--hk-time-fast) var(--hk-ease-out);
+  border-radius: var(--hk-radius-sm);
+}
+:is(a[href], button:enabled).text-link:is(:hover, :focus-visible),
+a[href]:is(:hover, :focus-visible) .text-link {
+  color: var(--hk-brand-ink);
+  background-color: var(--hk-bg-selected);
+  text-decoration-thickness: var(--hk-focus-width);
+}
+
+/* Keep controls mounted so interrupted panel transitions preserve their values. */
+.hk-collapse {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.hk-collapse[data-motion='true'] {
+  transition:
+    grid-template-rows var(--hk-time-panel) var(--hk-ease-in-out),
+    opacity var(--hk-time-base) var(--hk-ease-out),
+    visibility 0s;
+}
+.hk-collapse > div {
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: calc(var(--hk-focus-width) + var(--hk-focus-gap));
+}
+.hk-collapse[data-open='false']:not([data-responsive='true']) {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  &[data-motion='true'] {
+    transition-delay: 0s, 0s, var(--hk-time-panel);
+  }
+}
+@media (width < 48rem) {
+  .hk-collapse[data-open='false'][data-responsive='true'] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    &[data-motion='true'] {
+      transition-delay: 0s, 0s, var(--hk-time-panel);
+    }
+  }
+}

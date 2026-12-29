@@ -59,10 +59,10 @@ const activeGroupYearIds = computed(() =>
 
 function actionsFor(link: OfferingGroupView) {
   const items: { id: string; label: string; danger?: boolean; separatorBefore?: boolean }[] = []
-  if (!link.endedAt) items.push({ id: 'end', label: 'Завершить участие' })
+  if (!link.endedAt) items.push({ id: 'end', label: 'Отключить группу' })
   items.push({
     id: 'delete',
-    label: 'Удалить ссылку',
+    label: 'Убрать из истории',
     danger: true,
     separatorBefore: !!link.endedAt,
   })
@@ -99,8 +99,8 @@ async function submitAssign(groupAcademicYearId: string) {
     await refreshGroups()
     props.notify(
       result.enrolledCount
-        ? `Группа назначена · автоматически зачислено: ${result.enrolledCount}`
-        : 'Группа назначена',
+        ? `Группа добавлена · автоматически зачислено: ${result.enrolledCount}`
+        : 'Группа добавлена',
     )
   } catch {
     // The mutation error is shown inside the dialog.
@@ -134,7 +134,7 @@ async function confirmEnd(reason: string) {
     await endMutation.mutateAsync({ link, reason })
     endState.value = null
     await refreshGroups()
-    props.notify('Участие группы завершено')
+    props.notify('Группа отключена')
   } catch {
     // The mutation error is shown inside the dialog.
   }
@@ -167,7 +167,7 @@ async function confirmDelete() {
     await deleteMutation.mutateAsync(link)
     deleteState.value = null
     await refreshGroups()
-    props.notify('Ссылка на группу удалена')
+    props.notify('Группа убрана из истории потока')
   } catch {
     // The mutation error is shown inside the dialog.
   }
@@ -175,11 +175,10 @@ async function confirmDelete() {
 
 const readOnlyNote = computed(() => {
   if (!mutable.value)
-    return 'Период закрыт или офферинг недоступен для изменений: связи групп доступны только для просмотра.'
-  if (!canAssign.value)
-    return 'Назначение новых групп доступно для черновика или активного офферинга.'
+    return 'Период закрыт или поток недоступен для изменений: связи групп доступны только для просмотра.'
+  if (!canAssign.value) return 'Добавление групп доступно для черновика или активного потока.'
   if (!props.canAssignGroups)
-    return 'Назначение новых групп доступно преподавателям с собственными группами. Просмотр, завершение и удаление существующих связей доступны.'
+    return 'Добавление групп доступно преподавателям с собственными группами. Просмотр, завершение и удаление существующих связей доступны.'
   return ''
 })
 </script>
@@ -188,18 +187,13 @@ const readOnlyNote = computed(() => {
   <section class="space-y-4">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h3 class="hk-section text-heading">Группы офферинга</h3>
+        <h3 class="hk-section text-heading">Группы потока</h3>
         <p class="hk-caption text-muted-ink">
-          Назначенные группы и активные студенты, которые автоматически зачисляются.
+          При добавлении группы студенты зачисляются сразу. Дальнейшие изменения нужно подтвердить.
         </p>
       </div>
-      <HkButton
-        v-if="canAssign && props.canAssignGroups"
-        type="button"
-        variant="secondary"
-        @click="openAssign"
-      >
-        Назначить группу
+      <HkButton v-if="canAssign && props.canAssignGroups" type="button" @click="openAssign">
+        Добавить группу
       </HkButton>
     </div>
 
@@ -208,7 +202,7 @@ const readOnlyNote = computed(() => {
     <HkLoadingRegion :pending="loading">
       <template #loading>
         <div class="relative space-y-3" aria-busy="true">
-          <HikmaLoader overlay label="Загружаем группы офферинга…" />
+          <HikmaLoader overlay label="Загружаем группы потока…" />
           <div
             v-for="row in 2"
             :key="row"
@@ -220,7 +214,7 @@ const readOnlyNote = computed(() => {
         </div>
       </template>
       <div v-if="loadError" class="space-y-4">
-        <HkNote tone="danger" role="alert" title="Не удалось загрузить группы офферинга">
+        <HkNote tone="danger" role="alert" title="Не удалось загрузить группы потока">
           <span class="hk-caption">{{ loadError }}</span>
         </HkNote>
         <HkButton type="button" variant="secondary" @click="groupsQuery.refetch()">
@@ -228,10 +222,10 @@ const readOnlyNote = computed(() => {
         </HkButton>
       </div>
       <div v-else-if="!groups.length">
-        <HikmaEmptyState subject="groups" title="Группы не назначены">
+        <HikmaEmptyState subject="groups" title="Группы не добавлены">
           {{
             canAssign && props.canAssignGroups
-              ? 'Назначьте группу, чтобы автоматически зачислить её активных студентов.'
+              ? 'Добавьте группу, чтобы автоматически зачислить её активных студентов.'
               : 'Связи с группами появятся после назначения.'
           }}
         </HikmaEmptyState>
@@ -271,7 +265,7 @@ const readOnlyNote = computed(() => {
           </div>
           <dl class="hk-caption text-muted-ink mt-3 grid gap-1">
             <div class="flex flex-wrap gap-x-2">
-              <dt>Назначена:</dt>
+              <dt>Добавлена:</dt>
               <dd class="tabular-nums">{{ formatDateTime(link.assignedAt) }}</dd>
             </div>
             <div v-if="link.endedAt" class="flex flex-wrap gap-x-2">
@@ -299,9 +293,9 @@ const readOnlyNote = computed(() => {
 
     <ReasonConfirmDialog
       v-model:open="endOpen"
-      title="Завершить участие группы?"
-      :description="`Группа «${endState?.groupName ?? ''}» перестанет участвовать в офферинге. Уже созданные зачисления не изменятся автоматически — проверьте синхронизацию.`"
-      confirm-label="Завершить участие"
+      title="Отключить группу?"
+      :description="`Группа «${endState?.groupName ?? ''}» перестанет участвовать в потоке. Уже созданные зачисления не изменятся автоматически — проверьте вкладку «Изменения».`"
+      confirm-label="Отключить группу"
       reason-label="Причина завершения"
       reason-hint="Необязательно. Сохранится в истории связи."
       :loading="endMutation.isPending.value"
@@ -311,9 +305,9 @@ const readOnlyNote = computed(() => {
 
     <ConfirmDialog
       v-model:open="deleteOpen"
-      title="Удалить ссылку на группу?"
-      :description="`Ссылка на группу «${deleteState?.groupName ?? ''}» будет удалена без возможности восстановления. Удаление возможно только в открытом периоде и без истории зачислений.`"
-      confirm-label="Удалить ссылку"
+      title="Убрать группу из истории потока?"
+      :description="`Запись об участии группы «${deleteState?.groupName ?? ''}» будет удалена навсегда. Сама группа сохранится. Это возможно только в открытом периоде, если через группу никого не зачисляли.`"
+      confirm-label="Убрать из истории"
       danger
       :loading="deleteMutation.isPending.value"
       :error="deleteError"

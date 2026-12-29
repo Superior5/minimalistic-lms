@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Ellipsis } from 'lucide-vue-next'
 import type { CourseView } from '../api/coursesApi'
-import { formatDateTime } from '../model/format'
+import type { CoursesPage } from '../api/coursesApi'
 import { courseStatusLabels, courseStatusTones } from '../model/status'
 import CourseCover from './CourseCover.vue'
 import { HkBadge } from '@/shared/ui/badge'
@@ -9,12 +9,13 @@ import { HkDropdownMenu } from '@/shared/ui/dropdown-menu'
 import { HkIconButton } from '@/shared/ui/icon-button'
 
 const props = defineProps<{
-  courses: readonly CourseView[]
+  courses: CoursesPage['items']
+  admin: boolean
   selectedId?: string
 }>()
 
 const emit = defineEmits<{
-  select: [course: CourseView]
+  select: [course: CourseView, offeringId?: string]
   edit: [course: CourseView]
   activate: [course: CourseView]
   archive: [course: CourseView]
@@ -65,9 +66,9 @@ function selectAction(course: CourseView, id: string) {
       </caption>
       <thead class="text-muted-ink">
         <tr class="border-line border-b">
-          <th scope="col" class="w-[50%] py-3 pr-4 font-medium">Курс</th>
-          <th scope="col" class="w-[22%] py-3 pr-4 font-medium">Статус</th>
-          <th scope="col" class="py-3 pr-4 font-medium">Обновлён</th>
+          <th scope="col" class="w-[41%] py-3 pr-4 font-medium">Курс</th>
+          <th scope="col" class="w-[17%] py-3 pr-4 font-medium">Статус</th>
+          <th scope="col" class="py-3 pr-4 font-medium">Открытые потоки · студенты</th>
           <th scope="col" class="w-14 py-3">
             <span class="sr-only">Действия</span>
           </th>
@@ -99,14 +100,17 @@ function selectAction(course: CourseView, id: string) {
                   {{ course.title }}
                 </button>
                 <span class="hk-caption text-muted-ink mt-1 block font-normal">
-                  {{ course.subject.name
+                  {{ course.title === course.subject.name ? '' : course.subject.name
                   }}<template v-if="course.subject.code"
-                    ><span aria-hidden="true"> · </span
+                    ><span v-if="course.title !== course.subject.name" aria-hidden="true"> · </span
                     ><span class="font-mono whitespace-nowrap">{{
                       course.subject.code
                     }}</span></template
                   >
                 </span>
+                <span v-if="admin" class="hk-caption text-muted-ink block">{{
+                  course.ownerName
+                }}</span>
               </div>
             </div>
           </th>
@@ -117,8 +121,22 @@ function selectAction(course: CourseView, id: string) {
               :tone="courseStatusTones[course.status]"
             />
           </td>
-          <td data-label="Обновлён" class="py-3 pr-4 tabular-nums">
-            {{ formatDateTime(course.updatedAt) }}
+          <td data-label="Открытые потоки" class="py-3 pr-4">
+            <span v-if="!course.openOfferings?.length" class="hk-caption text-muted-ink"
+              >Нет открытых потоков</span
+            >
+            <button
+              v-for="flow in course.openOfferings"
+              :key="flow.id"
+              type="button"
+              class="text-link block py-1 text-left underline underline-offset-4"
+              @click="emit('select', course, flow.id)"
+            >
+              {{ flow.name }} ·
+              <span class="tabular-nums"
+                ><span class="sr-only">Студентов: </span>{{ flow.students }}</span
+              >
+            </button>
           </td>
           <td class="py-3 text-right">
             <HkDropdownMenu :items="actionsFor(course)" @select="selectAction(course, $event)">

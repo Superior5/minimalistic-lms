@@ -4,7 +4,7 @@
 ship separately. The client serves a public home at `/`, `/login`, `/change-password`
 and protected workspaces at `/space/admin/**`, `/space/teacher/**` and
 `/space/student/**`; the richer LMS demo screens still live in Storybook. F2, F2.1, F3,
-F3.1, F4, F5, F6, F6.1, F6.2 and F7 Subjects & Courses are implemented; **F8 Learning
+F3.1, F4, F5, F6, F6.1, F6.2 and F7/F7.1 Subjects & Courses are implemented; **F8 Learning
 Content is the next functional stage.**
 
 ## Start at the repository root

@@ -180,7 +180,9 @@ export function enrollmentListQuery(
   }
 }
 
+export const studyPeriods = ['current', 'upcoming', 'archive'] as const
 export interface StudentCourseListFilters {
+  period?: (typeof studyPeriods)[number]
   page: number
   status: StudentCourseStatus | undefined
 }
@@ -188,7 +190,9 @@ export interface StudentCourseListFilters {
 export function parseStudentCourseQuery(query: LocationQuery): StudentCourseListFilters {
   const statusValue = firstValue(query.status)
   const status = studentCourseStatuses.find((item) => item === statusValue)
+  const period = studyPeriods.find((item) => item === firstValue(query.period))
   return {
+    ...(period ? { period } : {}),
     page: parsePage(query.page),
     status,
   }
@@ -198,6 +202,7 @@ export function studentCourseQuery(filters: StudentCourseListFilters): Record<st
   const query: Record<string, string> = {}
   if (filters.page > 1) query.page = String(filters.page)
   if (filters.status) query.status = filters.status
+  if (filters.period) query.period = filters.period
   return query
 }
 
@@ -206,6 +211,7 @@ export function studentCourseListQuery(
   limit = STUDENT_COURSES_PAGE_SIZE,
 ): StudentCourseListQuery {
   return {
+    ...(filters.period ? { period: filters.period } : {}),
     page: filters.page,
     limit,
     ...(filters.status ? { status: filters.status } : {}),

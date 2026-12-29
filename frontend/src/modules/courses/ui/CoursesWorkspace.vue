@@ -16,12 +16,13 @@ import {
   parseCourseQuery,
   type CourseListFilters,
 } from '../model/query'
-import { courseStatusLabels, courseStatuses } from '../model/status'
+import { courseStatuses } from '../model/status'
 import type { CourseFormPayload } from '../model/validation'
 import ConfirmDialog from './ConfirmDialog.vue'
 import CourseDetailPanel from './CourseDetailPanel.vue'
 import CourseFormDialog from './CourseFormDialog.vue'
 import CourseListSkeleton from './CourseListSkeleton.vue'
+import QuickFilters from './QuickFilters.vue'
 import CourseTable from './CourseTable.vue'
 import FilterDisclosure from './FilterDisclosure.vue'
 import OfferingsSection from './OfferingsSection.vue'
@@ -88,14 +89,12 @@ function submitSearch() {
 }
 
 const statusValue = computed(() => filters.value.status ?? 'all')
-const statusOptions = computed(() => [
-  { value: 'all', label: 'Все статусы' },
-  ...courseStatuses.map((status) => ({
-    value: status,
-    label: courseStatusLabels[status],
-  })),
-])
-
+const statusOptions = [
+  { value: 'all', label: 'Все курсы' },
+  { value: 'ACTIVE', label: 'Активные' },
+  { value: 'DRAFT', label: 'Черновики' },
+  { value: 'ARCHIVED', label: 'Архив' },
+]
 function setStatus(value: string | undefined) {
   const status = courseStatuses.find((item) => item === value)
   applyFilters({ status, page: 1 })
@@ -117,7 +116,7 @@ const subjectsError = computed(() =>
 
 const subjectFilterOptions = computed(() => {
   const options = [
-    { value: 'all', label: 'Все предметы' },
+    { value: 'all', label: 'Все дисциплины' },
     ...[...subjects.value]
       .sort((left, right) => left.name.localeCompare(right.name, 'ru'))
       .map((subject) => ({
@@ -127,7 +126,7 @@ const subjectFilterOptions = computed(() => {
   ]
   const current = filters.value.subjectId
   if (current && !subjects.value.some((subject) => subject.id === current))
-    options.push({ value: current, label: 'Выбранный предмет' })
+    options.push({ value: current, label: 'Выбранная дисциплина' })
   return options
 })
 
@@ -218,10 +217,14 @@ const detailLoading = computed(
     (listLoading.value || detailQuery.isPending.value || detailQuery.isFetching.value),
 )
 
-async function selectCourse(course: CourseView) {
+async function selectCourse(course: CourseView, offeringId?: string) {
   await applyFilters({
     courseId: course.id,
-    offeringId: undefined,
+    offeringId,
+    panel: 'enrollments',
+    enrollmentSearch: '',
+    enrollmentPage: 1,
+    enrollmentStatus: undefined,
     offeringPage: 1,
     offeringStatus: undefined,
     offeringTermId: undefined,
@@ -234,6 +237,10 @@ function closeCourse() {
   applyFilters({
     courseId: undefined,
     offeringId: undefined,
+    panel: 'enrollments',
+    enrollmentSearch: '',
+    enrollmentPage: 1,
+    enrollmentStatus: undefined,
     offeringPage: 1,
     offeringStatus: undefined,
     offeringTermId: undefined,
@@ -353,9 +360,9 @@ const statusDescription = computed(() => {
   const state = statusState.value
   if (!state) return ''
   if (state.action === 'activate')
-    return `Курс «${state.course.title}» станет активным. Его можно будет использовать для офферингов.`
+    return `Курс «${state.course.title}» станет активным. Его можно будет использовать для потоков.`
   if (state.action === 'archive')
-    return `Курс «${state.course.title}» станет доступен только для чтения. Архивация невозможна, пока у курса есть черновые или активные офферинги.`
+    return `Курс «${state.course.title}» станет доступен только для чтения. Архивация невозможна, пока у курса есть черновые или активные потоки.`
   return `Курс «${state.course.title}» вернётся в черновик и снова станет доступен для редактирования.`
 })
 const statusConfirmLabel = computed(() => {
@@ -403,7 +410,7 @@ async function confirmStatus() {
           {{
             mode === 'admin'
               ? 'Все учебные курсы преподавателей.'
-              : 'Ваши учебные курсы, офферинги и зачисления.'
+              : 'Один курс можно проводить каждый семестр. Для каждого набора студентов создайте поток.'
           }}
         </p>
       </div>
@@ -420,9 +427,16 @@ async function confirmStatus() {
       изменять существующие курсы.
     </HkNote>
 
+    <QuickFilters
+      v-if="!selectedId"
+      label="Статус курса"
+      :value="statusValue"
+      :options="statusOptions"
+      @change="setStatus"
+    />
     <FilterDisclosure v-if="!selectedId" :active-count="activeFilterCount">
       <form
-        class="grid items-end gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_11rem_minmax(0,15rem)_auto]"
+        class="grid items-end gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,15rem)_auto]"
         role="search"
         @submit.prevent="submitSearch"
       >
@@ -431,17 +445,10 @@ async function confirmStatus() {
             v-model="searchInput"
             name="search"
             type="search"
-            placeholder="Название курса или предмета"
+            placeholder="Название курса или дисциплины"
           />
         </HkFormField>
-        <HkFormField label="Статус">
-          <HkSelect
-            :model-value="statusValue"
-            :options="statusOptions"
-            @update:model-value="setStatus"
-          />
-        </HkFormField>
-        <HkFormField label="Предмет">
+        <HkFormField label="Дисциплина">
           <HkSelect
             :model-value="filters.subjectId ?? 'all'"
             :options="subjectFilterOptions"
@@ -471,7 +478,7 @@ async function confirmStatus() {
                 hasFilters
                   ? 'Измените запрос или сбросьте фильтры.'
                   : canCreateCourse
-                    ? 'Добавьте первый курс, чтобы планировать его офферинги.'
+                    ? 'Добавьте первый курс, чтобы планировать его потоки.'
                     : 'Курсы появятся после создания преподавателем.'
               }}
             </HikmaEmptyState>
@@ -482,6 +489,7 @@ async function confirmStatus() {
           <div v-else :aria-busy="isFetching">
             <CourseTable
               :courses="courses"
+              :admin="mode === 'admin'"
               :selected-id="selectedId ?? undefined"
               @select="selectCourse"
               @edit="openEdit"
@@ -522,9 +530,35 @@ async function confirmStatus() {
 
     <div v-else ref="detailAnchor" class="scroll-mt-24 min-w-0 space-y-5">
       <template v-if="selectedCourse">
+        <nav
+          v-if="filters.offeringId"
+          aria-label="Навигационная цепочка"
+          class="hk-caption flex flex-wrap gap-x-2 gap-y-1 text-muted-ink"
+        >
+          <button type="button" class="text-link underline underline-offset-4" @click="closeCourse">
+            Курсы
+          </button>
+          /
+          <button
+            type="button"
+            class="text-link text-left underline underline-offset-4 [overflow-wrap:anywhere]"
+            @click="
+              applyFilters({
+                offeringId: undefined,
+                panel: 'enrollments',
+                enrollmentSearch: '',
+                enrollmentStatus: undefined,
+                enrollmentPage: 1,
+              })
+            "
+          >
+            {{ selectedCourse.title }}
+          </button>
+          / Поток
+        </nav>
         <CourseDetailPanel
+          v-else
           :course="selectedCourse"
-          :compact="!!filters.offeringId"
           @close="closeCourse"
           @edit="openEdit"
           @activate="openStatus('activate', $event)"

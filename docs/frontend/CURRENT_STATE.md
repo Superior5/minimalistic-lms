@@ -1,8 +1,8 @@
 # Frontend state
 
-Updated 2026-12-29. **Next functional stage — F8 Learning Content.** F3, F3.1, F4
+Updated 2026-12-30. **Next functional stage — F8 Learning Content.** F3, F3.1, F4
 Teachers Management, F5 Academic Structure, F6 Students Management, F6.1 Groups
-Management, F6.2 Memberships and F7 Subjects & Courses are implemented; the
+Management, F6.2 Memberships and F7/F7.1 Subjects & Courses are implemented; the
 [shared state](../CURRENT_STATE.md) tracks backend stages independently. See
 [API client and session](ARCHITECTURE.md#api-client-and-session),
 [application shell and settings](ARCHITECTURE.md#application-shell-and-settings),
@@ -23,7 +23,29 @@ Cached content and query execution remain independent of it.
 
 ## Workspace navigation
 
-The sidebar and mobile menu share role-specific [custom animated icons](design-system/motion.md#workspace-navigation-icons), including the new «Предметы» and «Курсы» sections. The header controls retain their existing icons.
+The sidebar and mobile menu share role-specific [custom animated icons](design-system/motion.md#workspace-navigation-icons), including the new «Дисциплины» and «Курсы» sections. The header controls retain their existing icons.
+
+## Workspace and form refinements
+
+The desktop sidebar stays in view during page scrolling. Shared selects truncate long
+values and expose the full option on hover or in the list. Textareas resize automatically
+and form fields align at the top. Additional filters expand and collapse smoothly on
+group, student, history and course screens. Offering selectors avoid repeating the year.
+Select triggers keep the keyboard ring inside the field and skip refocusing after pointer
+dismissal. Text links and link-style buttons share pointer and hover feedback. The offering
+header uses HkAccordion to group semester, hours, credits, assessments and update time.
+The workload column separates hours and credits from the individual assessments.
+
+## F7.1 workspace improvements
+
+The course list has quick status filters and direct links to open offerings with
+active student counts. ADMIN rows include owner names. The teacher sidebar uses
+«Состав групп» for membership history. Inside a course, «Потоки» are term-specific
+deliveries of the reusable course. Empty courses and draft offerings guide setup.
+A breadcrumb returns to the filtered list. Management menus keep completion and
+archiving separate from day-to-day actions. «Студенты», «Группы» and «Изменения»
+show available counts. The review link opens the proposed changes without applying
+them. The student period filter uses server-side classification and resets paging.
 
 ## F7 subjects and courses
 
@@ -65,8 +87,8 @@ from the Stage 4 demo map to the three existing bundled artwork plates and palet
 tokens; no new artwork assets were added.
 
 The F7 visual refinement keeps list-page editorial headers while opening course and
-offering details directly with compact context: selecting an offering collapses the
-course card into a slim strip, dates use Russian formatting and codes use the monospace
+offering details directly with compact context: selecting an offering replaces the
+course card with breadcrumbs, dates use Russian formatting and codes use the monospace
 face. Course rows include a compact cover marker. Cover/color selection uses three visual
 cover presets and color swatches instead of detached selects; legacy Stage 4 cover IDs map
 to the matching artwork preset. Filter toolbars collapse under a disclosure on narrow
@@ -140,7 +162,7 @@ No visual baselines exist. Creating or updating them requires explicit approval.
   authentication screens, forced password change, a role-aware protected shell, explicit
   workspace navigation, teachers administration, the academic calendar, student
   directories, teacher group management and membership workflows. Academic management
-  F6–F6.2 is complete and F7 Subjects & Courses is implemented; the next roadmap stage is
+  F6–F6.2 is complete and F7/F7.1 Subjects & Courses is implemented; the next roadmap stage is
   F8 Learning Content. The public `/` home is intentionally available to everyone and is
   reserved for future optional games and puzzles as a separate feature.
 - F6 student details are modal dialogs rather than standalone routes, so a detailed student
@@ -203,6 +225,22 @@ work. Storybook warns about large iframe and axe bundles. Keep demo-only fixture
 application build. The login route shares the three approved SVGs with the catalog.
 
 ## Last local verification
+
+- 2026-12-30 workspace and form changes on macOS with Chromium 160. Frontend check
+  passed with 180 unit tests. All 74 application scenarios, 9 foundations and 38
+  component tests passed. The local demo check covered both themes, long selections,
+  filter reversals, automatic growth and shrinkage, aligned form fields and a short
+  desktop viewport. At 1150×550 the sidebar stayed 486 px tall below the 64 px header.
+
+- F7.1 on macOS, 2026-12-29, Node 24.24.0, npm 11.21.3. Frontend check passed
+  with 180 Vitest tests, build, types, format, lint and API checks. Chromium passed
+  74 application scenarios, 9 foundations and 36 component tests. Real local API
+  checks used the Stage 4 demo roles and the ALG-26-1 roster in Chromium 160 at
+  1920×1080, 1440×900, 1366×768, 1024×768, 768×1024, 390×844 and 360×800.
+  Both themes used bundled fonts and the seeded course cover with reduced motion.
+  Roster rows began at 565 CSS px at 1366×768 and 632 px at 390×844. No page
+  overflow occurred. The management menu restored focus on Escape with motion
+  enabled. The change confirmation was cancelled. No visual baselines were added.
 
 - F7 visual refinement on macOS arm64 with Node 24.24.0 and npm 11.21.3: `npm run check`
   passed format, lint, `api:check`, type check, 46 Vitest files / 179 tests and the Vite

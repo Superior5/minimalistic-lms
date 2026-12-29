@@ -36,8 +36,18 @@ export class CourseView extends RecordView {
   archivedAt: Date | null;
   @ApiProperty({ type: SubjectSummary }) subject: SubjectSummary;
 }
+export class OpenOfferingSummary {
+  @ApiProperty({ format: 'uuid' }) id: string;
+  @ApiProperty() name: string;
+  @ApiProperty({ type: 'integer' }) students: number;
+}
+export class CourseListItem extends CourseView {
+  @ApiProperty() ownerName: string;
+  @ApiProperty({ type: [OpenOfferingSummary] })
+  openOfferings: OpenOfferingSummary[];
+}
 export class CoursesPage extends PageView {
-  @ApiProperty({ type: [CourseView] }) items: CourseView[];
+  @ApiProperty({ type: [CourseListItem] }) items: CourseListItem[];
 }
 export class TermSummary {
   @ApiProperty({ format: 'uuid' }) id: string;

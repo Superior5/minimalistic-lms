@@ -288,6 +288,92 @@
         ],
         "type": "object"
       },
+      "CourseListItem": {
+        "properties": {
+          "archivedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "color": {
+            "nullable": true,
+            "type": "string"
+          },
+          "coverId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdById": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "openOfferings": {
+            "items": {
+              "$ref": "#/components/schemas/OpenOfferingSummary"
+            },
+            "type": "array"
+          },
+          "ownerId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "ownerName": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "ACTIVE",
+              "ARCHIVED"
+            ],
+            "type": "string"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/SubjectSummary"
+          },
+          "subjectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "subjectId",
+          "ownerId",
+          "createdById",
+          "title",
+          "description",
+          "coverId",
+          "color",
+          "status",
+          "archivedAt",
+          "subject",
+          "ownerName",
+          "openOfferings"
+        ],
+        "type": "object"
+      },
       "CourseView": {
         "properties": {
           "archivedAt": {
@@ -367,7 +453,7 @@
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/CourseView"
+              "$ref": "#/components/schemas/CourseListItem"
             },
             "type": "array"
           },
@@ -2039,6 +2125,26 @@
           "total",
           "totalPages",
           "items"
+        ],
+        "type": "object"
+      },
+      "OpenOfferingSummary": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "students": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "students"
         ],
         "type": "object"
       },
@@ -10011,6 +10117,19 @@
               "maximum": 100,
               "minimum": 1,
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "enum": [
+                "current",
+                "upcoming",
+                "archive"
+              ],
+              "type": "string"
             }
           },
           {

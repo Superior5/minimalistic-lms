@@ -598,7 +598,7 @@ async function confirmRestore() {
         <span>Состав</span>
       </nav>
       <h1 class="hk-title text-heading mt-2 [overflow-wrap:anywhere]">
-        Зачисления<span v-if="context" class="text-muted-ink"> · {{ context.group.code }}</span>
+        Состав групп<span v-if="context" class="text-muted-ink"> · {{ context.group.code }}</span>
       </h1>
     </header>
 

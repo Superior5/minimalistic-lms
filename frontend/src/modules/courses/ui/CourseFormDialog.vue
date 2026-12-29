@@ -128,16 +128,16 @@ function submit(event: SubmitEvent) {
         </div>
       </HkNote>
       <HkFormField
-        label="Предмет"
+        label="Дисциплина"
         :error="showErrors.subjectId"
         :hint="
           subjectsLoading
-            ? 'Загружаем предметы…'
+            ? 'Загружаем дисциплины…'
             : !subjectsError && !subjects.length
-              ? 'Предметы ещё не созданы администратором.'
+              ? 'Дисциплины ещё не созданы администратором.'
               : mode === 'edit'
-                ? 'Предмет можно изменить только до создания первого офферинга.'
-                : undefined
+                ? 'Дисциплину можно изменить только до создания первого потока.'
+                : 'Дисциплина определяет, что вы преподаёте. Курс — ваша программа по этой дисциплине.'
         "
         required
       >
@@ -146,7 +146,7 @@ function submit(event: SubmitEvent) {
           :options="subjectOptions"
           :disabled="saving || subjectsLoading || !subjects.length"
           :invalid="!!showErrors.subjectId"
-          placeholder="Выберите предмет"
+          placeholder="Выберите дисциплину"
         />
       </HkFormField>
 

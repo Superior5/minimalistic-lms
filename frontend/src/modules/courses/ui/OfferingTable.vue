@@ -36,9 +36,7 @@ function workload(offering: OfferingView) {
   const parts: string[] = []
   if (offering.academicHours !== null) parts.push(`${offering.academicHours} ч.`)
   if (offering.credits !== null) parts.push(`${formatCredits(offering.credits)} кр.`)
-  if (offering.assessmentTypes.length)
-    parts.push(offering.assessmentTypes.map((type) => assessmentTypeLabels[type]).join(', '))
-  return parts.join(' · ') || '—'
+  return parts.join(' · ') || (offering.assessmentTypes.length ? '' : '—')
 }
 </script>
 
@@ -46,13 +44,13 @@ function workload(offering: OfferingView) {
   <div class="overflow-x-auto">
     <table class="offerings-table hk-table w-full table-fixed [overflow-wrap:anywhere] text-left">
       <caption class="sr-only">
-        Офферинги курса
+        Потоки курса
       </caption>
       <thead class="text-muted-ink">
         <tr class="border-line border-b">
-          <th scope="col" class="w-[38%] py-3 pr-4 font-medium">Офферинг</th>
+          <th scope="col" class="w-[30%] py-3 pr-4 font-medium">Поток</th>
           <th scope="col" class="w-[28%] py-3 pr-4 font-medium">Семестр</th>
-          <th scope="col" class="w-[18%] py-3 pr-4 font-medium">Нагрузка</th>
+          <th scope="col" class="w-[26%] py-3 pr-4 font-medium">Нагрузка</th>
           <th scope="col" class="py-3 pr-4 font-medium">Статус</th>
           <th scope="col" class="w-14 py-3">
             <span class="sr-only">Действия</span>
@@ -71,22 +69,33 @@ function workload(offering: OfferingView) {
               class="text-link [overflow-wrap:anywhere] text-left underline underline-offset-4"
               @click="emit('select', offering)"
             >
-              {{ offering.title || 'Офферинг курса' }}
+              {{ offering.title || offering.academicTerm.name }}
             </button>
             <span v-if="offering.code" class="hk-caption text-muted-ink mt-1 block font-normal">
               <span class="font-mono whitespace-nowrap">{{ offering.code }}</span>
             </span>
           </th>
           <td data-label="Семестр" class="py-3 pr-4">
-            <span class="sm:block">
-              Семестр {{ offering.academicTerm.number }} · {{ offering.academicTerm.name }}
+            <span class="lg:block">
+              <span class="max-lg:hidden">Семестр </span>{{ offering.academicTerm.number }} ·
+              {{ offering.academicTerm.name }}
             </span>
             <span class="hk-caption text-muted-ink mt-1 block tabular-nums">
               {{ formatDate(offering.academicTerm.startDate) }} —
               {{ formatDate(offering.academicTerm.endDate) }}
             </span>
           </td>
-          <td data-label="Нагрузка" class="py-3 pr-4">{{ workload(offering) }}</td>
+          <td data-label="Нагрузка" class="py-3 pr-4">
+            <span class="font-medium tabular-nums">{{ workload(offering) }}</span>
+            <ul
+              v-if="offering.assessmentTypes.length"
+              class="hk-caption text-muted-ink mt-1 space-y-1"
+            >
+              <li v-for="type in offering.assessmentTypes" :key="type">
+                {{ assessmentTypeLabels[type] }}
+              </li>
+            </ul>
+          </td>
           <td data-label="Статус" class="py-3 pr-4">
             <HkBadge
               class="shrink-0 whitespace-nowrap"
@@ -99,7 +108,7 @@ function workload(offering: OfferingView) {
               :items="props.actionsFor(offering)"
               @select="selectAction(offering, $event)"
             >
-              <HkIconButton :label="'Действия — ' + (offering.title || 'Офферинг курса')">
+              <HkIconButton :label="'Действия — ' + (offering.title || offering.academicTerm.name)">
                 <Ellipsis />
               </HkIconButton>
             </HkDropdownMenu>

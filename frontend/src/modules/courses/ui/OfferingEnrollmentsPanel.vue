@@ -37,6 +37,7 @@ import { HkSelect } from '@/shared/ui/select'
 
 const props = defineProps<{
   course: CourseView
+  studentGroups: ReadonlyMap<string, string>
   offering: OfferingView
   mode: 'admin' | 'teacher'
   periodOpen: boolean
@@ -179,7 +180,7 @@ function actionsFor(enrollment: EnrollmentView) {
     { id: 'status', label: 'Изменить статус' },
     {
       id: 'clear',
-      label: 'Очистить ручное решение',
+      label: 'Учитывать состав группы',
       disabled: !hasOverride(enrollment),
       separatorBefore: true,
     },
@@ -280,7 +281,7 @@ async function confirmClear(reason: string) {
     await clearMutation.mutateAsync({ enrollment, reason })
     clearState.value = null
     await refreshEnrollments()
-    props.notify('Ручное решение очищено')
+    props.notify('Теперь учитывается состав группы')
   } catch {
     // The mutation error is shown inside the dialog.
   }
@@ -288,9 +289,9 @@ async function confirmClear(reason: string) {
 
 const readOnlyNote = computed(() => {
   if (!mutable.value)
-    return 'Период закрыт или офферинг недоступен для изменений: зачисления доступны только для просмотра.'
+    return 'Период закрыт или поток недоступен для изменений: зачисления доступны только для просмотра.'
   if (!canCreate.value)
-    return 'Ручное зачисление доступно для черновика или активного офферинга; статусы и ручные решения можно изменять.'
+    return 'Ручное зачисление доступно для черновика или активного потока; статусы и индивидуальные правила можно изменять.'
   return ''
 })
 </script>
@@ -299,14 +300,14 @@ const readOnlyNote = computed(() => {
   <section class="space-y-4">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h3 class="hk-section text-heading">Зачисления</h3>
+        <h3 class="hk-section text-heading">Студенты потока</h3>
         <p class="hk-caption text-muted-ink">
-          Ручные зачисления, статусы и ручные решения по студентам офферинга.
+          В списке также видны выбывшие и завершившие обучение.
         </p>
       </div>
-      <HkButton v-if="canCreate" type="button" variant="secondary" @click="openManual">
+      <HkButton v-if="canCreate" type="button" @click="openManual">
         <template #leading><Plus /></template>
-        Зачислить вручную
+        Зачислить студента
       </HkButton>
     </div>
 
@@ -355,7 +356,7 @@ const readOnlyNote = computed(() => {
               hasFilters
                 ? 'Измените запрос или сбросьте фильтры.'
                 : canCreate
-                  ? 'Назначьте группу или зачислите студента вручную.'
+                  ? 'Добавьте группу или зачислите студента вручную.'
                   : 'Зачисления появятся после назначения групп или ручного добавления.'
             }}
           </HikmaEmptyState>
@@ -369,13 +370,13 @@ const readOnlyNote = computed(() => {
               class="enrollments-table hk-table w-full table-fixed [overflow-wrap:anywhere] text-left"
             >
               <caption class="sr-only">
-                Зачисления на офферинг
+                Зачисления на поток
               </caption>
               <thead class="text-muted-ink">
                 <tr class="border-line border-b">
                   <th scope="col" class="w-[38%] py-3 pr-4 font-medium">Студент</th>
                   <th scope="col" class="w-[18%] py-3 pr-4 font-medium">Статус</th>
-                  <th scope="col" class="w-[22%] py-3 pr-4 font-medium">Ручное решение</th>
+                  <th scope="col" class="w-[22%] py-3 pr-4 font-medium">Индивидуальное правило</th>
                   <th scope="col" class="py-3 pr-4 font-medium">Обновлён</th>
                   <th scope="col" class="w-14 py-3">
                     <span class="sr-only">Действия</span>
@@ -393,7 +394,9 @@ const readOnlyNote = computed(() => {
                       {{ personFullName(enrollment.student) }}
                     </span>
                     <span class="hk-caption text-muted-ink mt-1 block font-normal">
-                      {{ enrollment.student.email }}
+                      <span v-if="studentGroups.get(enrollment.student.id)" class="font-mono"
+                        >{{ studentGroups.get(enrollment.student.id) }} · </span
+                      >{{ enrollment.student.email }}
                     </span>
                   </th>
                   <td data-label="Статус" class="py-3 pr-4">
@@ -403,7 +406,7 @@ const readOnlyNote = computed(() => {
                       :tone="enrollmentStatusTones[enrollment.status]"
                     />
                   </td>
-                  <td data-label="Ручное решение" class="py-3 pr-4">
+                  <td data-label="Индивидуальное правило" class="py-3 pr-4">
                     <HkBadge
                       v-if="hasOverride(enrollment)"
                       class="shrink-0 whitespace-nowrap"
@@ -481,9 +484,9 @@ const readOnlyNote = computed(() => {
 
     <ReasonConfirmDialog
       v-model:open="clearOpen"
-      title="Очистить ручное решение?"
-      :description="`Ручное решение по студенту ${clearState ? personFullName(clearState.student) : ''} будет снято. После этого синхронизация сможет управлять зачислением по активным группам.`"
-      confirm-label="Очистить решение"
+      title="Учитывать состав группы?"
+      :description="`Для студента ${clearState ? personFullName(clearState.student) : ''} снова будет учитываться состав групп. Проверьте вкладку «Изменения», чтобы обновить список.`"
+      confirm-label="Учитывать состав группы"
       reason-label="Причина"
       :reason-required="true"
       reason-hint="Причина обязательна и сохранится в истории решений."

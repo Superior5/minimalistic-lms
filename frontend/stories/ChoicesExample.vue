@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { HkAccordion } from '@/shared/ui/accordion'
 import { ref } from 'vue'
 import { HkCheckbox } from '@/shared/ui/checkbox'
 import { HkSwitch } from '@/shared/ui/switch'
@@ -25,7 +26,10 @@ const scores = [
 ] as const
 </script>
 <template>
-  <div v-if="kind === 'Checkbox'" class="grid justify-items-start gap-2">
+  <HkAccordion v-if="kind === 'Accordion'" title="Параметры потока" class="max-w-xl">
+    <p class="p-3">Первый семестр · 72 академических часа</p>
+  </HkAccordion>
+  <div v-else-if="kind === 'Checkbox'" class="grid justify-items-start gap-2">
     <HkCheckbox v-model="checked" label="Отмечать прочитанные главы" />
     <HkCheckbox v-model="all" v-model:indeterminate="mixed" label="Все главы" />
     <HkCheckbox label="Приложения" disabled />

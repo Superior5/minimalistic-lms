@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useMotionAllowed } from '@/shared/motion'
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
@@ -140,6 +141,7 @@ function changeHistoryPage(page: number) {
 function yearLabel(id: string) {
   return props.yearChoices.find((item) => item.value === id)?.label ?? 'Учебный год'
 }
+const filterMotion = useMotionAllowed()
 </script>
 
 <template>
@@ -193,38 +195,48 @@ function yearLabel(id: string) {
           @click="showFilters = !showFilters"
           >Фильтры истории{{ historyHasFilters ? ' · применены' : '' }}</HkButton
         >
-        <div v-show="showFilters" id="history-filters" class="grid gap-3 sm:grid-cols-2">
-          <HkFormField label="Группа">
-            <HkSelect
-              :model-value="historyGroup"
-              :options="historyGroupOptions"
-              @update:model-value="setHistoryGroup"
-            />
-          </HkFormField>
-          <HkFormField label="Учебный год">
-            <HkSelect
-              :model-value="historyYear"
-              :options="historyYearOptions"
-              @update:model-value="setHistoryYear"
-            />
-          </HkFormField>
-          <HkFormField label="Статус обучения">
-            <HkSelect
-              :model-value="historyStatus"
-              :options="historyStatusOptions"
-              @update:model-value="setHistoryStatus"
-            />
-          </HkFormField>
-          <div class="flex items-end">
-            <HkButton
-              type="button"
-              variant="ghost"
-              size="sm"
-              :disabled="!historyHasFilters"
-              @click="resetHistoryFilters"
-            >
-              Сбросить фильтры
-            </HkButton>
+        <div
+          id="history-filters"
+          class="hk-collapse"
+          :data-motion="filterMotion"
+          :data-open="showFilters"
+          :inert="!showFilters"
+        >
+          <div>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <HkFormField label="Группа">
+                <HkSelect
+                  :model-value="historyGroup"
+                  :options="historyGroupOptions"
+                  @update:model-value="setHistoryGroup"
+                />
+              </HkFormField>
+              <HkFormField label="Учебный год">
+                <HkSelect
+                  :model-value="historyYear"
+                  :options="historyYearOptions"
+                  @update:model-value="setHistoryYear"
+                />
+              </HkFormField>
+              <HkFormField label="Статус обучения">
+                <HkSelect
+                  :model-value="historyStatus"
+                  :options="historyStatusOptions"
+                  @update:model-value="setHistoryStatus"
+                />
+              </HkFormField>
+              <div class="flex items-end">
+                <HkButton
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  :disabled="!historyHasFilters"
+                  @click="resetHistoryFilters"
+                >
+                  Сбросить фильтры
+                </HkButton>
+              </div>
+            </div>
           </div>
         </div>
 

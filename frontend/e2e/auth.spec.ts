@@ -530,7 +530,7 @@ test('space shows role navigation and preserves theme and motion settings', asyn
   await expect(sidebar.getByRole('link', { name: /Группы/ })).toBeVisible()
   await expect(sidebar.getByRole('link', { name: /Студенты/ })).toBeVisible()
   await expect(sidebar.getByRole('link', { name: /Календарь/ })).toBeVisible()
-  await expect(sidebar.getByRole('link', { name: /Зачисления/ })).toBeVisible()
+  await expect(sidebar.getByRole('link', { name: /Состав групп/ })).toBeVisible()
   await expect(sidebar.getByRole('link', { name: /Преподаватели/ })).toHaveCount(0)
   expect(
     await page.evaluate(() => ({
@@ -988,11 +988,17 @@ test('open menus and selects stay anchored to their triggers while the page scro
   }
 
   const assertTracksScroll = async (trigger: Locator, content: Locator) => {
+    const sidebar = page.locator('aside[aria-label="Боковая навигация"]')
+    const initialSidebar = await sidebar.boundingBox()
+    expect(initialSidebar?.height).toBe(
+      await page.evaluate(() => innerHeight - document.querySelector('header')!.offsetHeight),
+    )
     const before = await boxes(trigger, content)
     await page.evaluate(() => window.scrollBy(0, 100))
     await expect
       .poll(async () => Math.round(before.triggerTop - (await boxes(trigger, content)).triggerTop))
       .toBeGreaterThan(50)
+    expect(await sidebar.boundingBox()).toEqual(initialSidebar)
     await expect
       .poll(async () => {
         const after = await boxes(trigger, content)

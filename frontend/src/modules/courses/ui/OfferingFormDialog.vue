@@ -46,9 +46,7 @@ const fields = reactive({
   assessmentTypes: [] as AssessmentType[],
 })
 
-const title = computed(() =>
-  props.mode === 'create' ? 'Новый офферинг' : 'Редактировать офферинг',
-)
+const title = computed(() => (props.mode === 'create' ? 'Новый поток' : 'Редактировать поток'))
 
 watch(
   [open, () => props.mode, () => props.offering],
@@ -123,7 +121,7 @@ function submit(event: SubmitEvent) {
             ? 'Загружаем семестры…'
             : !termsError && !terms.length
               ? 'Нет открытых семестров в незакрытых учебных годах.'
-              : 'Доступны семестры из незакрытых учебных годов.'
+              : 'Поток объединяет студентов курса на один семестр. После создания семестр нельзя изменить.'
         "
         required
       >
@@ -136,12 +134,16 @@ function submit(event: SubmitEvent) {
         />
       </HkFormField>
       <p v-else class="hk-caption text-muted-ink border-line border-l-2 pl-3">
-        Семестр офферинга изменить нельзя. Текущий семестр: семестр
+        Семестр потока изменить нельзя. Семестр
         {{ offering?.academicTerm.number }} · {{ offering?.academicTerm.name }}.
       </p>
 
       <div class="grid gap-5 sm:grid-cols-[minmax(0,1fr)_9rem]">
-        <HkFormField label="Название потока" :error="showErrors.title" hint="Необязательно.">
+        <HkFormField
+          label="Название потока"
+          :error="showErrors.title"
+          hint="Например, «Осень 2026 · ИВТ»"
+        >
           <HkInput
             v-model="fields.title"
             name="title"
@@ -150,11 +152,7 @@ function submit(event: SubmitEvent) {
             :invalid="!!showErrors.title"
           />
         </HkFormField>
-        <HkFormField
-          label="Код потока"
-          :error="showErrors.code"
-          hint="Необязательно, сохраняется заглавными."
-        >
+        <HkFormField label="Код потока" :error="showErrors.code" hint="Заглавными">
           <HkInput
             v-model="fields.code"
             name="code"
@@ -216,7 +214,7 @@ function submit(event: SubmitEvent) {
         Отмена
       </HkButton>
       <HkButton type="submit" form="offering-form" :loading="saving">
-        {{ mode === 'create' ? 'Создать офферинг' : 'Сохранить изменения' }}
+        {{ mode === 'create' ? 'Создать поток' : 'Сохранить изменения' }}
       </HkButton>
     </template>
   </HkDialog>

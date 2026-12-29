@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useMotionAllowed } from '@/shared/motion'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -484,6 +485,7 @@ async function confirmCurrent() {
     // The mutation error is shown inside the confirm dialog.
   }
 }
+const filterMotion = useMotionAllowed()
 </script>
 
 <template>
@@ -512,7 +514,7 @@ async function confirmCurrent() {
       </HkButton>
     </header>
 
-    <form class="space-y-4" role="search" @submit.prevent="submitSearch">
+    <form role="search" @submit.prevent="submitSearch">
       <div
         class="grid gap-3 items-end md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.65fr)_auto]"
       >
@@ -546,25 +548,33 @@ async function confirmCurrent() {
         </div>
       </div>
       <div
-        v-show="expanded"
         id="extra-filters"
-        class="grid gap-3 sm:grid-cols-2 bg-subtle rounded-panel p-3"
+        class="hk-collapse"
+        :data-motion="filterMotion"
+        :data-open="expanded"
+        :inert="!expanded"
       >
-        <HkFormField label="Учебный год">
-          <HkSelect
-            :model-value="filters.academicYearId ?? 'all'"
-            :options="yearFilterOptions"
-            @update:model-value="setAcademicYear"
-          /> </HkFormField
-        ><HkFormField label="Курс">
-          <HkInput
-            v-model="studyYearInput"
-            name="studyYear"
-            inputmode="numeric"
-            maxlength="5"
-            placeholder="Например, 2"
-          />
-        </HkFormField>
+        <div>
+          <div class="pt-4">
+            <div class="grid gap-3 sm:grid-cols-2 bg-subtle rounded-panel p-3">
+              <HkFormField label="Учебный год">
+                <HkSelect
+                  :model-value="filters.academicYearId ?? 'all'"
+                  :options="yearFilterOptions"
+                  @update:model-value="setAcademicYear"
+                /> </HkFormField
+              ><HkFormField label="Курс">
+                <HkInput
+                  v-model="studyYearInput"
+                  name="studyYear"
+                  inputmode="numeric"
+                  maxlength="5"
+                  placeholder="Например, 2"
+                />
+              </HkFormField>
+            </div>
+          </div>
+        </div>
       </div>
     </form>
 

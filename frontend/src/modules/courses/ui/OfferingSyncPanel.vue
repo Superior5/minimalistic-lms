@@ -45,14 +45,11 @@ const canSync = computed(
     (props.offering.status === 'DRAFT' || props.offering.status === 'ACTIVE'),
 )
 const blockedReason = computed(() => {
-  if (!props.periodOpen)
-    return 'Семестр или учебный год закрыт: синхронизация зачислений недоступна.'
-  if (props.course.status === 'ARCHIVED')
-    return 'Курс в архиве: синхронизация зачислений недоступна.'
-  if (props.offering.status === 'ARCHIVED')
-    return 'Офферинг в архиве: синхронизация зачислений недоступна.'
+  if (!props.periodOpen) return 'Семестр или учебный год закрыт: обновление состава недоступно.'
+  if (props.course.status === 'ARCHIVED') return 'Курс в архиве: обновление состава недоступно.'
+  if (props.offering.status === 'ARCHIVED') return 'Поток в архиве: обновление состава недоступно.'
   if (props.offering.status === 'COMPLETED')
-    return 'Офферинг завершён: синхронизация доступна только для черновика или активного офферинга.'
+    return 'Поток завершён: обновление состава доступно только для черновика или активного потока.'
   return ''
 })
 
@@ -151,7 +148,7 @@ function actionLabel(value: string | null): string {
 const confirmDescription = computed(() => {
   const add = selectedItems.value.filter((item) => item.proposedAction === 'ADD').length
   const remove = selectedItems.value.filter((item) => item.proposedAction === 'REMOVE').length
-  return `Будут применены изменения для ${selectedItems.value.length} студентов: добавления — ${add}, исключения — ${remove}. Операция выполняется одной транзакцией; при конфликте ничего не изменится.`
+  return `Зачислить: ${add}. Исключить из потока: ${remove}. Если состав изменился, мы попросим вас проверить список ещё раз. До этого изменения не вступят в силу.`
 })
 
 const syncMutation = useMutation({
@@ -189,7 +186,7 @@ async function confirmSync() {
     inlineError.value = ''
     inlineConflicts.value = []
     await refreshAll()
-    props.notify(`Синхронизация применена: ${result.applied}`)
+    props.notify(`Применено изменений: ${result.applied}`)
   } catch (error) {
     const conflicts = enrollmentSyncConflicts(error)
     inlineConflicts.value = conflicts
@@ -208,10 +205,9 @@ async function confirmSync() {
   <section class="space-y-4">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div class="min-w-0 flex-1 basis-64">
-        <h3 class="hk-section text-heading">Синхронизация зачислений</h3>
+        <h3 class="hk-section text-heading">Обновление состава</h3>
         <p class="hk-caption text-muted-ink">
-          Предпросмотр изменений по активным группам и ручным решениям. Изменения применяются только
-          после явного подтверждения.
+          Мы сравнили список студентов потока с составом групп. Выберите изменения и подтвердите их.
         </p>
       </div>
       <HkButton
@@ -221,13 +217,13 @@ async function confirmSync() {
         @click="diffQuery.refetch()"
       >
         <template #leading><RotateCcw /></template>
-        Обновить предпросмотр
+        Проверить ещё раз
       </HkButton>
     </div>
 
     <HkNote v-if="blockedReason" tone="note">{{ blockedReason }}</HkNote>
 
-    <HkNote v-if="inlineError" tone="danger" role="alert" title="Конфликт синхронизации">
+    <HkNote v-if="inlineError" tone="danger" role="alert" title="Состав изменился">
       <div class="space-y-2">
         <p class="hk-caption">{{ inlineError }}</p>
         <ul v-if="inlineConflicts.length" class="hk-caption list-disc space-y-1 pl-5">
@@ -240,7 +236,7 @@ async function confirmSync() {
         </ul>
         <div>
           <HkButton type="button" variant="secondary" size="sm" @click="diffQuery.refetch()">
-            Обновить предпросмотр
+            Проверить ещё раз
           </HkButton>
         </div>
       </div>
@@ -255,7 +251,7 @@ async function confirmSync() {
         </div>
       </template>
       <div v-if="loadError" class="space-y-4">
-        <HkNote tone="danger" role="alert" title="Не удалось рассчитать синхронизацию">
+        <HkNote tone="danger" role="alert" title="Не удалось проверить состав">
           <span class="hk-caption">{{ loadError }}</span>
         </HkNote>
         <HkButton type="button" variant="secondary" @click="diffQuery.refetch()">
@@ -282,7 +278,7 @@ async function confirmSync() {
 
         <div v-if="!eligibleItems.length">
           <HkNote tone="note" title="Расхождений нет">
-            Зачисления соответствуют активным группам и ручным решениям.
+            Список студентов актуален с учётом индивидуальных правил.
           </HkNote>
         </div>
         <template v-else>
@@ -343,7 +339,7 @@ async function confirmSync() {
           </details>
 
           <HkFormField
-            label="Комментарий к синхронизации"
+            label="Комментарий к изменениям"
             hint="Необязательно. Сохранится в истории изменений статусов."
           >
             <HkInput
@@ -361,7 +357,7 @@ async function confirmSync() {
               :loading="syncMutation.isPending.value"
               @click="openConfirm"
             >
-              Синхронизировать выбранные ({{ selectedItems.length }})
+              Применить изменения ({{ selectedItems.length }})
             </HkButton>
           </div>
         </template>
@@ -370,9 +366,9 @@ async function confirmSync() {
 
     <ConfirmDialog
       v-model:open="confirmOpen"
-      title="Применить синхронизацию?"
+      title="Применить изменения?"
       :description="confirmDescription"
-      confirm-label="Синхронизировать"
+      confirm-label="Подтвердить"
       :loading="syncMutation.isPending.value"
       :error="dialogError"
       @confirm="confirmSync"

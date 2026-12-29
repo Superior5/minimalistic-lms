@@ -16,7 +16,7 @@ withDefaults(defineProps<{ rows?: number }>(), { rows: 5 })
           <tr class="border-line border-b">
             <th scope="col" class="w-[40%] py-3 pr-4 font-medium">Студент</th>
             <th scope="col" class="w-[18%] py-3 pr-4 font-medium">Статус</th>
-            <th scope="col" class="w-[22%] py-3 pr-4 font-medium">Ручное решение</th>
+            <th scope="col" class="w-[22%] py-3 pr-4 font-medium">Индивидуальное правило</th>
             <th scope="col" class="py-3 pr-4 font-medium">Обновлён</th>
             <th scope="col" class="w-14 py-3"><span class="sr-only">Действия</span></th>
           </tr>

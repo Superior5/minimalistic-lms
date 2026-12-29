@@ -105,8 +105,8 @@ function submit(event: SubmitEvent) {
         <span class="hk-caption">{{ error }}</span>
       </HkNote>
       <p class="hk-caption text-muted-ink border-line border-l-2 pl-3">
-        Ручное зачисление сразу активирует зачисление и закрепляет решение «включить вручную».
-        Синхронизация не отменит его, пока ручное решение не будет очищено.
+        Студент останется в потоке, даже если покинет группу. Чтобы снова учитывать состав группы,
+        выберите это действие в меню студента.
       </p>
       <HkFormField label="Поиск студента" hint="Фамилия, имя, email или номер студента.">
         <HkInput v-model="search" name="studentSearch" type="search" :disabled="saving" />

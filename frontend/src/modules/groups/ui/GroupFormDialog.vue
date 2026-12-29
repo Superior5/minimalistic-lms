@@ -128,12 +128,7 @@ function submit(event: SubmitEvent) {
       </HkNote>
       <h3 v-if="mode === 'create'" class="hk-label text-heading">Данные группы</h3>
       <div class="grid gap-5 sm:grid-cols-[8rem_minmax(0,1fr)]">
-        <HkFormField
-          label="Код"
-          :error="showErrors.code"
-          hint="Код сохраняется заглавными буквами."
-          required
-        >
+        <HkFormField label="Код" :error="showErrors.code" hint="Заглавными" required>
           <HkInput
             v-model="fields.code"
             name="code"

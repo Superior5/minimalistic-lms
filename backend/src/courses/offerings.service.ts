@@ -139,7 +139,12 @@ export class OfferingsService {
       });
     const { skip, take } = pagination(q);
     const [rows, total] = await builder
-      .orderBy('term.startDate', 'DESC')
+      .addSelect(
+        `CASE WHEN offering.status = 'ACTIVE' AND CURRENT_DATE BETWEEN term.start_date AND term.end_date THEN 0 WHEN offering.status = 'ACTIVE' THEN 1 WHEN offering.status = 'DRAFT' THEN 2 ELSE 3 END`,
+        'flow_rank',
+      )
+      .orderBy('flow_rank', 'ASC')
+      .addOrderBy('term.startDate', 'DESC')
       .addOrderBy('offering.createdAt', 'DESC')
       .addOrderBy('offering.id', 'ASC')
       .skip(skip)

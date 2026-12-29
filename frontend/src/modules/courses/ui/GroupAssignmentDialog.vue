@@ -85,14 +85,14 @@ function submit(event: SubmitEvent) {
 </script>
 
 <template>
-  <HkDialog v-model:open="open" title="Назначить группу">
+  <HkDialog v-model:open="open" title="Добавить группу">
     <form id="group-assignment-form" class="space-y-4" novalidate @submit.prevent="submit">
       <HkNote v-if="error" tone="danger" role="alert">
         <span class="hk-caption">{{ error }}</span>
       </HkNote>
       <p class="hk-caption text-muted-ink border-line border-l-2 pl-3">
-        На офферинг назначаются группы своей рабочей области в том же учебном году. Активные
-        студенты выбранной группы будут автоматически зачислены; ручные исключения сохранятся.
+        Сейчас мы зачислим активных студентов группы, кроме исключённых вручную. Позже проверяйте
+        вкладку «Изменения», чтобы обновлять список.
       </p>
       <HkNote v-if="loadError" tone="danger" role="alert">
         <div class="space-y-2">
@@ -111,7 +111,7 @@ function submit(event: SubmitEvent) {
           loading
             ? 'Загружаем ваши группы и их учебные годы…'
             : !loadError && !options.length
-              ? 'Нет доступных активных групп в учебном году офферинга.'
+              ? 'Нет доступных активных групп в учебном году потока.'
               : 'Показаны активные группы с активным составом в нужном учебном году.'
         "
         required
@@ -130,7 +130,7 @@ function submit(event: SubmitEvent) {
         Отмена
       </HkButton>
       <HkButton type="submit" form="group-assignment-form" :loading="saving">
-        Назначить группу
+        Добавить группу
       </HkButton>
     </template>
   </HkDialog>

@@ -5,11 +5,12 @@ import ChoicesExample from './ChoicesExample.vue'
 import OverlaysExample from './OverlaysExample.vue'
 export default { title: 'Components' } satisfies Meta
 const guides = {
+  Accordion: 'Раскройте параметры щелчком, клавишей Enter или пробелом.',
   Button: 'Сравните размеры и варианты. При загрузке ширина кнопки сохраняется.',
   IconButton: 'Нажмите на закладку, чтобы добавить или убрать её.',
   Input: 'Измените название материала и сравните состояния одного поля.',
   PasswordInput: 'Введите вымышленное значение и проверьте его видимость.',
-  Textarea: 'Добавьте новую строку клавишей Enter. Высоту поля можно изменить.',
+  Textarea: 'Добавьте новую строку клавишей Enter. Поле растёт автоматически.',
   FormField: 'Измените баллы, чтобы убрать ошибку. Форма работает локально.',
   Checkbox: 'Выберите все главы сразу или измените отдельную настройку.',
   Switch: 'Нажмите на подпись или используйте пробел для переключения.',
@@ -39,6 +40,10 @@ function example(component: Component, kind: keyof typeof guides): StoryObj['ren
         h(component, { kind }),
       ]),
   })
+}
+export const Accordion: StoryObj = {
+  name: 'Аккордеон',
+  render: example(ChoicesExample, 'Accordion'),
 }
 export const Button: StoryObj = { name: 'Кнопка', render: example(InputsExample, 'Button') }
 export const IconButton: StoryObj = {

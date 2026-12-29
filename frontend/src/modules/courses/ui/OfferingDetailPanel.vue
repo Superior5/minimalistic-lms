@@ -1,12 +1,22 @@
 <script setup lang="ts">
-import { ArrowLeft, Archive, Check, Pencil, Play, RotateCcw } from 'lucide-vue-next'
+import { HkAccordion } from '@/shared/ui/accordion'
+import {
+  Ellipsis,
+  Play,
+  SlidersHorizontal,
+  CalendarDays,
+  Clock,
+  GraduationCap,
+} from 'lucide-vue-next'
 import { computed } from 'vue'
 import type { CourseView, OfferingView } from '../api/coursesApi'
 import { formatCredits, formatDate, formatDateTime } from '../model/format'
-import { offeringActions, type OfferingActionId } from '../model/offeringActions'
+import { offeringActions } from '../model/offeringActions'
 import { assessmentTypeLabels, offeringStatusLabels, offeringStatusTones } from '../model/status'
 import { HkBadge } from '@/shared/ui/badge'
 import { HkButton } from '@/shared/ui/button'
+import { HkIconButton } from '@/shared/ui/icon-button'
+import { HkDropdownMenu } from '@/shared/ui/dropdown-menu'
 import { HkNote } from '@/shared/ui/note'
 
 const props = defineProps<{
@@ -16,7 +26,6 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  close: []
   edit: [offering: OfferingView]
   activate: [offering: OfferingView]
   complete: [offering: OfferingView]
@@ -31,155 +40,108 @@ const actions = computed(() =>
   }),
 )
 
-function can(id: OfferingActionId) {
-  return actions.value.find((action) => action.id === id)?.disabled !== true
-}
+const parameters = computed(() => [
+  { label: 'Семестр', icon: CalendarDays, value: props.offering.academicTerm.number },
+  { label: 'Академические часы', icon: Clock, value: props.offering.academicHours },
+  {
+    label: 'Кредиты',
+    icon: GraduationCap,
+    value: props.offering.credits === null ? null : formatCredits(props.offering.credits),
+  },
+])
 
-function trigger(id: 'edit' | 'activate' | 'complete' | 'archive' | 'reopen') {
-  if (!can(id)) return
+const menu = computed(() =>
+  actions.value.filter((item) => item.id !== 'details' && item.id !== 'activate'),
+)
+function trigger(id: string) {
+  if (!actions.value.some((item) => item.id === id && !item.disabled)) return
   if (id === 'edit') emit('edit', props.offering)
-  else if (id === 'activate') emit('activate', props.offering)
-  else if (id === 'complete') emit('complete', props.offering)
-  else if (id === 'archive') emit('archive', props.offering)
-  else emit('reopen', props.offering)
+  if (id === 'complete') emit('complete', props.offering)
+  if (id === 'archive') emit('archive', props.offering)
+  if (id === 'reopen') emit('reopen', props.offering)
 }
 </script>
-
 <template>
-  <section aria-label="Офферинг" class="min-w-0 space-y-4">
-    <HkButton type="button" variant="ghost" size="sm" @click="emit('close')">
-      <template #leading><ArrowLeft /></template>
-      К офферингам
-    </HkButton>
-    <article class="bg-surface border-line rounded-panel space-y-4 border p-4 sm:p-5">
-      <div class="flex flex-wrap items-start justify-between gap-3">
-        <div class="min-w-0">
-          <h2 class="hk-section text-heading [overflow-wrap:anywhere]">
-            {{ offering.title || 'Офферинг курса' }}
-          </h2>
+  <section aria-label="Поток" class="min-w-0 space-y-3 [overflow-wrap:anywhere]">
+    <article class="bg-surface border-line rounded-panel border p-3 sm:p-4">
+      <div class="flex items-start gap-2">
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h2 id="offerings-title" class="hk-section text-heading">
+              {{ offering.title || offering.academicTerm.name }}
+            </h2>
+            <HkBadge
+              :label="offeringStatusLabels[offering.status]"
+              :tone="offeringStatusTones[offering.status]"
+            />
+          </div>
           <p class="hk-caption text-muted-ink mt-1">
-            {{ course.title
-            }}<template v-if="offering.code"
-              ><span aria-hidden="true"> · </span
-              ><span class="font-mono whitespace-nowrap">{{ offering.code }}</span></template
-            >
-          </p>
-        </div>
-        <HkBadge
-          class="shrink-0 whitespace-nowrap"
-          :label="offeringStatusLabels[offering.status]"
-          :tone="offeringStatusTones[offering.status]"
-        />
-      </div>
-
-      <dl class="grid gap-3 sm:grid-cols-2">
-        <div>
-          <dt class="hk-label text-muted-ink">Семестр</dt>
-          <dd class="hk-body mt-1">
-            Семестр {{ offering.academicTerm.number }} · {{ offering.academicTerm.name }}
-          </dd>
-          <dd class="hk-caption text-muted-ink mt-1 tabular-nums">
+            <span v-if="offering.code" class="font-mono">{{ offering.code }} · </span>
+            <template v-if="offering.title">{{ offering.academicTerm.name }} · </template>
             {{ formatDate(offering.academicTerm.startDate) }} —
             {{ formatDate(offering.academicTerm.endDate) }}
-          </dd>
+          </p>
         </div>
-        <div>
-          <dt class="hk-label text-muted-ink">Нагрузка</dt>
-          <dd class="hk-body mt-1">
-            <template v-if="offering.academicHours !== null">
-              {{ offering.academicHours }} ч.
-            </template>
-            <template v-if="offering.academicHours !== null && offering.credits !== null">
-              ·
-            </template>
-            <template v-if="offering.credits !== null">
-              {{ formatCredits(offering.credits) }} кр.
-            </template>
-            <template v-if="offering.academicHours === null && offering.credits === null">
-              Не указана
-            </template>
-          </dd>
-        </div>
-      </dl>
-
-      <div v-if="offering.assessmentTypes.length" class="space-y-2">
-        <p class="hk-label text-muted-ink">Формы аттестации</p>
-        <div class="flex flex-wrap gap-2">
-          <HkBadge
-            v-for="type in offering.assessmentTypes"
-            :key="type"
-            class="shrink-0 whitespace-nowrap"
-            :label="assessmentTypeLabels[type]"
-            tone="neutral"
-          />
-        </div>
+        <HkDropdownMenu v-if="menu.some((a) => !a.disabled)" :items="menu" @select="trigger">
+          <HkIconButton label="Управление потоком"><Ellipsis /></HkIconButton>
+        </HkDropdownMenu>
       </div>
-
-      <HkNote
-        v-if="!periodOpen || course.status === 'ARCHIVED' || offering.status === 'ARCHIVED'"
-        tone="note"
-      >
-        {{
-          offering.status === 'ARCHIVED'
-            ? 'Офферинг в архиве и доступен только для просмотра.'
-            : course.status === 'ARCHIVED'
-              ? 'Курс в архиве: изменения офферинга недоступны.'
-              : 'Семестр или учебный год закрыт: изменения офферинга недоступны.'
-        }}
-      </HkNote>
-
-      <p class="hk-caption text-muted-ink tabular-nums">
-        Обновлён {{ formatDateTime(offering.updatedAt) }}
-      </p>
-
-      <div class="flex flex-wrap gap-2">
+      <div class="mt-3 flex flex-wrap items-start gap-3">
+        <HkAccordion :key="offering.id" compact title="Параметры потока" class="flex-1 basis-64">
+          <template #leading><SlidersHorizontal :size="17" aria-hidden="true" /></template>
+          <div class="px-2 pt-2">
+            <dl class="flex flex-col gap-x-6 gap-y-2 sm:flex-row sm:flex-wrap">
+              <div
+                v-for="item in parameters"
+                :key="item.label"
+                class="flex items-center justify-between gap-2"
+              >
+                <dt class="hk-caption text-muted-ink flex items-center gap-1.5">
+                  <component :is="item.icon" aria-hidden="true" :size="16" class="shrink-0" />{{
+                    item.label
+                  }}
+                </dt>
+                <dd class="hk-table text-heading font-medium">
+                  {{ item.value ?? 'Не указаны' }}
+                </dd>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 sm:basis-full">
+                <dt class="hk-caption text-muted-ink">Формы аттестации</dt>
+                <dd class="flex flex-wrap gap-1">
+                  <HkBadge
+                    v-for="type in offering.assessmentTypes"
+                    :key="type"
+                    :label="assessmentTypeLabels[type]"
+                  />
+                  <span v-if="!offering.assessmentTypes.length" class="hk-ui">Не указаны</span>
+                </dd>
+              </div>
+            </dl>
+            <p class="hk-caption text-muted-ink mt-2">
+              Обновлён {{ formatDateTime(offering.updatedAt) }}
+            </p>
+          </div>
+        </HkAccordion>
         <HkButton
-          type="button"
+          v-if="actions.some((a) => a.id === 'activate' && !a.disabled)"
           variant="secondary"
-          :disabled="!can('edit')"
-          @click="trigger('edit')"
+          size="sm"
+          @click="emit('activate', offering)"
+          ><template #leading><Play /></template>Открыть поток</HkButton
         >
-          <template #leading><Pencil /></template>
-          Редактировать
-        </HkButton>
-        <HkButton
-          v-if="offering.status === 'DRAFT'"
-          type="button"
-          :disabled="!can('activate')"
-          @click="trigger('activate')"
-        >
-          <template #leading><Play /></template>
-          Активировать
-        </HkButton>
-        <HkButton
-          v-if="offering.status === 'ACTIVE'"
-          type="button"
-          :disabled="!can('complete')"
-          @click="trigger('complete')"
-        >
-          <template #leading><Check /></template>
-          Завершить
-        </HkButton>
-        <HkButton
-          v-if="offering.status === 'COMPLETED'"
-          type="button"
-          :disabled="!can('reopen')"
-          @click="trigger('reopen')"
-        >
-          <template #leading><RotateCcw /></template>
-          Переоткрыть
-        </HkButton>
-        <HkButton
-          v-if="offering.status === 'DRAFT' || offering.status === 'COMPLETED'"
-          type="button"
-          variant="danger"
-          :disabled="!can('archive')"
-          @click="trigger('archive')"
-        >
-          <template #leading><Archive /></template>
-          Архивировать
-        </HkButton>
       </div>
     </article>
+    <HkNote
+      v-if="!periodOpen || course.status === 'ARCHIVED' || offering.status === 'ARCHIVED'"
+      tone="note"
+    >
+      {{
+        offering.status === 'ARCHIVED'
+          ? 'Поток в архиве и доступен только для просмотра.'
+          : course.status === 'ARCHIVED'
+            ? 'Курс в архиве: изменения потока недоступны.'
+            : 'Семестр или учебный год закрыт: изменения потока недоступны.'
+      }}
+    </HkNote>
   </section>
 </template>

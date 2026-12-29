@@ -14,7 +14,7 @@ const TERM_ID = '22222222-2222-4222-8222-222222222222'
 describe('subject form validation', () => {
   it('requires a name and checks lengths', () => {
     expect(validateSubjectForm({ name: '', code: '', description: '' })).toEqual({
-      name: 'Введите название предмета',
+      name: 'Введите название дисциплины',
     })
     expect(
       validateSubjectForm({
@@ -59,11 +59,11 @@ describe('course form validation', () => {
         color: '',
       }),
     ).toEqual({
-      subjectId: 'Выберите предмет',
+      subjectId: 'Выберите дисциплину',
       title: 'Введите название курса',
     })
     expect(validateCourseForm({ ...valid, subjectId: 'not-a-uuid' })).toEqual({
-      subjectId: 'Выберите предмет из списка',
+      subjectId: 'Выберите дисциплину из списка',
     })
   })
 

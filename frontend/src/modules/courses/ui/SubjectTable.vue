@@ -16,11 +16,11 @@ const emit = defineEmits<{
   <div class="overflow-x-auto">
     <table class="subjects-table hk-table w-full table-fixed [overflow-wrap:anywhere] text-left">
       <caption class="sr-only">
-        Предметы
+        Дисциплины
       </caption>
       <thead class="text-muted-ink">
         <tr class="border-line border-b">
-          <th scope="col" class="w-[42%] py-3 pr-4 font-medium">Предмет</th>
+          <th scope="col" class="w-[42%] py-3 pr-4 font-medium">Дисциплина</th>
           <th scope="col" class="w-[18%] py-3 pr-4 font-medium">Код</th>
           <th scope="col" class="py-3 pr-4 font-medium">Описание</th>
           <th scope="col" class="w-14 py-3">
@@ -52,7 +52,7 @@ const emit = defineEmits<{
           </td>
           <td class="py-3 text-right">
             <HkIconButton
-              :label="'Редактировать предмет — ' + subject.name"
+              :label="'Редактировать дисциплину — ' + subject.name"
               @click="emit('edit', subject)"
             >
               <Pencil />

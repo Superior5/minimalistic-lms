@@ -32,7 +32,9 @@ const fields = reactive({
   description: '',
 })
 
-const title = computed(() => (props.mode === 'create' ? 'Новый предмет' : 'Редактировать предмет'))
+const title = computed(() =>
+  props.mode === 'create' ? 'Новая дисциплина' : 'Редактировать дисциплину',
+)
 
 watch(
   [open, () => props.mode, () => props.subject],
@@ -112,7 +114,7 @@ function submit(event: SubmitEvent) {
         Отмена
       </HkButton>
       <HkButton type="submit" form="subject-form" :loading="saving">
-        {{ mode === 'create' ? 'Создать предмет' : 'Сохранить изменения' }}
+        {{ mode === 'create' ? 'Создать дисциплину' : 'Сохранить изменения' }}
       </HkButton>
     </template>
   </HkDialog>

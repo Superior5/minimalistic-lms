@@ -24,9 +24,23 @@ export class StudentCoursesService {
       .where('enrollment.studentId = :studentId', { studentId });
     if (q.status)
       builder.andWhere('enrollment.status = :status', { status: q.status });
+    const period = `CASE
+ WHEN enrollment.status <> 'ACTIVE' OR offering.status IN ('COMPLETED','ARCHIVED')
+ OR term.closed_at IS NOT NULL OR year.status = 'CLOSED' OR term.end_date < CURRENT_DATE THEN 'archive'
+ WHEN term.start_date > CURRENT_DATE OR offering.status = 'DRAFT' THEN 'upcoming'
+ ELSE 'current' END`;
+    if (q.period)
+      builder.andWhere('(' + period + ') = :period', { period: q.period });
     const { skip, take } = pagination(q);
     const [rows, total] = await builder
-      .orderBy('term.startDate', 'DESC')
+      .addSelect(
+        'CASE (' +
+          period +
+          ") WHEN 'current' THEN 0 WHEN 'upcoming' THEN 1 ELSE 2 END",
+        'period_rank',
+      )
+      .orderBy('period_rank', 'ASC')
+      .addOrderBy('term.startDate', 'DESC')
       .addOrderBy('course.title', 'ASC')
       .addOrderBy('enrollment.id', 'ASC')
       .skip(skip)

@@ -1237,6 +1237,31 @@ export interface components {
              */
             status: "EXPELLED" | "ACADEMIC_LEAVE" | "GRADUATED" | "COMPLETED";
         };
+        CourseListItem: {
+            /** Format: date-time */
+            archivedAt: string | null;
+            color: string | null;
+            coverId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            createdById: string;
+            description: string | null;
+            /** Format: uuid */
+            id: string;
+            openOfferings: components["schemas"]["OpenOfferingSummary"][];
+            /** Format: uuid */
+            ownerId: string;
+            ownerName: string;
+            /** @enum {string} */
+            status: "DRAFT" | "ACTIVE" | "ARCHIVED";
+            subject: components["schemas"]["SubjectSummary"];
+            /** Format: uuid */
+            subjectId: string;
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         CourseView: {
             /** Format: date-time */
             archivedAt: string | null;
@@ -1261,7 +1286,7 @@ export interface components {
             updatedAt: string;
         };
         CoursesPage: {
-            items: components["schemas"]["CourseView"][];
+            items: components["schemas"]["CourseListItem"][];
             limit: number;
             page: number;
             total: number;
@@ -1784,6 +1809,12 @@ export interface components {
             page: number;
             total: number;
             totalPages: number;
+        };
+        OpenOfferingSummary: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            students: number;
         };
         PasswordChanged: {
             message: string;
@@ -6275,6 +6306,7 @@ export interface operations {
             query?: {
                 page?: number;
                 limit?: number;
+                period?: "current" | "upcoming" | "archive";
                 status?: "ACTIVE" | "COMPLETED" | "TRANSFERRED" | "WITHDRAWN";
             };
             header?: never;

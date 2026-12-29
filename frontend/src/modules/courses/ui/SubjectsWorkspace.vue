@@ -156,12 +156,12 @@ async function submitForm(payload: SubjectFormPayload) {
       await createMutation.mutateAsync(payload)
       formOpen.value = false
       await refreshSubjects()
-      props.notify('Предмет создан')
+      props.notify('Дисциплина создана')
     } else if (editingSubject.value) {
       await updateMutation.mutateAsync({ id: editingSubject.value.id, payload })
       formOpen.value = false
       await refreshSubjects()
-      props.notify('Изменения предмета сохранены')
+      props.notify('Изменения дисциплины сохранены')
     }
   } catch {
     // The mutation error is shown inside the form dialog.
@@ -178,16 +178,16 @@ async function submitForm(payload: SubjectFormPayload) {
             Администрирование
           </RouterLink>
           <span aria-hidden="true"> / </span>
-          <span>Предметы</span>
+          <span>Дисциплины</span>
         </nav>
-        <h1 class="hk-display text-heading mt-3">Предметы</h1>
+        <h1 class="hk-display text-heading mt-3">Дисциплины</h1>
         <p class="hk-reading text-muted-ink mt-3 max-w-(--hk-reading-max)">
           Глобальный каталог учебных дисциплин.
         </p>
       </div>
       <HkButton type="button" @click="openCreate">
         <template #leading><Plus /></template>
-        Добавить предмет
+        Добавить дисциплину
       </HkButton>
     </header>
     <HikmaOrnament />
@@ -203,7 +203,7 @@ async function submitForm(payload: SubjectFormPayload) {
             v-model="searchInput"
             name="search"
             type="search"
-            placeholder="Название или код предмета"
+            placeholder="Название или код дисциплины"
           />
         </HkFormField>
         <HkButton v-if="hasFilters" type="button" variant="ghost" @click="resetFilters">
@@ -216,18 +216,18 @@ async function submitForm(payload: SubjectFormPayload) {
     <HkLoadingRegion :pending="listLoading">
       <template #loading><SubjectListSkeleton /></template>
       <div v-if="isError" class="space-y-4">
-        <HkNote tone="danger" role="alert" title="Не удалось загрузить предметы">
+        <HkNote tone="danger" role="alert" title="Не удалось загрузить дисциплины">
           <span class="hk-caption">{{ listError }}</span>
         </HkNote>
         <HkButton type="button" variant="secondary" @click="refetch()">Повторить</HkButton>
       </div>
       <template v-else>
         <div v-if="!subjects.length" class="space-y-4">
-          <HikmaEmptyState subject="subjects" title="Предметы не найдены">
+          <HikmaEmptyState subject="subjects" title="Дисциплины не найдены">
             {{
               hasFilters
                 ? 'Измените запрос или сбросьте фильтры.'
-                : 'Добавьте первый предмет, чтобы преподаватели могли создавать курсы.'
+                : 'Добавьте первую дисциплину, чтобы преподаватели могли создавать курсы.'
             }}
           </HikmaEmptyState>
           <HkButton v-if="hasFilters" type="button" variant="secondary" @click="resetFilters">

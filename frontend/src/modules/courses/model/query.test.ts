@@ -207,6 +207,13 @@ describe('course list query', () => {
 })
 
 describe('student course query', () => {
+  it('keeps the selected period across paging and ignores invalid periods', () => {
+    const query = { page: '2', period: 'archive', status: 'ACTIVE' }
+    const filters = parseStudentCourseQuery(query)
+    expect(studentCourseQuery(filters)).toEqual(query)
+    expect(studentCourseListQuery(filters)).toEqual({ ...query, page: 2, limit: 20 })
+    expect(parseStudentCourseQuery({ period: 'unknown' }).period).toBeUndefined()
+  })
   it('parses status filters and pagination', () => {
     expect(parseStudentCourseQuery({})).toEqual({ page: 1, status: undefined })
     expect(parseStudentCourseQuery({ page: '4', status: 'COMPLETED' })).toEqual({

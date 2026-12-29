@@ -23,7 +23,7 @@ provide(
 )
 </script>
 <template>
-  <div class="grid min-w-0 gap-2">
+  <div class="grid min-w-0 content-start gap-2">
     <label :for="target" class="hk-label tracking-normal"
       >{{ label }}<span v-if="required" aria-hidden="true" class="text-editorial"> *</span></label
     >

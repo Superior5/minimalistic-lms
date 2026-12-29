@@ -198,6 +198,7 @@ test('очередь, пауза по наведению и фокусу, зак
 })
 
 const examples = [
+  'accordion',
   'button',
   'icon-button',
   'input',
@@ -349,7 +350,13 @@ for (const [width, height] of [
               const rect = el.getBoundingClientRect()
               const style = getComputedStyle(el)
               return (
-                el.scrollWidth > el.clientWidth + 1 ||
+                (el.scrollWidth > el.clientWidth + 1 &&
+                  !(
+                    el.matches('.hk-entry.trigger > .hk-select-label') &&
+                    style.whiteSpace === 'nowrap' &&
+                    style.overflowX === 'hidden' &&
+                    style.textOverflow === 'ellipsis'
+                  )) ||
                 (style.overflowY === 'hidden' && el.scrollHeight > el.clientHeight + 1) ||
                 (el.matches('.hk-flyout') &&
                   (rect.left < 0 ||
@@ -722,4 +729,77 @@ test('загрузка разворачивает затухание при по
   await expect.poll(() => box.evaluate((el) => el.getAnimations().length)).toBe(0)
   expect((await box.boundingBox())!.height).toBeLessThan(original!.height)
   await expect(page.getByRole('button', { name: 'Повторить загрузку' })).toBeFocused()
+})
+
+test('длинный выбор остаётся однострочным и доступен целиком', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await story(page, 'select')
+  const trigger = page.getByRole('combobox').first()
+  const height = await trigger.evaluate((el) => el.clientHeight)
+  await trigger.click()
+  const option = page.getByRole('option', { name: /Динамическое/ })
+  const label = await option.innerText()
+  await option.click()
+  await expect(page.getByRole('listbox')).toHaveCount(0)
+  await expect(trigger).not.toBeFocused()
+  await trigger.hover()
+  await expect(trigger).toHaveAttribute('title', label)
+  expect(await trigger.evaluate((el) => el.clientHeight)).toBe(height)
+  await expect(trigger).toHaveText(label)
+})
+test('описание оставляет строку в запасе, растёт и сокращается', async ({ page }) => {
+  await story(page, 'textarea')
+  const field = page.locator('textarea:enabled').first()
+  const height = () => field.evaluate((el) => el.clientHeight)
+  const initial = await height()
+  const line = await field.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight))
+  await expect(field).toHaveCSS('resize', 'none')
+  await field.fill('1\n2\n3')
+  expect(await height()).toBe(initial)
+  await field.fill('1\n2\n3\n4')
+  await expect.poll(height).toBeGreaterThanOrEqual(initial + line - 1)
+  await field.fill('')
+  await expect.poll(height).toBe(initial)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await field.fill('1\n2\n3\n4\n5')
+  expect(await height()).toBeGreaterThanOrEqual(initial + line * 2 - 1)
+})
+
+test('аккордеон управляется с клавиатуры и учитывает сокращение движения', async ({ page }) => {
+  await story(page, 'accordion')
+  const trigger = page.getByRole('button', { name: 'Параметры потока' })
+  const panel = page.locator('.hk-collapse')
+  await trigger.press('Enter')
+  await expect(panel).toBeVisible()
+  await expect(panel).toHaveCSS('transition-property', /grid-template-rows/)
+  await trigger.press('Space')
+  await expect(panel).toBeHidden()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await trigger.click()
+  await expect(panel).toHaveCSS('transition-duration', '0s')
+  await expect(panel).toBeVisible()
+})
+
+test('повторный клик закрывает Select без возврата фокуса, Escape возвращает фокус', async ({
+  page,
+}) => {
+  await story(page, 'select')
+  const trigger = page.getByRole('combobox').first()
+  await reveal(page, 'select')
+  // The modal list intercepts clicks outside, including the trigger's position.
+  const box = await page.locator('.hk-entry.trigger').first().boundingBox()
+  if (!box) throw new Error('Нет кнопки выбора')
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await expect(page.getByRole('listbox')).toHaveCount(0)
+  await expect(trigger).not.toBeFocused()
+  await trigger.click()
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+  expect(
+    await trigger.evaluate(
+      (el) =>
+        parseFloat(getComputedStyle(el).outlineOffset) +
+        parseFloat(getComputedStyle(el).outlineWidth),
+    ),
+  ).toBeLessThanOrEqual(0)
 })

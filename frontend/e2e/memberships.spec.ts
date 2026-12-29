@@ -322,9 +322,9 @@ test('membership workspace selects context, filters roster and keeps deep links'
   )
   await page.goto('/space/teacher/memberships')
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Зачисления' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Состав групп' })).toBeVisible()
   await expect(
-    page.locator('aside nav').getByRole('link', { name: /Зачисления/ }),
+    page.locator('aside nav').getByRole('link', { name: /Состав групп/ }),
   ).not.toContainText('Скоро')
   await expect(page).toHaveURL(new RegExp(`group=${GROUP_A}.*state=${STATE_CURRENT}`))
   await expect(page.getByRole('combobox', { name: 'Учебный год и курс' })).toContainText(
@@ -1072,10 +1072,10 @@ test('memberships page animates and shows context and roster skeletons while pen
   )
   await page
     .locator('aside')
-    .getByRole('link', { name: /Зачисления/ })
+    .getByRole('link', { name: /Состав групп/ })
     .click()
   await expect(page).toHaveURL(/\/space\/teacher\/memberships/)
-  await expect(page.getByRole('heading', { level: 1, name: 'Зачисления' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Состав групп' })).toBeVisible()
   await expect
     .poll(() =>
       page.evaluate(() => (window as Window & { __pageAnimations?: number }).__pageAnimations ?? 0),

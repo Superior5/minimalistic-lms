@@ -7,6 +7,7 @@ import { useCoursesApi } from '../api/coursesApi'
 import { courseErrorMessage } from '../model/errors'
 import { formatCredits, formatDate, formatDateTime } from '../model/format'
 import {
+  studyPeriods,
   parseStudentCourseQuery,
   studentCourseListQuery,
   studentCourseQuery,
@@ -18,6 +19,7 @@ import {
   studentCourseStatusTones,
   studentCourseStatuses,
 } from '../model/status'
+import QuickFilters from './QuickFilters.vue'
 import CourseCover from './CourseCover.vue'
 import FilterDisclosure from './FilterDisclosure.vue'
 import StudentCoursesSkeleton from './StudentCoursesSkeleton.vue'
@@ -40,6 +42,15 @@ function applyFilters(next: Partial<StudentCourseListFilters>) {
   void router.replace({ query: studentCourseQuery({ ...filters.value, ...next }) })
 }
 
+const periodOptions = [
+  { value: 'all', label: 'Все курсы' },
+  { value: 'current', label: 'Сейчас изучаю' },
+  { value: 'upcoming', label: 'Предстоящие' },
+  { value: 'archive', label: 'Архив' },
+]
+function setPeriod(value: string) {
+  applyFilters({ period: studyPeriods.find((p) => p === value), page: 1, status: undefined })
+}
 const statusValue = computed(() => filters.value.status ?? 'all')
 const statusOptions = computed(() => [
   { value: 'all', label: 'Все статусы' },
@@ -54,11 +65,11 @@ function setStatus(value: string | undefined) {
   applyFilters({ status, page: 1 })
 }
 
-const hasFilters = computed(() => filters.value.status !== undefined)
+const hasFilters = computed(() => !!filters.value.period || filters.value.status !== undefined)
 const activeFilterCount = computed(() => (filters.value.status !== undefined ? 1 : 0))
 
 function resetFilters() {
-  applyFilters({ status: undefined, page: 1 })
+  applyFilters({ status: undefined, period: undefined, page: 1 })
 }
 
 const listQuery = useQuery({
@@ -106,11 +117,18 @@ const statusTone = (status: keyof typeof studentCourseStatusTones) =>
       </nav>
       <h1 class="hk-display text-heading mt-3">Мои курсы</h1>
       <p class="hk-reading text-muted-ink mt-3 max-w-(--hk-reading-max)">
-        Курсы, на которые вы зачислены.
+        Раздел зависит от дат семестра и состояния потока. Метка на карточке показывает ваш статус
+        зачисления.
       </p>
     </header>
     <HikmaOrnament />
 
+    <QuickFilters
+      label="Период обучения"
+      :value="filters.period ?? 'all'"
+      :options="periodOptions"
+      @change="setPeriod"
+    />
     <FilterDisclosure :active-count="activeFilterCount">
       <form class="flex flex-wrap items-end gap-4" role="search" @submit.prevent>
         <HkFormField label="Статус зачисления" class="min-w-56">
@@ -137,9 +155,11 @@ const statusTone = (status: keyof typeof studentCourseStatusTones) =>
       </div>
       <template v-else>
         <div v-if="!courses.length" class="space-y-4">
-          <HikmaEmptyState subject="courses" title="Курсов пока нет">
+          <HikmaEmptyState subject="courses" title="Курсы не найдены">
             {{
-              hasFilters ? 'Измените фильтр или сбросьте его.' : 'Зачисленные курсы появятся здесь.'
+              hasFilters
+                ? 'Измените фильтр или сбросьте его.'
+                : 'Здесь появятся курсы, на которые вас зачислят.'
             }}
           </HikmaEmptyState>
           <HkButton v-if="hasFilters" type="button" variant="secondary" @click="resetFilters">

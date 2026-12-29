@@ -279,7 +279,13 @@ export class EnrollmentSyncDto {
   @Equals(true)
   confirm: true;
 }
+const periods = ['current', 'upcoming', 'archive'] as const;
 export class StudentCoursesQueryDto extends PageQuery {
+  @ApiPropertyOptional({ enum: periods })
+  @IsOptional()
+  @IsIn(periods)
+  period?: (typeof periods)[number];
+
   @ApiPropertyOptional({ enum: CourseEnrollmentStatus })
   @IsOptional()
   @IsEnum(CourseEnrollmentStatus)

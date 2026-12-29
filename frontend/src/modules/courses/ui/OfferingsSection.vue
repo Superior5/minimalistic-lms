@@ -81,7 +81,9 @@ const allTerms = computed<OfferingTermEntry[]>(() =>
     .flatMap(({ year, terms }) =>
       terms.map((term) => ({
         value: term.id,
-        label: `${year.name} · Семестр ${term.number}${term.name ? ' · ' + term.name : ''}`,
+        label: term.name?.includes(year.name)
+          ? `Семестр ${term.number} · ${term.name}`
+          : `${year.name} · Семестр ${term.number}${term.name ? ' · ' + term.name : ''}`,
         term,
         year,
       })),
@@ -220,7 +222,13 @@ const activeOfferingFilterCount = computed(
 )
 
 async function selectOffering(offering: OfferingView) {
-  await applyRouteQuery({ offeringId: offering.id })
+  await applyRouteQuery({
+    offeringId: offering.id,
+    panel: 'enrollments',
+    enrollmentSearch: '',
+    enrollmentPage: 1,
+    enrollmentStatus: undefined,
+  })
   await nextTick()
   sectionRoot.value?.scrollIntoView({ block: 'start' })
 }
@@ -283,12 +291,12 @@ async function submitOfferingForm(payload: OfferingFormPayload) {
         offeringStatus: undefined,
         offeringTermId: undefined,
       })
-      props.notify('Офферинг создан')
+      props.notify('Поток создан')
     } else if (editingOffering.value) {
       await updateMutation.mutateAsync({ id: editingOffering.value.id, payload })
       formOpen.value = false
       await refreshOfferings()
-      props.notify('Изменения офферинга сохранены')
+      props.notify('Изменения потока сохранены')
     }
   } catch {
     // The mutation error is shown inside the form dialog.
@@ -320,29 +328,29 @@ const statusError = computed(() =>
   statusMutation.error.value ? courseErrorMessage(statusMutation.error.value) : '',
 )
 const statusTitle = computed(() => {
-  if (statusState.value?.action === 'activate') return 'Активировать офферинг?'
-  if (statusState.value?.action === 'complete') return 'Завершить офферинг?'
-  if (statusState.value?.action === 'archive') return 'Архивировать офферинг?'
-  if (statusState.value?.action === 'reopen') return 'Переоткрыть офферинг?'
+  if (statusState.value?.action === 'activate') return 'Открыть поток?'
+  if (statusState.value?.action === 'complete') return 'Завершить поток?'
+  if (statusState.value?.action === 'archive') return 'Архивировать поток?'
+  if (statusState.value?.action === 'reopen') return 'Возобновить поток?'
   return ''
 })
 const statusDescription = computed(() => {
   const state = statusState.value
   if (!state) return ''
-  const label = state.offering.title || 'Офферинг курса'
+  const label = state.offering.title || 'Поток курса'
   if (state.action === 'activate')
-    return `Офферинг «${label}» станет активным. Для активации курс должен быть активным, а семестр — открытым.`
+    return `Поток «${label}» станет активным. Для активации курс должен быть активным, а семестр — открытым.`
   if (state.action === 'complete')
-    return `Офферинг «${label}» будет завершён. В открытом семестре его можно будет переоткрыть.`
+    return `Поток «${label}» будет завершён. Статусы студентов не изменятся автоматически. Пока семестр открыт, поток можно возобновить.`
   if (state.action === 'archive')
-    return `Офферинг «${label}» станет доступен только для чтения. Архивирование необратимо.`
-  return `Офферинг «${label}» снова станет активным. Курс должен быть активным, а семестр — открытым.`
+    return `Поток «${label}» станет доступен только для чтения. Архивирование необратимо.`
+  return `Поток «${label}» снова станет активным. Курс должен быть активным, а семестр — открытым.`
 })
 const statusConfirmLabel = computed(() => {
-  if (statusState.value?.action === 'activate') return 'Активировать'
+  if (statusState.value?.action === 'activate') return 'Открыть поток'
   if (statusState.value?.action === 'complete') return 'Завершить'
   if (statusState.value?.action === 'archive') return 'Архивировать'
-  if (statusState.value?.action === 'reopen') return 'Переоткрыть'
+  if (statusState.value?.action === 'reopen') return 'Возобновить'
   return ''
 })
 const statusDanger = computed(() => statusState.value?.action === 'archive')
@@ -359,10 +367,10 @@ async function confirmOfferingStatus() {
     await statusMutation.mutateAsync(state)
     statusState.value = null
     await refreshOfferings()
-    if (state.action === 'activate') props.notify('Офферинг активирован')
-    else if (state.action === 'complete') props.notify('Офферинг завершён')
-    else if (state.action === 'archive') props.notify('Офферинг архивирован')
-    else props.notify('Офферинг переоткрыт')
+    if (state.action === 'activate') props.notify('Поток открыт')
+    else if (state.action === 'complete') props.notify('Поток завершён')
+    else if (state.action === 'archive') props.notify('Поток архивирован')
+    else props.notify('Поток возобновлён')
   } catch {
     // The mutation error is shown inside the confirmation dialog.
   }
@@ -372,32 +380,55 @@ async function confirmOfferingStatus() {
 <template>
   <section
     ref="sectionRoot"
-    aria-labelledby="offerings-title"
+    :aria-label="selectedId ? 'Выбранный поток' : 'Потоки курса'"
     class="scroll-mt-24 min-w-0 space-y-4"
   >
     <template v-if="!selectedId">
       <div class="flex flex-wrap items-start justify-between gap-3">
-        <h2 id="offerings-title" class="hk-section text-heading">Офферинги</h2>
+        <h2 id="offerings-title" class="hk-section text-heading">Потоки</h2>
         <HkButton
           v-if="props.course.status !== 'ARCHIVED'"
           type="button"
           @click="openCreateOffering"
         >
           <template #leading><Plus /></template>
-          Добавить офферинг
+          Создать поток
         </HkButton>
       </div>
       <HkNote v-if="props.course.status === 'ARCHIVED'" tone="note">
-        Курс в архиве: новые офферинги недоступны.
+        Курс в архиве: новые потоки недоступны.
       </HkNote>
 
-      <FilterDisclosure :active-count="activeOfferingFilterCount">
+      <HkNote
+        v-if="data && !total && !hasOfferingFilters && course.status !== 'ARCHIVED'"
+        title="Подготовьте курс к занятиям"
+      >
+        <ol class="hk-body list-decimal pl-5">
+          <li>Создайте поток на нужный семестр.</li>
+          <li>
+            {{
+              canAssignGroups
+                ? 'Добавьте группу или зачислите студентов по одному.'
+                : 'Зачислите студентов по одному.'
+            }}
+          </li>
+          <li>
+            Проверьте список{{ course.status === 'DRAFT' ? ', активируйте курс' : '' }} и откройте
+            поток.
+          </li>
+        </ol></HkNote
+      >
+      <FilterDisclosure
+        v-if="total || hasOfferingFilters"
+        :compact="total <= 5"
+        :active-count="activeOfferingFilterCount"
+      >
         <form
           class="grid items-end gap-4 md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_auto]"
           role="search"
           @submit.prevent
         >
-          <HkFormField label="Статус офферинга">
+          <HkFormField label="Статус потока">
             <HkSelect
               :model-value="filters.offeringStatus ?? 'all'"
               :options="statusOptions"
@@ -437,20 +468,22 @@ async function confirmOfferingStatus() {
       <HkLoadingRegion :pending="listLoading">
         <template #loading><OfferingListSkeleton /></template>
         <div v-if="isError" class="space-y-4">
-          <HkNote tone="danger" role="alert" title="Не удалось загрузить офферинги">
+          <HkNote tone="danger" role="alert" title="Не удалось загрузить потоки">
             <span class="hk-caption">{{ listError }}</span>
           </HkNote>
           <HkButton type="button" variant="secondary" @click="refetch()">Повторить</HkButton>
         </div>
         <template v-else>
           <div v-if="!offerings.length" class="space-y-4">
-            <HikmaEmptyState subject="offerings" title="Офферинги не найдены">
+            <HikmaEmptyState
+              v-if="hasOfferingFilters || course.status === 'ARCHIVED'"
+              subject="offerings"
+              title="Потоки не найдены"
+            >
               {{
                 hasOfferingFilters
                   ? 'Измените фильтры или сбросьте их.'
-                  : props.course.status === 'ARCHIVED'
-                    ? 'У курса пока нет офферингов.'
-                    : 'Добавьте первый офферинг курса в открытый семестр.'
+                  : 'У курса пока нет потоков.'
               }}
             </HikmaEmptyState>
             <HkButton
@@ -510,7 +543,6 @@ async function confirmOfferingStatus() {
           :course="props.course"
           :offering="selectedOffering"
           :period-open="periodOpen(selectedOffering)"
-          @close="closeOffering"
           @edit="openEditOffering"
           @activate="openOfferingStatus('activate', $event)"
           @complete="openOfferingStatus('complete', $event)"
@@ -528,23 +560,23 @@ async function confirmOfferingStatus() {
       </template>
       <div v-else-if="detailError" class="space-y-4">
         <HkButton type="button" variant="ghost" size="sm" @click="closeOffering">
-          К офферингам
+          К потокам
         </HkButton>
-        <HkNote tone="danger" role="alert" title="Не удалось загрузить офферинг">
+        <HkNote tone="danger" role="alert" title="Не удалось загрузить поток">
           <span class="hk-caption">{{ detailError }}</span>
         </HkNote>
         <div class="flex flex-wrap gap-2">
           <HkButton type="button" variant="secondary" @click="detailQuery.refetch()">
             Повторить
           </HkButton>
-          <HkButton type="button" variant="ghost" @click="closeOffering"> К офферингам </HkButton>
+          <HkButton type="button" variant="ghost" @click="closeOffering"> К потокам </HkButton>
         </div>
       </div>
       <div
         v-else-if="detailLoading"
         class="border-line bg-surface rounded-panel grid min-h-48 place-items-center border p-6"
       >
-        <HikmaLoader label="Загружаем офферинг…" />
+        <HikmaLoader label="Загружаем поток…" />
       </div>
     </template>
 

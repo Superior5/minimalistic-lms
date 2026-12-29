@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useMotionAllowed } from '@/shared/motion'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
@@ -195,6 +196,7 @@ const detailOpen = computed({
 function openDetail(student: TeacherStudent) {
   detailId.value = student.id
 }
+const filterMotion = useMotionAllowed()
 </script>
 
 <template>
@@ -214,7 +216,7 @@ function openDetail(student: TeacherStudent) {
       </h1>
     </header>
 
-    <form class="space-y-4" role="search" @submit.prevent="submitSearch">
+    <form role="search" @submit.prevent="submitSearch">
       <div
         class="grid gap-3 items-end md:grid-cols-2 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.9fr)_auto]"
       >
@@ -254,23 +256,31 @@ function openDetail(student: TeacherStudent) {
         </div>
       </div>
       <div
-        v-show="expanded"
         id="extra-filters"
-        class="grid gap-3 sm:grid-cols-2 bg-subtle rounded-panel p-3"
+        class="hk-collapse"
+        :data-motion="filterMotion"
+        :data-open="expanded"
+        :inert="!expanded"
       >
-        <HkFormField label="Статус аккаунта">
-          <HkSelect
-            :model-value="statusValue"
-            :options="accountStatusOptions"
-            @update:model-value="setStatus"
-          /> </HkFormField
-        ><HkFormField label="Учебный год">
-          <HkSelect
-            :model-value="filters.academicYearId ?? 'all'"
-            :options="yearSelectOptions"
-            @update:model-value="setYear"
-          />
-        </HkFormField>
+        <div>
+          <div class="pt-4">
+            <div class="grid gap-3 sm:grid-cols-2 bg-subtle rounded-panel p-3">
+              <HkFormField label="Статус аккаунта">
+                <HkSelect
+                  :model-value="statusValue"
+                  :options="accountStatusOptions"
+                  @update:model-value="setStatus"
+                /> </HkFormField
+              ><HkFormField label="Учебный год">
+                <HkSelect
+                  :model-value="filters.academicYearId ?? 'all'"
+                  :options="yearSelectOptions"
+                  @update:model-value="setYear"
+                />
+              </HkFormField>
+            </div>
+          </div>
+        </div>
       </div>
     </form>
 

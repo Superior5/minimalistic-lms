@@ -1,39 +1,39 @@
 import { ApiError } from '@/shared/api'
 
 const conflictMessages: Record<string, string> = {
-  SUBJECT_CODE_ALREADY_EXISTS: 'Предмет с таким кодом уже существует.',
+  SUBJECT_CODE_ALREADY_EXISTS: 'Дисциплина с таким кодом уже существует.',
   COURSE_HAS_OFFERINGS:
-    'Курс нельзя архивировать: сначала архивируйте или завершите его черновые и активные офферинги.',
-  COURSE_SUBJECT_LOCKED: 'Предмет нельзя изменить после создания первого офферинга.',
+    'Курс нельзя архивировать: сначала архивируйте или завершите его черновые и активные потоки.',
+  COURSE_SUBJECT_LOCKED: 'Дисциплину нельзя изменить после создания первого потока.',
   COURSE_ARCHIVED: 'Курс в архиве и доступен только для просмотра.',
   INVALID_COURSE_STATUS_TRANSITION: 'Это действие недоступно для текущего статуса курса.',
-  COURSE_OFFERING_CODE_ALREADY_EXISTS: 'Офферинг с таким кодом уже существует в этом семестре.',
+  COURSE_OFFERING_CODE_ALREADY_EXISTS: 'Поток с таким кодом уже существует в этом семестре.',
   ACADEMIC_TERM_CLOSED: 'Семестр закрыт: изменения недоступны.',
   ACADEMIC_YEAR_CLOSED: 'Учебный год закрыт: изменения недоступны.',
   COURSE_NOT_ACTIVE: 'Курс должен быть активным для этого действия.',
-  INVALID_COURSE_OFFERING_STATUS_TRANSITION:
-    'Это действие недоступно для текущего статуса офферинга.',
-  COURSE_OFFERING_ARCHIVED: 'Офферинг в архиве и доступен только для просмотра.',
-  COURSE_OFFERING_NOT_ACTIVE: 'Офферинг должен быть активным для этого действия.',
-  COURSE_OFFERING_NOT_OPEN: 'Офферинг не открыт для изменений.',
+  INVALID_COURSE_OFFERING_STATUS_TRANSITION: 'Это действие недоступно для текущего статуса потока.',
+  COURSE_OFFERING_ARCHIVED: 'Поток в архиве и доступен только для просмотра.',
+  COURSE_OFFERING_NOT_ACTIVE: 'Поток должен быть активным для этого действия.',
+  COURSE_OFFERING_NOT_OPEN: 'Поток не открыт для изменений.',
   GROUP_ACADEMIC_YEAR_MISMATCH: 'Группа относится к другому учебному году.',
   GROUP_NOT_ACTIVE: 'Группа архивная: назначение недоступно.',
   GROUP_ACADEMIC_YEAR_NOT_ACTIVE: 'Годовой состав группы неактивен.',
-  COURSE_OFFERING_GROUP_ALREADY_ACTIVE: 'Эта группа уже назначена на офферинг.',
-  COURSE_OFFERING_GROUP_HAS_HISTORY: 'Ссылку нельзя удалить: по ней уже есть история зачислений.',
-  COURSE_ENROLLMENT_ALREADY_ACTIVE: 'У студента уже есть активное зачисление на офферинг.',
+  COURSE_OFFERING_GROUP_ALREADY_ACTIVE: 'Эта группа уже добавлена в поток.',
+  COURSE_OFFERING_GROUP_HAS_HISTORY:
+    'Группу нельзя убрать из истории потока. По ней уже есть зачисления.',
+  COURSE_ENROLLMENT_ALREADY_ACTIVE: 'У студента уже есть активное зачисление на поток.',
   INVALID_COURSE_ENROLLMENT_STATUS_TRANSITION:
     'Это действие недоступно для текущего статуса зачисления.',
-  ENROLLMENT_OVERRIDE_NOT_FOUND: 'Ручное решение уже отсутствует.',
+  ENROLLMENT_OVERRIDE_NOT_FOUND: 'Индивидуальное правило уже отсутствует.',
   ENROLLMENT_SYNC_CONFLICT:
-    'Данные изменились во время синхронизации. Обновите предпросмотр и подтвердите изменения снова.',
+    'Состав изменился. Проверьте обновлённый список и подтвердите изменения снова.',
   STUDENT_ACCOUNT_UNAVAILABLE: 'Учётная запись студента недоступна.',
 }
 
 const notFoundMessages: Record<string, string> = {
-  SUBJECT_NOT_FOUND: 'Предмет не найден.',
+  SUBJECT_NOT_FOUND: 'Дисциплина не найдена.',
   COURSE_NOT_FOUND: 'Курс не найден.',
-  COURSE_OFFERING_NOT_FOUND: 'Офферинг не найден.',
+  COURSE_OFFERING_NOT_FOUND: 'Поток не найден.',
   COURSE_ENROLLMENT_NOT_FOUND: 'Зачисление не найдено.',
   GROUP_NOT_FOUND: 'Группа не найдена.',
   GROUP_ACADEMIC_YEAR_NOT_FOUND: 'Годовой состав группы не найден.',
@@ -70,12 +70,12 @@ export function enrollmentSyncConflicts(error: unknown): readonly EnrollmentSync
 }
 
 const syncConflictReasonMessages: Record<string, string> = {
-  NOT_IN_DIFF: 'Студент больше не входит в предпросмотр синхронизации.',
+  NOT_IN_DIFF: 'Студента больше нет в списке изменений.',
   STUDENT_ACCOUNT_INACTIVE: 'Учётная запись студента неактивна.',
   STUDENT_ACCOUNT_UNAVAILABLE: 'Учётная запись студента недоступна.',
   STUDENT_PROFILE_INVALID: 'Профиль студента заполнен некорректно.',
   COURSE_ENROLLMENT_ALREADY_ACTIVE: 'Зачисление уже активно.',
-  MANUAL_OVERRIDE: 'Действие перекрыто ручным решением.',
+  MANUAL_OVERRIDE: 'Для студента действует индивидуальное правило.',
 }
 
 export function syncConflictReasonLabel(reason: string): string {

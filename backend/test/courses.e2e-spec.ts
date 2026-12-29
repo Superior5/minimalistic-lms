@@ -885,6 +885,25 @@ describe('Subjects, courses, offerings and enrollment (e2e)', () => {
       }),
     ).toBe(true);
 
+    const directory = await get(teacherA, '/courses').expect(200);
+    const listed = bodyOf<{
+      items: {
+        id: string;
+        ownerName: string;
+        openOfferings: { id: string; students: number }[];
+      }[];
+    }>(directory).items.find((item) => item.id === courseId);
+    expect(listed?.ownerName).toBeTruthy();
+    expect(
+      listed?.openOfferings.find((flow) => flow.id === offeringMainId)
+        ?.students,
+    ).toBeGreaterThanOrEqual(1);
+    const periods = await Promise.all(
+      ['current', 'upcoming', 'archive'].map((period) =>
+        get(studentA, '/student/courses?period=' + period).expect(200),
+      ),
+    );
+    await get(studentA, '/student/courses?period=bad').expect(400);
     const studentCourses = await get(studentA, '/student/courses').expect(200);
     expect(
       bodyOf<{ items: Array<{ offeringId: string }> }>(studentCourses).items
@@ -895,6 +914,12 @@ describe('Subjects, courses, offerings and enrollment (e2e)', () => {
         studentCourses,
       ).items.map((item) => item.offeringId),
     ).toContain(offeringMainId);
+    expect(
+      periods.reduce(
+        (sum, page) => sum + bodyOf<{ total: number }>(page).total,
+        0,
+      ),
+    ).toBe(bodyOf<{ total: number }>(studentCourses).total);
     await get(teacherA, '/student/courses').expect(403);
     const forbiddenStudent = await get(studentB, '/student/courses').expect(
       200,

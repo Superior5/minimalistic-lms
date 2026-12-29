@@ -811,21 +811,21 @@ async function seed() {
 
       const groupIvt = await ensureGroup(m, teacher1, {
         code: 'ИВТ-25-1',
-        name: 'Информатика и вычислительная техника, 1 курс',
+        name: 'Информатика и вычислительная техника',
         admissionYear: 2025,
         description:
           'Учебная группа направления «Информатика и вычислительная техника»',
       });
       const groupPmi = await ensureGroup(m, teacher1, {
         code: 'ПМИ-26-1',
-        name: 'Прикладная математика и информатика, 1 курс',
+        name: 'Прикладная математика и информатика',
         admissionYear: 2026,
         description:
           'Учебная группа направления «Прикладная математика и информатика»',
       });
       const groupPhys = await ensureGroup(m, teacher2, {
         code: 'ФИЗ-25-1',
-        name: 'Физика, 1 курс',
+        name: 'Физика',
         admissionYear: 2025,
         description: 'Учебная группа направления «Физика»',
       });

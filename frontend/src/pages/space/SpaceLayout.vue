@@ -199,7 +199,7 @@ function enterChild(element: Element, done: () => void) {
 
     <div class="mx-auto flex w-full max-w-(--hk-content-max) flex-1 gap-0 px-(--hk-gutter)">
       <aside
-        class="relative hidden w-64 shrink-0 flex-col forced-colors:border-r py-8 pr-6 lg:flex"
+        class="sticky top-16 hidden h-[calc(100dvh-4rem)] w-64 shrink-0 self-start forced-colors:border-r lg:block"
         aria-label="Боковая навигация"
       >
         <HikmaBand
@@ -207,63 +207,67 @@ function enterChild(element: Element, done: () => void) {
           class="absolute inset-y-0 -right-1.5"
           :pattern="settings.state.border"
         />
-        <div class="border-line mb-6 border-b pb-5">
-          <p class="hk-label text-editorial">Рабочая область</p>
-          <HkDropdownMenu
-            v-if="availableWorkspaces.length > 1"
-            :items="workspaceItems"
-            @select="workspaceSelected"
-          >
-            <HkButton
-              variant="secondary"
-              size="sm"
-              class="mt-2 w-full"
-              :aria-label="'Рабочая область: ' + activeWorkspace.label"
+        <div
+          class="flex h-full flex-col gap-4 overflow-y-auto overscroll-contain py-6 pr-6 pl-1.5 -ml-1.5 [overflow-wrap:anywhere]"
+        >
+          <div class="border-line border-b pb-4">
+            <p class="hk-label text-editorial">Рабочая область</p>
+            <HkDropdownMenu
+              v-if="availableWorkspaces.length > 1"
+              :items="workspaceItems"
+              @select="workspaceSelected"
             >
-              {{ activeWorkspace.label }}
-              <template #trailing><ChevronDown :size="16" /></template>
-            </HkButton>
-          </HkDropdownMenu>
-          <p v-else class="hk-table font-medium text-heading mt-2">{{ activeWorkspace.label }}</p>
-          <p class="hk-caption text-muted-ink mt-2">{{ activeWorkspace.description }}</p>
-        </div>
+              <HkButton
+                variant="secondary"
+                size="sm"
+                class="mt-2 w-full"
+                :aria-label="'Рабочая область: ' + activeWorkspace.label"
+              >
+                {{ activeWorkspace.label }}
+                <template #trailing><ChevronDown :size="16" /></template>
+              </HkButton>
+            </HkDropdownMenu>
+            <p v-else class="hk-table font-medium text-heading mt-2">{{ activeWorkspace.label }}</p>
+            <p class="hk-caption text-muted-ink mt-2">{{ activeWorkspace.description }}</p>
+          </div>
 
-        <nav aria-label="Разделы" class="space-y-1">
-          <RouterLink
-            :to="{ name: activeWorkspace.name }"
-            class="space-nav-link"
-            :class="{ 'is-current': route.name === activeWorkspace.name }"
-            :aria-current="route.name === activeWorkspace.name ? 'page' : undefined"
-          >
-            <SpaceNavIcon name="overview" :motion="motionEnabled" />
-            <span class="min-w-0 flex-1">Обзор</span>
-          </RouterLink>
-          <RouterLink
-            v-for="section in sections"
-            :key="section.id"
-            :to="section.path"
-            class="space-nav-link"
-            :class="{ 'is-current': route.name === section.name }"
-            :aria-current="route.name === section.name ? 'page' : undefined"
-          >
-            <SpaceNavIcon :name="section.id" :motion="motionEnabled" />
-            <span class="min-w-0 flex-1">{{ section.label }}</span>
-            <HkBadge v-if="section.comingSoon" label="Скоро" />
-          </RouterLink>
-        </nav>
+          <nav aria-label="Разделы" class="space-y-1">
+            <RouterLink
+              :to="{ name: activeWorkspace.name }"
+              class="space-nav-link"
+              :class="{ 'is-current': route.name === activeWorkspace.name }"
+              :aria-current="route.name === activeWorkspace.name ? 'page' : undefined"
+            >
+              <SpaceNavIcon name="overview" :motion="motionEnabled" />
+              <span class="min-w-0 flex-1">Обзор</span>
+            </RouterLink>
+            <RouterLink
+              v-for="section in sections"
+              :key="section.id"
+              :to="section.path"
+              class="space-nav-link"
+              :class="{ 'is-current': route.name === section.name }"
+              :aria-current="route.name === section.name ? 'page' : undefined"
+            >
+              <SpaceNavIcon :name="section.id" :motion="motionEnabled" />
+              <span class="min-w-0 flex-1">{{ section.label }}</span>
+              <HkBadge v-if="section.comingSoon" label="Скоро" />
+            </RouterLink>
+          </nav>
 
-        <div class="border-line mt-auto space-y-2 border-t pt-5">
-          <RouterLink
-            :to="settingsRoute"
-            active-class="is-current"
-            class="space-nav-link"
-            @click="closeMobile"
-            ><SpaceNavIcon name="settings" :motion="motionEnabled" />Настройки</RouterLink
-          >
-          <p class="hk-table font-medium text-heading">{{ fullName }}</p>
-          <p class="hk-caption text-muted-ink">{{ state.user?.email }}</p>
-          <div class="flex flex-wrap gap-2 pt-1">
-            <HkBadge v-for="role in roles" :key="role" :label="roleLabels[role]" tone="neutral" />
+          <div class="border-line mt-auto space-y-2 border-t pt-3">
+            <RouterLink
+              :to="settingsRoute"
+              active-class="is-current"
+              class="space-nav-link"
+              @click="closeMobile"
+              ><SpaceNavIcon name="settings" :motion="motionEnabled" />Настройки</RouterLink
+            >
+            <p class="hk-table font-medium text-heading">{{ fullName }}</p>
+            <p class="hk-caption text-muted-ink">{{ state.user?.email }}</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <HkBadge v-for="role in roles" :key="role" :label="roleLabels[role]" tone="neutral" />
+            </div>
           </div>
         </div>
       </aside>

@@ -236,7 +236,23 @@ conventions to avoid deadlocks and calendar-write races.
   `docs/api/openapi.json` with `npm run openapi:export` and `openapi:check`.
 - Run build, lint, unit and local `_test` e2e checks as documented in `backend/README.md`.
 
+## Workspace read models
+
+F7.1 keeps subject, course and offering IDs stable. Their UI names are «Дисциплина»,
+«Курс» and «Поток». Course lists load owner names with the scoped course query and
+aggregate active enrollments for ACTIVE offerings in one additional query limited to
+that page's course IDs. Counts are per offering. An ACTIVE offering may start later.
+
+Student list ordering and the optional `period` filter use database CURRENT_DATE
+before pagination. Non-active enrollments, completed or archived offerings, closed
+terms or years and past terms go to archive first. Remaining drafts and future terms
+are upcoming. The remainder is current, including both boundary dates. The period is
+a display classification and never modifies enrollment status.
+
 ## Local demo data
+
+Demo group names omit study year. The annual group state supplies the study year
+for each term. Existing development records keep their names until the next demo seed.
 
 For local development, `npm run seed:demo` (documented in [backend README](../../backend/README.md#demo-data-for-local-development)) creates an idempotent synthetic dataset in `lms_dev`. Credentials, generated IDs and the full summary live in the ignored local file `backend/seed-demo.local.md`; do not commit that file.
 

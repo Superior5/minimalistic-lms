@@ -13,7 +13,7 @@ Run commands in frontend after [setup](../../frontend/README.md). For documentat
 | npm run test:e2e         | Builds a test-configured dist bundle and runs home, auth and workspace tests on 4173                               |
 | npm run build-storybook  | Local static catalog in storybook-static                                                                      |
 | npm run test:foundations | Chromium checks against the static catalog on 6007                                                            |
-| npm run test:components  | 17 interactive families and three screens against the same Storybook build on 6007                            |
+| npm run test:components  | 18 interactive families and three screens against the same Storybook build on 6007                            |
 | npm run build-only       | Vite production output under dist. npm run build also checks types                                            |
 
 Only `npm run lint:fix` and `npm run format` intentionally rewrite sources. Review changes. The layer tests use ESLint on virtual files and require exact rule and message IDs. The component test mounts independent applications with real routing in jsdom.
@@ -58,6 +58,23 @@ including full-document axe checks on the initial 1440 and 390 px views. Tests e
 course filtering, lesson anchors, cover motion, search, empty results, Controls, nested Escape,
 rapid dialog reopening and saving. Vitest mounts duplicate copies of all three SVGs.
 Review temporary screenshots separately. Baselines require design approval.
+
+## Workspace and form checks
+
+The scrolling test checks the desktop sidebar position alongside menu anchoring.
+Group scenarios exercise filter reversal and compare the code and name field boxes.
+The catalog checks trigger height and full hover text on long selections, plus textarea
+growth, shrinkage, disabled resizing and reduced motion. The geometry scan permits
+horizontal clipping only for a select label with single-line ellipsis styling.
+
+## F7.1 checks
+
+Run the full browser suite after `npm run check`. The course tests cover management
+menus, course status shortcuts, admin owner names, student period requests and a
+360 px shortcut to the change preview without a write. For the real API, inspect
+the active ALG-26-1 offering. Check that the change notice and preview agree,
+then cancel confirmation to preserve the fixture. The roster count includes active
+enrollments only. Filters can also show inactive students.
 
 ## Local demo data for backend Stage 4
 

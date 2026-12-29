@@ -136,6 +136,8 @@ function courseView(overrides: Record<string, unknown> = {}) {
     id: COURSE_ALGEBRA_ID,
     subjectId: SUBJECT_MATH_ID,
     ownerId: OWNER_ID,
+    ownerName: 'Петров Пётр',
+    openOfferings: [],
     createdById: OWNER_ID,
     title: 'Алгебра',
     description: 'Базовый курс алгебры для первого семестра.',
@@ -373,6 +375,16 @@ function studentCourseView(overrides: Record<string, unknown> = {}) {
 
 async function seed(page: Page, roles: string[]) {
   const api = await mockApi(page)
+  api.onPattern('GET', /^\/courses\/[0-9a-f-]+\/offerings\/[0-9a-f-]+\/groups$/, () => ({
+    body: [],
+  }))
+  api.onPattern('GET', /^\/courses\/[0-9a-f-]+\/offerings\/[0-9a-f-]+\/enrollment-diff$/, () => ({
+    body: {
+      items: [],
+      summary: { add: 0, remove: 0, none: 0 },
+      generatedAt: '2026-09-01T10:00:00Z',
+    },
+  }))
   api.on('GET', '/auth/me', () => ({ body: identity(roles) }))
   await page.goto('/')
   await page.evaluate(
@@ -446,10 +458,10 @@ test('admin subjects directory supports search, pagination, deep links, creation
   })
 
   await page.goto('/space/admin/subjects')
-  await expect(page.getByRole('heading', { level: 1, name: 'Предметы' })).toBeVisible()
-  await expect(page.locator('aside nav').getByRole('link', { name: /Предметы/ })).not.toContainText(
-    'Скоро',
-  )
+  await expect(page.getByRole('heading', { level: 1, name: 'Дисциплины' })).toBeVisible()
+  await expect(
+    page.locator('aside nav').getByRole('link', { name: /Дисциплины/ }),
+  ).not.toContainText('Скоро')
   await expect(page.locator('table.subjects-table tbody tr')).toHaveCount(2)
   await expect(page.getByText('Страница 1 из 2 · всего 25')).toBeVisible()
 
@@ -471,9 +483,9 @@ test('admin subjects directory supports search, pagination, deep links, creation
   await expect(page).toHaveURL(/\/space\/admin\/subjects$/)
   await page.getByRole('button', { name: 'Математика', exact: true }).click()
   const edit = page.getByRole('dialog')
-  await expect(edit.getByRole('heading', { name: 'Редактировать предмет' })).toBeVisible()
+  await expect(edit.getByRole('heading', { name: 'Редактировать дисциплину' })).toBeVisible()
   await expect(edit.getByRole('textbox', { name: 'Название' })).toHaveValue('Математика')
-  await edit.getByRole('textbox', { name: 'Описание' }).fill('Обновлённое описание предмета.')
+  await edit.getByRole('textbox', { name: 'Описание' }).fill('Обновлённое описание дисциплины.')
   await edit.getByRole('button', { name: 'Сохранить изменения' }).click()
   await expect(edit).toHaveCount(0)
   const patch = api.calls.find(
@@ -482,23 +494,23 @@ test('admin subjects directory supports search, pagination, deep links, creation
   expect(patch?.body).toMatchObject({
     name: 'Математика',
     code: 'MATH',
-    description: 'Обновлённое описание предмета.',
+    description: 'Обновлённое описание дисциплины.',
   })
   await expect(
-    page.locator('.hk-notice').filter({ hasText: 'Изменения предмета сохранены' }),
+    page.locator('.hk-notice').filter({ hasText: 'Изменения дисциплины сохранены' }),
   ).toBeVisible()
 
-  await page.getByRole('button', { name: 'Добавить предмет' }).click()
+  await page.getByRole('button', { name: 'Добавить дисциплину' }).click()
   const create = page.getByRole('dialog')
-  await expect(create.getByRole('heading', { name: 'Новый предмет' })).toBeVisible()
-  await create.getByRole('button', { name: 'Создать предмет' }).click()
-  await expect(create.getByText('Введите название предмета')).toBeVisible()
+  await expect(create.getByRole('heading', { name: 'Новая дисциплина' })).toBeVisible()
+  await create.getByRole('button', { name: 'Создать дисциплину' }).click()
+  await expect(create.getByText('Введите название дисциплины')).toBeVisible()
   await create.getByRole('textbox', { name: 'Название' }).fill('Химия')
   await create.getByRole('textbox', { name: 'Код' }).fill('chem')
   await create.getByRole('textbox', { name: 'Описание' }).fill('Общая химия.')
-  await create.getByRole('button', { name: 'Создать предмет' }).click()
+  await create.getByRole('button', { name: 'Создать дисциплину' }).click()
   await expect(create).toHaveCount(0)
-  await expect(page.locator('.hk-notice').filter({ hasText: 'Предмет создан' })).toBeVisible()
+  await expect(page.locator('.hk-notice').filter({ hasText: 'Дисциплина создана' })).toBeVisible()
   const post = api.calls.find((call) => call.method === 'POST' && call.path === '/admin/subjects')
   expect(post?.body).toEqual({ name: 'Химия', code: 'chem', description: 'Общая химия.' })
 })
@@ -590,15 +602,31 @@ test('teacher courses directory supports filters, deep links and the course life
   ).not.toContainText('Скоро')
   await expect(page.locator('table.courses-table tbody tr')).toHaveCount(2)
   await expect(page.getByText('Алгебра', { exact: true }).first()).toBeVisible()
+  const courseLink = page.locator('table.courses-table th button.text-link').first()
+  const initialBox = await courseLink.boundingBox()
+  await courseLink.hover()
+  expect(await courseLink.boundingBox()).toEqual(initialBox)
+  const alignment = await courseLink.evaluate((link) => {
+    const title = document.createRange()
+    title.selectNodeContents(link)
+    return {
+      text: title.getBoundingClientRect().left,
+      caption: link.nextElementSibling?.getBoundingClientRect().left,
+      highlight: link.getBoundingClientRect().left,
+    }
+  })
+  expect(alignment.text).toBe(alignment.caption)
+  expect(alignment.text).toBeGreaterThan(alignment.highlight)
+  await expect(courseLink).toHaveCSS('cursor', 'pointer')
+  await expect(courseLink).toHaveCSS('text-decoration-thickness', '2px')
 
-  await page.getByRole('combobox', { name: 'Статус' }).click()
-  await page.getByRole('option', { name: 'Черновик' }).click()
+  await page.getByRole('button', { name: 'Черновики' }).click()
   await expect(page).toHaveURL(/status=DRAFT/)
   await expect(page.locator('table.courses-table tbody tr')).toHaveCount(1)
   expect(api.calls.filter((call) => call.path === '/courses').at(-1)?.query.status).toBe('DRAFT')
 
   await page.getByRole('button', { name: 'Сбросить' }).click()
-  await page.getByRole('combobox', { name: 'Предмет' }).click()
+  await page.getByRole('combobox', { name: 'Дисциплина' }).click()
   await page.getByRole('option', { name: 'Физика (PHYS)' }).click()
   await expect(page).toHaveURL(new RegExp(`subjectId=${SUBJECT_PHYSICS_ID}`))
   await expect(page.locator('table.courses-table tbody tr')).toHaveCount(1)
@@ -621,10 +649,10 @@ test('teacher courses directory supports filters, deep links and the course life
   const form = page.getByRole('dialog')
   await expect(form.getByRole('heading', { name: 'Новый курс' })).toBeVisible()
   await form.getByRole('button', { name: 'Создать курс' }).click()
-  await expect(form.getByRole('alert').filter({ hasText: 'Выберите предмет' })).toBeVisible()
+  await expect(form.getByRole('alert').filter({ hasText: 'Выберите дисциплину' })).toBeVisible()
   await expect(form.getByRole('alert').filter({ hasText: 'Введите название курса' })).toBeVisible()
   await form.getByRole('textbox', { name: 'Название курса' }).fill('Геометрия')
-  await form.getByRole('combobox', { name: 'Предмет' }).click()
+  await form.getByRole('combobox', { name: 'Дисциплина' }).click()
   await page.getByRole('option', { name: 'Математика (MATH)' }).click()
   await form.getByRole('radio', { name: 'Сетка алгоритмов' }).check()
   await form.getByRole('radio', { name: 'Океан' }).check()
@@ -643,7 +671,8 @@ test('teacher courses directory supports filters, deep links and the course life
 
   const newDetail = page.getByRole('complementary', { name: 'Курс' })
   await expect(newDetail.getByRole('heading', { level: 2, name: 'Геометрия' })).toBeVisible()
-  await newDetail.getByRole('button', { name: 'Редактировать' }).click()
+  await newDetail.getByRole('button', { name: 'Управление курсом' }).click()
+  await page.getByRole('menuitem', { name: 'Редактировать' }).click()
   const editForm = page.getByRole('dialog')
   await expect(editForm.getByRole('heading', { name: 'Редактировать курс' })).toBeVisible()
   await editForm.getByRole('textbox', { name: 'Название курса' }).fill('Геометрия 2')
@@ -663,7 +692,8 @@ test('teacher courses directory supports filters, deep links and the course life
   await expect(newDetail.getByText('Активный', { exact: true })).toBeVisible()
   await expect(page.locator('.hk-notice').filter({ hasText: 'Курс активирован' })).toBeVisible()
 
-  await newDetail.getByRole('button', { name: 'Архивировать' }).click()
+  await newDetail.getByRole('button', { name: 'Управление курсом' }).click()
+  await page.getByRole('menuitem', { name: 'Архивировать' }).click()
   const archive = page.getByRole('dialog')
   await expect(archive.getByRole('heading', { name: 'Архивировать курс?' })).toBeVisible()
   await archive.getByRole('button', { name: 'Архивировать' }).click()
@@ -820,11 +850,11 @@ test('teacher manages course offerings, filters and offering lifecycle', async (
   }
 
   await page.goto(`/space/teacher/courses?course=${COURSE_ALGEBRA_ID}`)
-  await expect(page.getByRole('heading', { level: 2, name: 'Офферинги' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2, name: 'Потоки' })).toBeVisible()
   await expect(page.locator('table.offerings-table tbody tr')).toHaveCount(2)
   await expect(page.getByText('Алгебра — осенний поток')).toBeVisible()
 
-  await page.getByRole('combobox', { name: 'Статус офферинга' }).click()
+  await page.getByRole('combobox', { name: 'Статус потока' }).click()
   await page.getByRole('option', { name: 'Завершён' }).click()
   await expect(page).toHaveURL(/offeringStatus=COMPLETED/)
   await expect(page.locator('table.offerings-table tbody tr')).toHaveCount(1)
@@ -852,17 +882,17 @@ test('teacher manages course offerings, filters and offering lifecycle', async (
   await page.goto(
     `/space/teacher/courses?course=${COURSE_ALGEBRA_ID}&offering=${OFFERING_OTHER_ID}&offeringStatus=DRAFT`,
   )
-  const deepDetail = page.getByRole('region', { name: 'Офферинг' })
+  const deepDetail = page.getByRole('region', { name: 'Поток' })
   await expect(
     deepDetail.getByRole('heading', { level: 2, name: 'Алгебра — весенний поток' }),
   ).toBeVisible()
   await expect(deepDetail.getByText('Завершён', { exact: true })).toBeVisible()
 
   await page.goto(`/space/teacher/courses?course=${COURSE_ALGEBRA_ID}`)
-  await page.getByRole('button', { name: 'Добавить офферинг' }).click()
+  await page.getByRole('button', { name: 'Создать поток' }).click()
   const form = page.getByRole('dialog')
-  await expect(form.getByRole('heading', { name: 'Новый офферинг' })).toBeVisible()
-  await form.getByRole('button', { name: 'Создать офферинг' }).click()
+  await expect(form.getByRole('heading', { name: 'Новый поток' })).toBeVisible()
+  await form.getByRole('button', { name: 'Создать поток' }).click()
   await expect(form.getByRole('alert').filter({ hasText: 'Выберите семестр' })).toBeVisible()
   await form.getByRole('combobox', { name: 'Семестр' }).click()
   await expect(
@@ -874,10 +904,10 @@ test('teacher manages course offerings, filters and offering lifecycle', async (
   await form.getByRole('textbox', { name: 'Академические часы' }).fill('72')
   await form.getByRole('textbox', { name: 'Кредиты' }).fill('4,5')
   await form.getByRole('checkbox', { name: 'Экзамен' }).check()
-  await form.getByRole('button', { name: 'Создать офферинг' }).click()
+  await form.getByRole('button', { name: 'Создать поток' }).click()
   await expect(form).toHaveCount(0)
   await expect(page).toHaveURL(new RegExp(`offering=${OFFERING_NEW_ID}`))
-  await expect(page.locator('.hk-notice').filter({ hasText: 'Офферинг создан' })).toBeVisible()
+  await expect(page.locator('.hk-notice').filter({ hasText: 'Поток создан' })).toBeVisible()
   const post = api.calls.find(
     (call) => call.method === 'POST' && call.path === `/courses/${COURSE_ALGEBRA_ID}/offerings`,
   )
@@ -890,11 +920,12 @@ test('teacher manages course offerings, filters and offering lifecycle', async (
     assessmentTypes: ['EXAM'],
   })
 
-  const detail = page.getByRole('region', { name: 'Офферинг' })
+  const detail = page.getByRole('region', { name: 'Поток' })
   await expect(detail.getByRole('heading', { level: 2, name: 'Геометрия — поток' })).toBeVisible()
-  await detail.getByRole('button', { name: 'Редактировать' }).click()
+  await detail.getByRole('button', { name: 'Управление потоком' }).click()
+  await page.getByRole('menuitem', { name: 'Редактировать' }).click()
   const edit = page.getByRole('dialog')
-  await expect(edit.getByRole('heading', { name: 'Редактировать офферинг' })).toBeVisible()
+  await expect(edit.getByRole('heading', { name: 'Редактировать поток' })).toBeVisible()
   await edit.getByRole('textbox', { name: 'Название потока' }).fill('Геометрия — поток 2')
   await edit.getByRole('button', { name: 'Сохранить изменения' }).click()
   await expect(edit).toHaveCount(0)
@@ -912,44 +943,51 @@ test('teacher manages course offerings, filters and offering lifecycle', async (
   })
   expect(patch?.body).not.toHaveProperty('academicTermId')
 
-  await detail.getByRole('button', { name: 'Активировать' }).click()
+  await detail.getByRole('button', { name: 'Открыть поток' }).click()
   const activate = page.getByRole('dialog')
-  await expect(activate.getByRole('heading', { name: 'Активировать офферинг?' })).toBeVisible()
-  await activate.getByRole('button', { name: 'Активировать' }).click()
+  await expect(activate.getByRole('heading', { name: 'Открыть поток?' })).toBeVisible()
+  await activate.getByRole('button', { name: 'Открыть поток' }).click()
   await expect(activate).toHaveCount(0)
   await expect(detail.getByText('Активный', { exact: true })).toBeVisible()
 
-  await detail.getByRole('button', { name: 'Завершить' }).click()
+  await detail.getByRole('button', { name: 'Управление потоком' }).click()
+  await page.getByRole('menuitem', { name: 'Завершить' }).click()
   const complete = page.getByRole('dialog')
-  await expect(complete.getByRole('heading', { name: 'Завершить офферинг?' })).toBeVisible()
+  await expect(complete.getByRole('heading', { name: 'Завершить поток?' })).toBeVisible()
   await complete.getByRole('button', { name: 'Завершить' }).click()
   await expect(complete).toHaveCount(0)
   await expect(detail.getByText('Завершён', { exact: true })).toBeVisible()
 
-  await detail.getByRole('button', { name: 'Переоткрыть' }).click()
+  await detail.getByRole('button', { name: 'Управление потоком' }).click()
+  await page.getByRole('menuitem', { name: 'Возобновить' }).click()
   const reopen = page.getByRole('dialog')
-  await expect(reopen.getByRole('heading', { name: 'Переоткрыть офферинг?' })).toBeVisible()
-  await reopen.getByRole('button', { name: 'Переоткрыть' }).click()
+  await expect(reopen.getByRole('heading', { name: 'Возобновить поток?' })).toBeVisible()
+  await reopen.getByRole('button', { name: 'Возобновить' }).click()
   await expect(reopen).toHaveCount(0)
   await expect(detail.getByText('Активный', { exact: true })).toBeVisible()
 
-  await detail.getByRole('button', { name: 'Завершить' }).click()
+  await detail.getByRole('button', { name: 'Управление потоком' }).click()
+  await page.getByRole('menuitem', { name: 'Завершить' }).click()
   const completeAgain = page.getByRole('dialog')
-  await expect(completeAgain.getByRole('heading', { name: 'Завершить офферинг?' })).toBeVisible()
+  await expect(completeAgain.getByRole('heading', { name: 'Завершить поток?' })).toBeVisible()
   await completeAgain.getByRole('button', { name: 'Завершить' }).click()
   await expect(completeAgain).toHaveCount(0)
-  await detail.getByRole('button', { name: 'Архивировать' }).click()
+  await detail.getByRole('button', { name: 'Управление потоком' }).click()
+  await page.getByRole('menuitem', { name: 'Архивировать' }).click()
   const archive = page.getByRole('dialog')
-  await expect(archive.getByRole('heading', { name: 'Архивировать офферинг?' })).toBeVisible()
+  await expect(archive.getByRole('heading', { name: 'Архивировать поток?' })).toBeVisible()
   await archive.getByRole('button', { name: 'Архивировать' }).click()
   await expect(archive).toHaveCount(0)
   await expect(detail.getByText('В архиве', { exact: true })).toBeVisible()
-  await expect(detail.getByText('Офферинг в архиве и доступен только для просмотра.')).toBeVisible()
-  await expect(detail.getByRole('button', { name: 'Редактировать' })).toBeDisabled()
-  await expect(page.locator('.hk-notice').filter({ hasText: 'Офферинг архивирован' })).toBeVisible()
+  await expect(detail.getByText('Поток в архиве и доступен только для просмотра.')).toBeVisible()
+  await expect(detail.getByRole('button', { name: 'Управление потоком' })).toHaveCount(0)
+  await expect(page.locator('.hk-notice').filter({ hasText: 'Поток архивирован' })).toBeVisible()
 
-  await detail.getByRole('button', { name: 'К офферингам' }).click()
-  await expect(page.getByRole('heading', { level: 2, name: 'Офферинги' })).toBeVisible()
+  await page
+    .getByRole('navigation', { name: 'Навигационная цепочка' })
+    .getByRole('button', { name: 'Алгебра' })
+    .click()
+  await expect(page.getByRole('heading', { level: 2, name: 'Потоки' })).toBeVisible()
 })
 
 test('groups panel assigns, ends and deletes offering group links', async ({ page }) => {
@@ -1014,48 +1052,48 @@ test('groups panel assigns, ends and deletes offering group links', async ({ pag
   await page.goto(
     `/space/teacher/courses?course=${COURSE_ALGEBRA_ID}&offering=${OFFERING_ID}&panel=groups`,
   )
-  await expect(page.getByRole('region', { name: 'Офферинг' })).toBeVisible()
-  const tabs = page.getByRole('navigation', { name: 'Разделы офферинга' })
+  await expect(page.getByRole('region', { name: 'Поток' })).toBeVisible()
+  const tabs = page.getByRole('navigation', { name: 'Разделы потока' })
   await expect(tabs.getByRole('link', { name: 'Группы' })).toHaveAttribute('aria-current', 'page')
-  await expect(page.getByRole('heading', { level: 3, name: 'Группы офферинга' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 3, name: 'Группы потока' })).toBeVisible()
   await expect(page.getByText('Информатика 24')).toBeVisible()
   await expect(page.getByText('Активна', { exact: true })).toBeVisible()
 
-  await page.getByRole('button', { name: 'Назначить группу' }).click()
+  await page.getByRole('button', { name: 'Добавить группу' }).click()
   const assign = page.getByRole('dialog')
-  await expect(assign.getByRole('heading', { name: 'Назначить группу' })).toBeVisible()
+  await expect(assign.getByRole('heading', { name: 'Добавить группу' })).toBeVisible()
   await assign.getByRole('combobox', { name: 'Группа' }).click()
   await expect(page.getByRole('option', { name: /Информатика 24/ })).toHaveCount(0)
   await page.getByRole('option', { name: 'ПИ-23 — Прикладная информатика 23 · 1 курс' }).click()
-  await assign.getByRole('button', { name: 'Назначить группу' }).click()
+  await assign.getByRole('button', { name: 'Добавить группу' }).click()
   await expect(assign).toHaveCount(0)
   await expect(
-    page.locator('.hk-notice').filter({ hasText: 'Группа назначена · автоматически зачислено: 2' }),
+    page.locator('.hk-notice').filter({ hasText: 'Группа добавлена · автоматически зачислено: 2' }),
   ).toBeVisible()
   await expect(page.getByText('Прикладная информатика 23')).toBeVisible()
 
   await page.getByRole('button', { name: 'Действия с группой — Прикладная информатика 23' }).click()
-  await page.getByRole('menuitem', { name: 'Завершить участие' }).click()
+  await page.getByRole('menuitem', { name: 'Отключить группу' }).click()
   const end = page.getByRole('dialog')
-  await expect(end.getByRole('heading', { name: 'Завершить участие группы?' })).toBeVisible()
+  await expect(end.getByRole('heading', { name: 'Отключить группу?' })).toBeVisible()
   await end.getByRole('textbox', { name: 'Причина завершения' }).fill('Группа переведена')
-  await end.getByRole('button', { name: 'Завершить участие' }).click()
+  await end.getByRole('button', { name: 'Отключить группу' }).click()
   await expect(end).toHaveCount(0)
-  await expect(
-    page.locator('.hk-notice').filter({ hasText: 'Участие группы завершено' }),
-  ).toBeVisible()
+  await expect(page.locator('.hk-notice').filter({ hasText: 'Группа отключена' })).toBeVisible()
   await expect(page.getByText('Завершена', { exact: true })).toBeVisible()
   await expect(page.getByText('Причина:')).toBeVisible()
   await expect(page.getByText('Группа переведена')).toBeVisible()
 
   await page.getByRole('button', { name: 'Действия с группой — Прикладная информатика 23' }).click()
-  await page.getByRole('menuitem', { name: 'Удалить ссылку' }).click()
+  await page.getByRole('menuitem', { name: 'Убрать из истории' }).click()
   const remove = page.getByRole('dialog')
-  await expect(remove.getByRole('heading', { name: 'Удалить ссылку на группу?' })).toBeVisible()
-  await remove.getByRole('button', { name: 'Удалить ссылку' }).click()
+  await expect(
+    remove.getByRole('heading', { name: 'Убрать группу из истории потока?' }),
+  ).toBeVisible()
+  await remove.getByRole('button', { name: 'Убрать из истории' }).click()
   await expect(remove).toHaveCount(0)
   await expect(
-    page.locator('.hk-notice').filter({ hasText: 'Ссылка на группу удалена' }),
+    page.locator('.hk-notice').filter({ hasText: 'Группа убрана из истории потока' }),
   ).toBeVisible()
   await expect(page.getByText('Прикладная информатика 23')).toHaveCount(0)
   await expect(page.getByText('Информатика 24')).toBeVisible()
@@ -1157,7 +1195,7 @@ test('enrollments panel filters, manually enrolls, changes status and clears ove
   )
 
   await page.goto(`/space/teacher/courses?course=${COURSE_ALGEBRA_ID}&offering=${OFFERING_ID}`)
-  await expect(page.getByRole('heading', { level: 3, name: 'Зачисления' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 3, name: 'Студенты потока' })).toBeVisible()
   await expect(page.locator('table.enrollments-table tbody tr')).toHaveCount(2)
   await expect(page.getByText('Иванов Иван Петрович')).toBeVisible()
   await expect(page.getByText('Включён вручную')).toBeVisible()
@@ -1188,7 +1226,7 @@ test('enrollments panel filters, manually enrolls, changes status and clears ove
   ).toBe('WITHDRAWN')
   await page.getByRole('button', { name: 'Сбросить' }).click()
 
-  await page.getByRole('button', { name: 'Зачислить вручную' }).click()
+  await page.getByRole('button', { name: 'Зачислить студента' }).click()
   const manual = page.getByRole('dialog')
   await expect(manual.getByRole('heading', { name: 'Зачислить студента вручную' })).toBeVisible()
   await manual.getByRole('searchbox', { name: 'Поиск студента' }).fill('Сид')
@@ -1224,14 +1262,14 @@ test('enrollments panel filters, manually enrolls, changes status and clears ove
   await expect(ivanovRow.getByText('Исключён вручную')).toBeVisible()
 
   await page.getByRole('button', { name: 'Действия с зачислением — Иванов Иван Петрович' }).click()
-  await page.getByRole('menuitem', { name: 'Очистить ручное решение' }).click()
+  await page.getByRole('menuitem', { name: 'Учитывать состав группы' }).click()
   const clear = page.getByRole('dialog')
-  await expect(clear.getByRole('heading', { name: 'Очистить ручное решение?' })).toBeVisible()
+  await expect(clear.getByRole('heading', { name: 'Учитывать состав группы?' })).toBeVisible()
   await clear.getByRole('textbox', { name: 'Причина' }).fill('Вернуть синхронизации')
-  await clear.getByRole('button', { name: 'Очистить решение' }).click()
+  await clear.getByRole('button', { name: 'Учитывать состав группы' }).click()
   await expect(clear).toHaveCount(0)
   await expect(
-    page.locator('.hk-notice').filter({ hasText: 'Ручное решение очищено' }),
+    page.locator('.hk-notice').filter({ hasText: 'Теперь учитывается состав группы' }),
   ).toBeVisible()
   await expect(ivanovRow.getByText('Исключён вручную')).toHaveCount(0)
   await expect(ivanovRow.getByText('Включён вручную')).toHaveCount(0)
@@ -1381,40 +1419,36 @@ test('sync panel confirms selection, shows conflict details and refreshes previe
   await page.goto(
     `/space/teacher/courses?course=${COURSE_ALGEBRA_ID}&offering=${OFFERING_ID}&panel=sync`,
   )
-  await expect(
-    page.getByRole('heading', { level: 3, name: 'Синхронизация зачислений' }),
-  ).toBeVisible()
+  await expect(page.getByRole('heading', { level: 3, name: 'Обновление состава' })).toBeVisible()
   await expect(page.getByText('Добавить: 1')).toBeVisible()
   await expect(page.getByText('Исключить: 1')).toBeVisible()
   await expect(page.getByText('Без изменений: 1')).toBeVisible()
   await page.getByRole('checkbox', { name: 'Иванов Иван Петрович' }).check()
-  await page.getByRole('button', { name: /Синхронизировать выбранные \(1\)/ }).click()
+  await page.getByRole('button', { name: /Применить изменения \(1\)/ }).click()
   const confirm = page.getByRole('dialog')
-  await expect(confirm.getByRole('heading', { name: 'Применить синхронизацию?' })).toBeVisible()
+  await expect(confirm.getByRole('heading', { name: 'Применить изменения?' })).toBeVisible()
   await expect(confirm.getByText('Иванов Иван Петрович — Добавить')).toBeVisible()
-  await confirm.getByRole('button', { name: 'Синхронизировать' }).click()
+  await confirm.getByRole('button', { name: 'Подтвердить' }).click()
   await expect(confirm).toHaveCount(0)
-  const conflict = page.locator('.hk-note').filter({ hasText: 'Конфликт синхронизации' })
+  const conflict = page.locator('.hk-note').filter({ hasText: 'Состав изменился' })
   await expect(conflict).toBeVisible()
-  await expect(conflict.getByText('Действие перекрыто ручным решением.')).toBeVisible()
+  await expect(conflict.getByText('Для студента действует индивидуальное правило.')).toBeVisible()
   await expect.poll(() => diffCalls).toBeGreaterThanOrEqual(2)
   await expect(page.getByRole('checkbox', { name: 'Иванов Иван Петрович' })).toHaveCount(0)
 
   await page.getByRole('checkbox', { name: 'Петрова Мария Сергеевна' }).check()
   await page
-    .getByRole('textbox', { name: 'Комментарий к синхронизации' })
+    .getByRole('textbox', { name: 'Комментарий к изменениям' })
     .fill('Плановая синхронизация')
-  await page.getByRole('button', { name: /Синхронизировать выбранные \(1\)/ }).click()
+  await page.getByRole('button', { name: /Применить изменения \(1\)/ }).click()
   const finalConfirm = page.getByRole('dialog')
   await expect(finalConfirm.getByText('Петрова Мария Сергеевна — Исключить')).toBeVisible()
-  await finalConfirm.getByRole('button', { name: 'Синхронизировать' }).click()
+  await finalConfirm.getByRole('button', { name: 'Подтвердить' }).click()
   await expect(finalConfirm).toHaveCount(0)
   await expect(
-    page.locator('.hk-notice').filter({ hasText: 'Синхронизация применена: 1' }),
+    page.locator('.hk-notice').filter({ hasText: 'Применено изменений: 1' }),
   ).toBeVisible()
-  await expect(page.locator('.hk-note').filter({ hasText: 'Конфликт синхронизации' })).toHaveCount(
-    0,
-  )
+  await expect(page.locator('.hk-note').filter({ hasText: 'Состав изменился' })).toHaveCount(0)
 })
 
 test('admin-only workspace can manage existing courses but cannot create them', async ({
@@ -1429,6 +1463,7 @@ test('admin-only workspace can manage existing courses but cannot create them', 
     body: { items: [courseView()], page: 1, limit: 20, total: 1, totalPages: 1 },
   }))
   await page.goto('/space/admin/courses')
+  await expect(page.getByText('Петров Пётр')).toBeVisible()
   await expect(page.getByRole('heading', { level: 1, name: 'Курсы' })).toBeVisible()
   await expect(
     page.getByText('Создавать курсы может только пользователь с ролью преподавателя.', {
@@ -1440,7 +1475,8 @@ test('admin-only workspace can manage existing courses but cannot create them', 
   await expect(page.locator('table.courses-table tbody tr')).toHaveCount(1)
   await page.getByRole('button', { name: 'Алгебра', exact: true }).click()
   const detail = page.getByRole('complementary', { name: 'Курс' })
-  await expect(detail.getByRole('button', { name: 'Редактировать' })).toBeVisible()
+  await detail.getByRole('button', { name: 'Управление курсом' }).click()
+  await expect(page.getByRole('menuitem', { name: 'Редактировать' })).toBeVisible()
 })
 
 test('student courses show loading skeleton, status filters, pagination and deep links', async ({
@@ -1552,4 +1588,46 @@ test('student courses show loading skeleton, status filters, pagination and deep
     page: '2',
     status: 'COMPLETED',
   })
+
+  await page.getByRole('button', { name: 'Предстоящие' }).click()
+  await expect(page).toHaveURL(/courses\?period=upcoming$/)
+  await expect
+    .poll(() => api.calls.filter((c) => c.path === '/student/courses').at(-1)?.query.period)
+    .toBe('upcoming')
+})
+test('mobile course shortcut opens the roster and previews changes without applying them', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  const api = await seed(page, ['TEACHER'])
+  registerOfferingWorkspace(api)
+  api.on('GET', '/courses', () => ({
+    body: {
+      items: [courseView({ openOfferings: [{ id: OFFERING_ID, name: 'Осень', students: 1 }] })],
+      page: 1,
+      total: 1,
+      totalPages: 1,
+      limit: 20,
+    },
+  }))
+  const path = `/courses/${COURSE_ALGEBRA_ID}/offerings/${OFFERING_ID}`
+  api.on('GET', path + '/enrollments', () => ({
+    body: { items: [], total: 0, page: 1, limit: 20, totalPages: 1 },
+  }))
+  api.on('GET', path + '/enrollment-diff', () => ({
+    body: {
+      summary: { add: 1, remove: 0, none: 0 },
+      items: [],
+      generatedAt: '2026-09-01T10:00:00Z',
+    },
+  }))
+  await page.goto('/space/teacher/courses')
+  await page.getByRole('button', { name: /Осень/ }).click()
+  await expect(page).toHaveURL(new RegExp('offering=' + OFFERING_ID))
+  const alert = page.getByRole('link', { name: /Проверить изменения/ })
+  await expect(alert).toBeInViewport()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+  await alert.click()
+  await expect(page).toHaveURL(/panel=sync/)
+  expect(api.calls.some((c) => c.method === 'POST')).toBe(false)
 })

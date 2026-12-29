@@ -12,9 +12,9 @@ withDefaults(defineProps<{ rows?: number }>(), { rows: 6 })
       <table class="course-skeleton hk-table w-full table-fixed [overflow-wrap:anywhere] text-left">
         <thead class="text-muted-ink">
           <tr class="border-line border-b">
-            <th scope="col" class="w-[50%] py-3 pr-4 font-medium">Курс</th>
-            <th scope="col" class="w-[22%] py-3 pr-4 font-medium">Статус</th>
-            <th scope="col" class="py-3 pr-4 font-medium">Обновлён</th>
+            <th scope="col" class="w-[41%] py-3 pr-4 font-medium">Курс</th>
+            <th scope="col" class="w-[17%] py-3 pr-4 font-medium">Статус</th>
+            <th scope="col" class="py-3 pr-4 font-medium">Открытые потоки · студенты</th>
             <th scope="col" class="w-14 py-3"><span class="sr-only">Действия</span></th>
           </tr>
         </thead>

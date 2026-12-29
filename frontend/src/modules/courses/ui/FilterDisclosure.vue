@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { useMotionAllowed } from '@/shared/motion'
 import { ref, useId, watch } from 'vue'
 import { SlidersHorizontal } from 'lucide-vue-next'
 import { HkButton } from '@/shared/ui/button'
 
-const props = defineProps<{ activeCount: number }>()
+const props = defineProps<{ activeCount: number; compact?: boolean }>()
 const controlsId = useId()
 const open = ref(props.activeCount > 0)
 
@@ -13,11 +14,12 @@ watch(
     if (count > 0) open.value = true
   },
 )
+const filterMotion = useMotionAllowed()
 </script>
 
 <template>
-  <div class="space-y-3">
-    <div class="md:hidden">
+  <div>
+    <div :class="compact ? '' : 'md:hidden'">
       <HkButton
         type="button"
         variant="secondary"
@@ -37,8 +39,16 @@ watch(
         </span>
       </HkButton>
     </div>
-    <div :id="controlsId" :class="open ? 'block' : 'hidden md:block'">
-      <slot />
+    <div
+      :id="controlsId"
+      class="hk-collapse"
+      :data-motion="filterMotion"
+      :data-open="open"
+      :data-responsive="!compact"
+    >
+      <div>
+        <div :class="compact ? 'pt-3' : 'pt-3 md:pt-0'"><slot /></div>
+      </div>
     </div>
   </div>
 </template>

@@ -167,7 +167,7 @@ Use «Замедлить в 4 раза» for slow playback and «Без движ
 ## Workspace navigation icons
 
 [SpaceNavIcon](../../../frontend/src/pages/space/SpaceNavIcon.vue) draws the nine
-workspace symbols inline, including «Предметы» and «Курсы». Both menus pass the section ID, `overview` or `settings`
+workspace symbols inline, including «Дисциплины» and «Курсы». Both menus pass the section ID, `overview` or `settings`
 as `name`, and the current motion setting as `motion`. The containing link owns
 focus, navigation and the accessible name. The decorative SVG occupies a fixed
 22px square and uses the link color with an editorial accent for the current,
@@ -200,3 +200,13 @@ The motion switch, reduced motion and forced colors disable the fades, size anim
 leaf wave and skeleton pulse. The static placeholder keeps its minimum to prevent
 flashes. The [skeleton story](http://127.0.0.1:6006/?path=/story/components--skeleton)
 allows repeated start and finish actions.
+
+## Forms and filter panels
+
+HkAccordion and expandable filters transition the grid row between zero and its intrinsic height over
+the panel duration. Opacity uses the base duration. The toggle updates immediately and
+repeated toggles reverse from the current position. Collapsed controls retain their values.
+The accordion chevron rotates with the panel, and collapsed content becomes inert immediately.
+Course filters with a mobile disclosure stay visible on desktop unless compact mode is set.
+Textarea height follows the measured content over the base duration. Both layout effects
+respect the motion preference, reduced motion and forced colors.

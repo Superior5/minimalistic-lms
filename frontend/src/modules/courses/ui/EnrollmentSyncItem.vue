@@ -54,7 +54,7 @@ const emit = defineEmits<{ select: [checked: boolean] }>()
         />
       </div>
       <p v-if="item.grounds.length" class="hk-caption text-muted-ink">
-        Основания:
+        Группы:
         {{ item.grounds.map((ground) => `${ground.groupCode} — ${ground.groupName}`).join('; ') }}
       </p>
       <p v-if="item.reason" class="hk-caption text-muted-ink">

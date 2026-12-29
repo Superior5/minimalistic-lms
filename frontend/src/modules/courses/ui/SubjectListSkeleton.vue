@@ -7,14 +7,14 @@ withDefaults(defineProps<{ rows?: number }>(), { rows: 6 })
 
 <template>
   <div class="relative" aria-busy="true">
-    <HikmaLoader overlay label="Загружаем предметы…" />
+    <HikmaLoader overlay label="Загружаем дисциплины…" />
     <div aria-hidden="true" class="overflow-x-auto">
       <table
         class="subject-skeleton hk-table w-full table-fixed [overflow-wrap:anywhere] text-left"
       >
         <thead class="text-muted-ink">
           <tr class="border-line border-b">
-            <th scope="col" class="w-[42%] py-3 pr-4 font-medium">Предмет</th>
+            <th scope="col" class="w-[42%] py-3 pr-4 font-medium">Дисциплина</th>
             <th scope="col" class="w-[18%] py-3 pr-4 font-medium">Код</th>
             <th scope="col" class="py-3 pr-4 font-medium">Описание</th>
             <th scope="col" class="w-14 py-3"><span class="sr-only">Действия</span></th>

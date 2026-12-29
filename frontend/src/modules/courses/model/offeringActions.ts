@@ -28,7 +28,7 @@ export function offeringActions(
   if (offering.status === 'DRAFT')
     items.push({
       id: 'activate',
-      label: 'Активировать',
+      label: 'Открыть поток',
       separatorBefore: true,
       disabled: !options.periodOpen || !options.courseActive,
     })
@@ -42,7 +42,7 @@ export function offeringActions(
   if (offering.status === 'COMPLETED')
     items.push({
       id: 'reopen',
-      label: 'Переоткрыть',
+      label: 'Возобновить',
       separatorBefore: true,
       disabled: !options.periodOpen || !options.courseActive,
     })

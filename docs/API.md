@@ -36,6 +36,12 @@ Successful GET and PATCH requests return 200. POST requests return 201. Errors f
 
 ## Stage 4 — subjects, courses and enrollment
 
+F7.1 extends the read models without changing the write contract.
+
+- `GET /courses` returns `CourseListItem` rows with `ownerName` and `openOfferings` containing an ID, display name and active student count for each ACTIVE offering. Course detail and mutation responses retain `CourseView`.
+- Offering lists prioritize ACTIVE offerings in the current term, then other ACTIVE offerings, drafts and history before pagination.
+- `GET /student/courses` accepts optional `period=current|upcoming|archive` alongside the enrollment status filter. See [period rules](modules/subjects-courses.md#workspace-read-models).
+
 Detailed rules and error codes are in [subjects and courses](modules/subjects-courses.md). All routes require bearer authentication.
 
 - `ADMIN` manages `/admin/subjects`; `ADMIN`/`TEACHER` read `/subjects` and `/subjects/:subjectId`.
