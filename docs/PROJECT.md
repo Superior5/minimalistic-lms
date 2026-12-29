@@ -4,7 +4,7 @@ The LMS supports administration of a structured educational process, delivery of
 
 ## Technology and structure
 
-The monorepo separates a NestJS/TypeScript REST backend in `backend/` from the Vue 3 frontend scaffold in `frontend/`. PostgreSQL is accessed through TypeORM. Authentication starts with bearer access JWTs; authorization uses database-backed roles.
+The monorepo separates a NestJS/TypeScript REST backend in `backend/` from the Vue 3 and TypeScript client in `frontend/`. PostgreSQL is accessed through TypeORM. Authentication starts with bearer access JWTs; authorization uses database-backed roles.
 
 ## Domain and MVP boundary
 
@@ -12,4 +12,4 @@ The central domain concepts are users and profiles, academic years and terms, gr
 
 The backend covers shared accounts, roles, authentication, teacher and student administration, the global calendar, personal teacher groups, enrollment, historical membership changes, manual academic rollover, and Stage 4 subjects, reusable courses, term offerings, group assignment and course enrollment history/sync. See [modules/subjects-courses.md](modules/subjects-courses.md).
 
-Backend Stage 3.1 provides [browser integration and a versioned API contract](API.md#browser-integration-and-contract-ownership). Frontend F2/F2.1 implement generated TypeScript types, client integration and authentication UI; see [frontend state](frontend/CURRENT_STATE.md).
+Backend Stage 3.1 provides [browser integration and a versioned API contract](API.md#browser-integration-and-contract-ownership). The [frontend](frontend/CURRENT_STATE.md) implements authentication and role-based workspaces through F7. Administrators manage the subject catalog, teachers manage courses, offerings and enrollments, and students can view their courses. The [roadmap](frontend/ROADMAP.md) continues with F8 Learning Content.

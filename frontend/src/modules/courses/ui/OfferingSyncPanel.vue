@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { RotateCcw } from 'lucide-vue-next'
+import { ChevronDown, RotateCcw } from 'lucide-vue-next'
 import {
   useCoursesApi,
   type CourseView,
@@ -17,17 +17,12 @@ import {
   type EnrollmentSyncConflict,
 } from '../model/errors'
 import { formatDateTime, personFullName } from '../model/format'
-import {
-  enrollmentStatusLabels,
-  manualOverrideLabels,
-  syncActionLabels,
-  syncActionTones,
-} from '../model/status'
+import { syncActionLabels } from '../model/status'
 import ConfirmDialog from './ConfirmDialog.vue'
+import EnrollmentSyncItem from './EnrollmentSyncItem.vue'
 import HikmaLoader from '@/shared/brand/HikmaLoader.vue'
 import { HkBadge } from '@/shared/ui/badge'
 import { HkButton } from '@/shared/ui/button'
-import { HkCheckbox } from '@/shared/ui/checkbox'
 import { HkFormField } from '@/shared/ui/form-field'
 import { HkInput } from '@/shared/ui/input'
 import { HkNote } from '@/shared/ui/note'
@@ -86,6 +81,7 @@ const dialogError = ref('')
 const confirmOpen = ref(false)
 
 const eligibleItems = computed(() => items.value.filter((item) => item.proposedAction !== 'NONE'))
+const unchangedItems = computed(() => items.value.filter((item) => item.proposedAction === 'NONE'))
 const selectedItems = computed(() =>
   items.value.filter(
     (item) => item.proposedAction !== 'NONE' && selectedKeys.value.includes(selectionKey(item)),
@@ -211,7 +207,7 @@ async function confirmSync() {
 <template>
   <section class="space-y-4">
     <div class="flex flex-wrap items-start justify-between gap-3">
-      <div>
+      <div class="min-w-0 flex-1 basis-64">
         <h3 class="hk-section text-heading">Синхронизация зачислений</h3>
         <p class="hk-caption text-muted-ink">
           Предпросмотр изменений по активным группам и ручным решениям. Изменения применяются только
@@ -317,51 +313,34 @@ async function confirmSync() {
           </div>
 
           <ul class="border-line rounded-panel divide-line divide-y border">
-            <li v-for="item in items" :key="item.student.id" class="p-4">
-              <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
-                <div class="min-w-0 space-y-2">
-                  <HkCheckbox
-                    v-if="item.proposedAction !== 'NONE'"
-                    :label="personFullName(item.student)"
-                    :model-value="selectedKeys.includes(selectionKey(item))"
-                    :disabled="!canSync"
-                    @update:model-value="setSelected(item, $event)"
-                  />
-                  <p v-else class="hk-table font-medium text-heading">
-                    {{ personFullName(item.student) }}
-                  </p>
-                  <p class="hk-caption text-muted-ink">{{ item.student.email }}</p>
-                  <div class="flex flex-wrap items-center gap-2">
-                    <HkBadge
-                      :label="syncActionLabels[item.proposedAction]"
-                      :tone="syncActionTones[item.proposedAction]"
-                    />
-                    <HkBadge
-                      v-if="item.currentStatus"
-                      :label="'Сейчас: ' + enrollmentStatusLabels[item.currentStatus]"
-                      tone="neutral"
-                    />
-                    <HkBadge
-                      v-if="item.manualOverride"
-                      :label="manualOverrideLabels[item.manualOverride]"
-                      :tone="item.manualOverride === 'INCLUDE' ? 'info' : 'warning'"
-                    />
-                  </div>
-                  <p v-if="item.grounds.length" class="hk-caption text-muted-ink">
-                    Основания:
-                    {{
-                      item.grounds
-                        .map((ground) => `${ground.groupCode} — ${ground.groupName}`)
-                        .join('; ')
-                    }}
-                  </p>
-                  <p v-if="item.reason" class="hk-caption text-muted-ink">
-                    Причина: {{ item.reason }}
-                  </p>
-                </div>
-              </div>
-            </li>
+            <EnrollmentSyncItem
+              v-for="item in eligibleItems"
+              :key="item.student.id"
+              :item="item"
+              :selected="selectedKeys.includes(selectionKey(item))"
+              :disabled="!canSync"
+              @select="setSelected(item, $event)"
+            />
           </ul>
+
+          <details
+            v-if="unchangedItems.length"
+            class="sync-unchanged border-line rounded-panel border"
+          >
+            <summary
+              class="hk-label flex cursor-pointer items-center justify-between gap-3 px-4 py-3 select-none"
+            >
+              <span>Без изменений · {{ unchangedItems.length }}</span>
+              <ChevronDown class="chevron" aria-hidden="true" />
+            </summary>
+            <ul class="border-line divide-line divide-y border-t">
+              <EnrollmentSyncItem
+                v-for="item in unchangedItems"
+                :key="item.student.id"
+                :item="item"
+              />
+            </ul>
+          </details>
 
           <HkFormField
             label="Комментарий к синхронизации"
@@ -406,3 +385,22 @@ async function confirmSync() {
     </ConfirmDialog>
   </section>
 </template>
+
+<style scoped>
+.sync-unchanged summary {
+  list-style: none;
+}
+.sync-unchanged summary::-webkit-details-marker {
+  display: none;
+}
+.chevron {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--hk-text-secondary);
+  transition: transform var(--hk-time-fast) var(--hk-ease-out);
+}
+.sync-unchanged[open] .chevron {
+  transform: rotate(180deg);
+}
+</style>

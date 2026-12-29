@@ -135,10 +135,10 @@ function submit(event: SubmitEvent) {
           placeholder="Выберите семестр"
         />
       </HkFormField>
-      <HkNote v-else tone="note">
+      <p v-else class="hk-caption text-muted-ink border-line border-l-2 pl-3">
         Семестр офферинга изменить нельзя. Текущий семестр: семестр
         {{ offering?.academicTerm.number }} · {{ offering?.academicTerm.name }}.
-      </HkNote>
+      </p>
 
       <div class="grid gap-5 sm:grid-cols-[minmax(0,1fr)_9rem]">
         <HkFormField label="Название потока" :error="showErrors.title" hint="Необязательно.">

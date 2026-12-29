@@ -5,14 +5,18 @@ import {
   courseColorValue,
   courseCoverLabel,
   courseCoverOptions,
+  courseCoverPresetId,
 } from './courseArtwork'
 
 describe('course artwork catalog', () => {
-  it('maps known seed cover identifiers to existing artwork', () => {
-    expect(courseCoverOptions).toHaveLength(7)
+  it('offers one visual preset per bundled artwork and maps seed identifiers', () => {
+    expect(courseCoverOptions).toHaveLength(3)
     expect(courseArtworkName('cover-algorithms-grid')).toBe('computation')
     expect(courseArtworkName('cover-database-layers')).toBe('architecture')
     expect(courseCoverLabel('cover-graph-nodes')).toBe('Граф связей')
+    expect(courseArtworkName('cover-physics-orbits')).toBe('architecture')
+    expect(courseCoverLabel('cover-code-blocks')).toBe('Сетка алгоритмов')
+    expect(courseCoverPresetId('cover-language-notes')).toBe('cover-graph-nodes')
   })
 
   it('falls back for unknown or missing covers and colors', () => {

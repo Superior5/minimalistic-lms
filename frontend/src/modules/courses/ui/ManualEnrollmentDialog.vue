@@ -104,10 +104,10 @@ function submit(event: SubmitEvent) {
       <HkNote v-if="error" tone="danger" role="alert">
         <span class="hk-caption">{{ error }}</span>
       </HkNote>
-      <HkNote tone="note">
-        Ручное зачисление создаёт активное зачисление и решение INCLUDE. Синхронизация не отменит
-        его, пока ручное решение не будет очищено.
-      </HkNote>
+      <p class="hk-caption text-muted-ink border-line border-l-2 pl-3">
+        Ручное зачисление сразу активирует зачисление и закрепляет решение «включить вручную».
+        Синхронизация не отменит его, пока ручное решение не будет очищено.
+      </p>
       <HkFormField label="Поиск студента" hint="Фамилия, имя, email или номер студента.">
         <HkInput v-model="search" name="studentSearch" type="search" :disabled="saving" />
       </HkFormField>

@@ -21,6 +21,7 @@ import {
 } from '../model/status'
 import EnrollmentListSkeleton from './EnrollmentListSkeleton.vue'
 import EnrollmentStatusDialog from './EnrollmentStatusDialog.vue'
+import FilterDisclosure from './FilterDisclosure.vue'
 import ManualEnrollmentDialog from './ManualEnrollmentDialog.vue'
 import ReasonConfirmDialog from './ReasonConfirmDialog.vue'
 import HikmaEmptyState from '@/shared/brand/HikmaEmptyState.vue'
@@ -94,6 +95,11 @@ function setStatus(value: string | undefined) {
 
 const hasFilters = computed(
   () => !!filters.value.enrollmentSearch.trim() || filters.value.enrollmentStatus !== undefined,
+)
+const activeFilterCount = computed(
+  () =>
+    (filters.value.enrollmentSearch.trim() ? 1 : 0) +
+    (filters.value.enrollmentStatus !== undefined ? 1 : 0),
 )
 
 function resetFilters() {
@@ -298,7 +304,7 @@ const readOnlyNote = computed(() => {
           Ручные зачисления, статусы и ручные решения по студентам офферинга.
         </p>
       </div>
-      <HkButton v-if="canCreate" type="button" @click="openManual">
+      <HkButton v-if="canCreate" type="button" variant="secondary" @click="openManual">
         <template #leading><Plus /></template>
         Зачислить вручную
       </HkButton>
@@ -306,31 +312,33 @@ const readOnlyNote = computed(() => {
 
     <HkNote v-if="readOnlyNote" tone="note">{{ readOnlyNote }}</HkNote>
 
-    <form
-      class="grid items-end gap-4 md:grid-cols-[minmax(0,1fr)_13rem_auto]"
-      role="search"
-      @submit.prevent="submitSearch"
-    >
-      <HkFormField label="Поиск">
-        <HkInput
-          v-model="searchInput"
-          name="enrollmentSearch"
-          type="search"
-          placeholder="Фамилия, имя или email студента"
-        />
-      </HkFormField>
-      <HkFormField label="Статус зачисления">
-        <HkSelect
-          :model-value="filters.enrollmentStatus ?? 'all'"
-          :options="statusOptions"
-          @update:model-value="setStatus"
-        />
-      </HkFormField>
-      <HkButton type="button" variant="ghost" :disabled="!hasFilters" @click="resetFilters">
-        <template #leading><RotateCcw /></template>
-        Сбросить
-      </HkButton>
-    </form>
+    <FilterDisclosure :active-count="activeFilterCount">
+      <form
+        class="grid items-end gap-4 md:grid-cols-[minmax(0,1fr)_13rem_auto]"
+        role="search"
+        @submit.prevent="submitSearch"
+      >
+        <HkFormField label="Поиск">
+          <HkInput
+            v-model="searchInput"
+            name="enrollmentSearch"
+            type="search"
+            placeholder="Фамилия, имя или email студента"
+          />
+        </HkFormField>
+        <HkFormField label="Статус зачисления">
+          <HkSelect
+            :model-value="filters.enrollmentStatus ?? 'all'"
+            :options="statusOptions"
+            @update:model-value="setStatus"
+          />
+        </HkFormField>
+        <HkButton v-if="hasFilters" type="button" variant="ghost" @click="resetFilters">
+          <template #leading><RotateCcw /></template>
+          Сбросить
+        </HkButton>
+      </form>
+    </FilterDisclosure>
 
     <HkLoadingRegion :pending="listLoading">
       <template #loading><EnrollmentListSkeleton /></template>
@@ -390,6 +398,7 @@ const readOnlyNote = computed(() => {
                   </th>
                   <td data-label="Статус" class="py-3 pr-4">
                     <HkBadge
+                      class="shrink-0 whitespace-nowrap"
                       :label="enrollmentStatusLabels[enrollment.status]"
                       :tone="enrollmentStatusTones[enrollment.status]"
                     />
@@ -397,12 +406,13 @@ const readOnlyNote = computed(() => {
                   <td data-label="Ручное решение" class="py-3 pr-4">
                     <HkBadge
                       v-if="hasOverride(enrollment)"
+                      class="shrink-0 whitespace-nowrap"
                       :label="overrideLabel(enrollment.manualOverride)"
                       :tone="overrideTone(enrollment.manualOverride)"
                     />
                     <span v-else class="text-muted-ink">—</span>
                   </td>
-                  <td data-label="Обновлён" class="py-3 pr-4">
+                  <td data-label="Обновлён" class="py-3 pr-4 tabular-nums">
                     {{ formatDateTime(enrollment.statusChangedAt) }}
                   </td>
                   <td class="py-3 text-right">

@@ -3,6 +3,7 @@ import { Ellipsis } from 'lucide-vue-next'
 import type { CourseView } from '../api/coursesApi'
 import { formatDateTime } from '../model/format'
 import { courseStatusLabels, courseStatusTones } from '../model/status'
+import CourseCover from './CourseCover.vue'
 import { HkBadge } from '@/shared/ui/badge'
 import { HkDropdownMenu } from '@/shared/ui/dropdown-menu'
 import { HkIconButton } from '@/shared/ui/icon-button'
@@ -80,26 +81,45 @@ function selectAction(course: CourseView, id: string) {
           :class="course.id === props.selectedId ? 'bg-subtle' : ''"
         >
           <th scope="row" class="py-3 pr-4 font-medium text-heading">
-            <button
-              type="button"
-              class="text-link [overflow-wrap:anywhere] text-left underline underline-offset-4"
-              :aria-current="course.id === props.selectedId ? 'true' : undefined"
-              @click="emit('select', course)"
-            >
-              {{ course.title }}
-            </button>
-            <span class="hk-caption text-muted-ink mt-1 block font-normal">
-              {{ course.subject.name
-              }}<template v-if="course.subject.code"> · {{ course.subject.code }}</template>
-            </span>
+            <div class="flex items-center gap-3">
+              <div class="w-14 shrink-0">
+                <CourseCover
+                  :cover-id="course.coverId"
+                  :color="course.color"
+                  :title="course.title"
+                />
+              </div>
+              <div class="min-w-0">
+                <button
+                  type="button"
+                  class="text-link [overflow-wrap:anywhere] text-left underline underline-offset-4"
+                  :aria-current="course.id === props.selectedId ? 'true' : undefined"
+                  @click="emit('select', course)"
+                >
+                  {{ course.title }}
+                </button>
+                <span class="hk-caption text-muted-ink mt-1 block font-normal">
+                  {{ course.subject.name
+                  }}<template v-if="course.subject.code"
+                    ><span aria-hidden="true"> · </span
+                    ><span class="font-mono whitespace-nowrap">{{
+                      course.subject.code
+                    }}</span></template
+                  >
+                </span>
+              </div>
+            </div>
           </th>
           <td data-label="Статус" class="py-3 pr-4">
             <HkBadge
+              class="shrink-0 whitespace-nowrap"
               :label="courseStatusLabels[course.status]"
               :tone="courseStatusTones[course.status]"
             />
           </td>
-          <td data-label="Обновлён" class="py-3 pr-4">{{ formatDateTime(course.updatedAt) }}</td>
+          <td data-label="Обновлён" class="py-3 pr-4 tabular-nums">
+            {{ formatDateTime(course.updatedAt) }}
+          </td>
           <td class="py-3 text-right">
             <HkDropdownMenu :items="actionsFor(course)" @select="selectAction(course, $event)">
               <HkIconButton :label="'Действия — ' + course.title">

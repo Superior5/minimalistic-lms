@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Ellipsis } from 'lucide-vue-next'
 import type { OfferingView } from '../api/coursesApi'
-import { formatCredits } from '../model/format'
+import { formatCredits, formatDate } from '../model/format'
 import type { OfferingActionDescriptor, OfferingActionId } from '../model/offeringActions'
 import { assessmentTypeLabels, offeringStatusLabels, offeringStatusTones } from '../model/status'
 import { HkBadge } from '@/shared/ui/badge'
@@ -74,20 +74,22 @@ function workload(offering: OfferingView) {
               {{ offering.title || 'Офферинг курса' }}
             </button>
             <span v-if="offering.code" class="hk-caption text-muted-ink mt-1 block font-normal">
-              {{ offering.code }}
+              <span class="font-mono whitespace-nowrap">{{ offering.code }}</span>
             </span>
           </th>
           <td data-label="Семестр" class="py-3 pr-4">
             <span class="sm:block">
               Семестр {{ offering.academicTerm.number }} · {{ offering.academicTerm.name }}
             </span>
-            <span class="hk-caption text-muted-ink mt-1 block">
-              {{ offering.academicTerm.startDate }} — {{ offering.academicTerm.endDate }}
+            <span class="hk-caption text-muted-ink mt-1 block tabular-nums">
+              {{ formatDate(offering.academicTerm.startDate) }} —
+              {{ formatDate(offering.academicTerm.endDate) }}
             </span>
           </td>
           <td data-label="Нагрузка" class="py-3 pr-4">{{ workload(offering) }}</td>
           <td data-label="Статус" class="py-3 pr-4">
             <HkBadge
+              class="shrink-0 whitespace-nowrap"
               :label="offeringStatusLabels[offering.status]"
               :tone="offeringStatusTones[offering.status]"
             />

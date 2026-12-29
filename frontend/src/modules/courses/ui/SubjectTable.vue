@@ -43,7 +43,10 @@ const emit = defineEmits<{
               {{ subject.name }}
             </button>
           </th>
-          <td data-label="Код" class="py-3 pr-4">{{ subject.code || '—' }}</td>
+          <td data-label="Код" class="py-3 pr-4">
+            <span v-if="subject.code" class="font-mono whitespace-nowrap">{{ subject.code }}</span>
+            <span v-else class="text-muted-ink">—</span>
+          </td>
           <td data-label="Описание" class="py-3 pr-4">
             <span class="text-muted-ink line-clamp-2">{{ subject.description || '—' }}</span>
           </td>

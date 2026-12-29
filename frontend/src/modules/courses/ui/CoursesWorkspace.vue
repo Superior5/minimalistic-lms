@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { Plus, RotateCcw } from 'lucide-vue-next'
@@ -23,6 +23,7 @@ import CourseDetailPanel from './CourseDetailPanel.vue'
 import CourseFormDialog from './CourseFormDialog.vue'
 import CourseListSkeleton from './CourseListSkeleton.vue'
 import CourseTable from './CourseTable.vue'
+import FilterDisclosure from './FilterDisclosure.vue'
 import OfferingsSection from './OfferingsSection.vue'
 import HikmaEmptyState from '@/shared/brand/HikmaEmptyState.vue'
 import HikmaLoader from '@/shared/brand/HikmaLoader.vue'
@@ -66,7 +67,7 @@ function applyFilters(next: Partial<CourseListFilters>) {
   if (searchTimer) clearTimeout(searchTimer)
   searchTimer = undefined
   const merged = { ...filters.value, search: searchInput.value, ...next }
-  void router.replace({ query: courseQuery(merged) })
+  return router.replace({ query: courseQuery(merged) })
 }
 
 watch(searchInput, (value) => {
@@ -143,6 +144,12 @@ const hasFilters = computed(
     filters.value.status !== undefined ||
     !!filters.value.subjectId,
 )
+const activeFilterCount = computed(
+  () =>
+    (filters.value.search.trim() ? 1 : 0) +
+    (filters.value.status !== undefined ? 1 : 0) +
+    (filters.value.subjectId !== undefined ? 1 : 0),
+)
 
 function resetFilters() {
   searchInput.value = ''
@@ -182,6 +189,7 @@ function changePage(page: number) {
 }
 
 const selectedId = computed(() => filters.value.courseId ?? null)
+const detailAnchor = ref<HTMLElement | null>(null)
 const listedCourse = computed(() => {
   const id = selectedId.value
   return id ? (courses.value.find((course) => course.id === id) ?? null) : null
@@ -210,14 +218,16 @@ const detailLoading = computed(
     (listLoading.value || detailQuery.isPending.value || detailQuery.isFetching.value),
 )
 
-function selectCourse(course: CourseView) {
-  applyFilters({
+async function selectCourse(course: CourseView) {
+  await applyFilters({
     courseId: course.id,
     offeringId: undefined,
     offeringPage: 1,
     offeringStatus: undefined,
     offeringTermId: undefined,
   })
+  await nextTick()
+  detailAnchor.value?.scrollIntoView({ block: 'start' })
 }
 
 function closeCourse() {
@@ -379,7 +389,7 @@ async function confirmStatus() {
 
 <template>
   <div class="space-y-6">
-    <header class="flex flex-wrap items-start justify-between gap-4">
+    <header v-if="!selectedId" class="flex flex-wrap items-start justify-between gap-4">
       <div>
         <nav aria-label="Навигационная цепочка" class="hk-caption text-muted-ink">
           <RouterLink :to="{ name: workspaceRoute }" class="text-link underline underline-offset-4">
@@ -402,46 +412,48 @@ async function confirmStatus() {
         Добавить курс
       </HkButton>
     </header>
-    <HikmaOrnament />
+    <h1 v-else class="sr-only">Курсы</h1>
+    <HikmaOrnament v-if="!selectedId" />
 
-    <HkNote v-if="mode === 'admin' && !canCreateCourse" tone="note">
+    <HkNote v-if="!selectedId && mode === 'admin' && !canCreateCourse" tone="note">
       Создавать курсы может только пользователь с ролью преподавателя. Вы можете просматривать и
       изменять существующие курсы.
     </HkNote>
 
-    <form
-      v-if="!selectedId"
-      class="grid items-end gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_11rem_minmax(0,15rem)_auto]"
-      role="search"
-      @submit.prevent="submitSearch"
-    >
-      <HkFormField label="Поиск">
-        <HkInput
-          v-model="searchInput"
-          name="search"
-          type="search"
-          placeholder="Название курса или предмета"
-        />
-      </HkFormField>
-      <HkFormField label="Статус">
-        <HkSelect
-          :model-value="statusValue"
-          :options="statusOptions"
-          @update:model-value="setStatus"
-        />
-      </HkFormField>
-      <HkFormField label="Предмет">
-        <HkSelect
-          :model-value="filters.subjectId ?? 'all'"
-          :options="subjectFilterOptions"
-          @update:model-value="setSubject"
-        />
-      </HkFormField>
-      <HkButton type="button" variant="ghost" :disabled="!hasFilters" @click="resetFilters">
-        <template #leading><RotateCcw /></template>
-        Сбросить
-      </HkButton>
-    </form>
+    <FilterDisclosure v-if="!selectedId" :active-count="activeFilterCount">
+      <form
+        class="grid items-end gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_11rem_minmax(0,15rem)_auto]"
+        role="search"
+        @submit.prevent="submitSearch"
+      >
+        <HkFormField label="Поиск">
+          <HkInput
+            v-model="searchInput"
+            name="search"
+            type="search"
+            placeholder="Название курса или предмета"
+          />
+        </HkFormField>
+        <HkFormField label="Статус">
+          <HkSelect
+            :model-value="statusValue"
+            :options="statusOptions"
+            @update:model-value="setStatus"
+          />
+        </HkFormField>
+        <HkFormField label="Предмет">
+          <HkSelect
+            :model-value="filters.subjectId ?? 'all'"
+            :options="subjectFilterOptions"
+            @update:model-value="setSubject"
+          />
+        </HkFormField>
+        <HkButton v-if="hasFilters" type="button" variant="ghost" @click="resetFilters">
+          <template #leading><RotateCcw /></template>
+          Сбросить
+        </HkButton>
+      </form>
+    </FilterDisclosure>
 
     <section v-if="!selectedId" aria-label="Список курсов" class="min-w-0">
       <HkLoadingRegion :pending="listLoading">
@@ -508,10 +520,11 @@ async function confirmStatus() {
       </HkLoadingRegion>
     </section>
 
-    <div v-else class="min-w-0 space-y-6">
+    <div v-else ref="detailAnchor" class="scroll-mt-24 min-w-0 space-y-5">
       <template v-if="selectedCourse">
         <CourseDetailPanel
           :course="selectedCourse"
+          :compact="!!filters.offeringId"
           @close="closeCourse"
           @edit="openEdit"
           @activate="openStatus('activate', $event)"

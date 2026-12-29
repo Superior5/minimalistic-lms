@@ -118,3 +118,17 @@ export const assessmentTypeLabels: Record<AssessmentType, string> = {
 export function assessmentTypeLabel(value: string): string {
   return assessmentTypeLabels[value as AssessmentType] ?? value
 }
+
+const enrollmentReasonMessages: Record<string, string> = {
+  ACTIVE_GROUP_GROUND: 'Активная группа',
+  MANUAL_INCLUDE: 'Ручное включение',
+  MANUAL_EXCLUDE: 'Ручное исключение',
+  MANUAL_OVERRIDE: 'Ручное решение',
+  NO_ACTIVE_GROUP_GROUND: 'Нет активной группы',
+  NO_GROUNDS: 'Нет оснований',
+}
+
+export function enrollmentReasonLabel(reason: string | null | undefined): string {
+  if (!reason) return ''
+  return enrollmentReasonMessages[reason] ?? reason
+}

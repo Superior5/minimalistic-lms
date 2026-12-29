@@ -17,6 +17,7 @@ import {
   type SubjectListFilters,
 } from '../model/query'
 import type { SubjectFormPayload } from '../model/validation'
+import FilterDisclosure from './FilterDisclosure.vue'
 import SubjectFormDialog from './SubjectFormDialog.vue'
 import SubjectListSkeleton from './SubjectListSkeleton.vue'
 import SubjectTable from './SubjectTable.vue'
@@ -73,6 +74,7 @@ function submitSearch() {
 }
 
 const hasFilters = computed(() => !!filters.value.search.trim())
+const activeFilterCount = computed(() => (filters.value.search.trim() ? 1 : 0))
 
 function resetFilters() {
   searchInput.value = ''
@@ -190,24 +192,26 @@ async function submitForm(payload: SubjectFormPayload) {
     </header>
     <HikmaOrnament />
 
-    <form
-      class="grid items-end gap-4 md:grid-cols-[minmax(0,1fr)_auto]"
-      role="search"
-      @submit.prevent="submitSearch"
-    >
-      <HkFormField label="Поиск">
-        <HkInput
-          v-model="searchInput"
-          name="search"
-          type="search"
-          placeholder="Название или код предмета"
-        />
-      </HkFormField>
-      <HkButton type="button" variant="ghost" :disabled="!hasFilters" @click="resetFilters">
-        <template #leading><RotateCcw /></template>
-        Сбросить
-      </HkButton>
-    </form>
+    <FilterDisclosure :active-count="activeFilterCount">
+      <form
+        class="grid items-end gap-4 md:grid-cols-[minmax(0,1fr)_auto]"
+        role="search"
+        @submit.prevent="submitSearch"
+      >
+        <HkFormField label="Поиск">
+          <HkInput
+            v-model="searchInput"
+            name="search"
+            type="search"
+            placeholder="Название или код предмета"
+          />
+        </HkFormField>
+        <HkButton v-if="hasFilters" type="button" variant="ghost" @click="resetFilters">
+          <template #leading><RotateCcw /></template>
+          Сбросить
+        </HkButton>
+      </form>
+    </FilterDisclosure>
 
     <HkLoadingRegion :pending="listLoading">
       <template #loading><SubjectListSkeleton /></template>

@@ -193,7 +193,12 @@ const readOnlyNote = computed(() => {
           Назначенные группы и активные студенты, которые автоматически зачисляются.
         </p>
       </div>
-      <HkButton v-if="canAssign && props.canAssignGroups" type="button" @click="openAssign">
+      <HkButton
+        v-if="canAssign && props.canAssignGroups"
+        type="button"
+        variant="secondary"
+        @click="openAssign"
+      >
         Назначить группу
       </HkButton>
     </div>
@@ -243,11 +248,13 @@ const readOnlyNote = computed(() => {
                 {{ link.groupName }}
               </p>
               <p class="hk-caption text-muted-ink mt-1">
-                {{ link.groupCode }} · {{ link.studyYear }} курс
+                <span class="font-mono whitespace-nowrap">{{ link.groupCode }}</span> ·
+                {{ link.studyYear }} курс
               </p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="ml-auto flex shrink-0 items-center gap-2">
               <HkBadge
+                class="shrink-0 whitespace-nowrap"
                 :label="link.endedAt ? 'Завершена' : 'Активна'"
                 :tone="link.endedAt ? 'neutral' : 'success'"
               />
@@ -265,11 +272,11 @@ const readOnlyNote = computed(() => {
           <dl class="hk-caption text-muted-ink mt-3 grid gap-1">
             <div class="flex flex-wrap gap-x-2">
               <dt>Назначена:</dt>
-              <dd>{{ formatDateTime(link.assignedAt) }}</dd>
+              <dd class="tabular-nums">{{ formatDateTime(link.assignedAt) }}</dd>
             </div>
             <div v-if="link.endedAt" class="flex flex-wrap gap-x-2">
               <dt>Завершена:</dt>
-              <dd>{{ formatDateTime(link.endedAt) }}</dd>
+              <dd class="tabular-nums">{{ formatDateTime(link.endedAt) }}</dd>
             </div>
             <div v-if="link.endReason" class="flex flex-wrap gap-x-2">
               <dt>Причина:</dt>

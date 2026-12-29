@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { Plus, RotateCcw } from 'lucide-vue-next'
@@ -18,6 +18,7 @@ import { courseQuery, offeringListQuery, parseCourseQuery } from '../model/query
 import { offeringStatusLabels, offeringStatuses } from '../model/status'
 import type { OfferingFormPayload } from '../model/validation'
 import ConfirmDialog from './ConfirmDialog.vue'
+import FilterDisclosure from './FilterDisclosure.vue'
 import OfferingDetailPanel from './OfferingDetailPanel.vue'
 import OfferingFormDialog from './OfferingFormDialog.vue'
 import OfferingListSkeleton from './OfferingListSkeleton.vue'
@@ -53,7 +54,7 @@ const queryClient = useQueryClient()
 const filters = computed(() => parseCourseQuery(route.query))
 
 function applyRouteQuery(next: Partial<ReturnType<typeof parseCourseQuery>>) {
-  void router.replace({
+  return router.replace({
     query: courseQuery({ ...filters.value, ...next }),
   })
 }
@@ -213,8 +214,15 @@ const detailLoading = computed(
     (listLoading.value || detailQuery.isPending.value || detailQuery.isFetching.value),
 )
 
-function selectOffering(offering: OfferingView) {
-  applyRouteQuery({ offeringId: offering.id })
+const sectionRoot = ref<HTMLElement | null>(null)
+const activeOfferingFilterCount = computed(
+  () => (filters.value.offeringStatus ? 1 : 0) + (filters.value.offeringTermId ? 1 : 0),
+)
+
+async function selectOffering(offering: OfferingView) {
+  await applyRouteQuery({ offeringId: offering.id })
+  await nextTick()
+  sectionRoot.value?.scrollIntoView({ block: 'start' })
 }
 
 function closeOffering() {
@@ -362,7 +370,11 @@ async function confirmOfferingStatus() {
 </script>
 
 <template>
-  <section aria-labelledby="offerings-title" class="min-w-0 space-y-4">
+  <section
+    ref="sectionRoot"
+    aria-labelledby="offerings-title"
+    class="scroll-mt-24 min-w-0 space-y-4"
+  >
     <template v-if="!selectedId">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <h2 id="offerings-title" class="hk-section text-heading">Офферинги</h2>
@@ -379,35 +391,37 @@ async function confirmOfferingStatus() {
         Курс в архиве: новые офферинги недоступны.
       </HkNote>
 
-      <form
-        class="grid items-end gap-4 md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_auto]"
-        role="search"
-        @submit.prevent
-      >
-        <HkFormField label="Статус офферинга">
-          <HkSelect
-            :model-value="filters.offeringStatus ?? 'all'"
-            :options="statusOptions"
-            @update:model-value="setOfferingStatus"
-          />
-        </HkFormField>
-        <HkFormField label="Семестр">
-          <HkSelect
-            :model-value="filters.offeringTermId ?? 'all'"
-            :options="termFilterOptions"
-            @update:model-value="setOfferingTerm"
-          />
-        </HkFormField>
-        <HkButton
-          type="button"
-          variant="ghost"
-          :disabled="!hasOfferingFilters"
-          @click="resetOfferingFilters"
+      <FilterDisclosure :active-count="activeOfferingFilterCount">
+        <form
+          class="grid items-end gap-4 md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_auto]"
+          role="search"
+          @submit.prevent
         >
-          <template #leading><RotateCcw /></template>
-          Сбросить
-        </HkButton>
-      </form>
+          <HkFormField label="Статус офферинга">
+            <HkSelect
+              :model-value="filters.offeringStatus ?? 'all'"
+              :options="statusOptions"
+              @update:model-value="setOfferingStatus"
+            />
+          </HkFormField>
+          <HkFormField label="Семестр">
+            <HkSelect
+              :model-value="filters.offeringTermId ?? 'all'"
+              :options="termFilterOptions"
+              @update:model-value="setOfferingTerm"
+            />
+          </HkFormField>
+          <HkButton
+            v-if="hasOfferingFilters"
+            type="button"
+            variant="ghost"
+            @click="resetOfferingFilters"
+          >
+            <template #leading><RotateCcw /></template>
+            Сбросить
+          </HkButton>
+        </form>
+      </FilterDisclosure>
 
       <HkNote v-if="calendarError" tone="danger" role="alert">
         <div class="space-y-2">

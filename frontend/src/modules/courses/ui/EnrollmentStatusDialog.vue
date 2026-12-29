@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import type { EnrollmentStatus, EnrollmentView } from '../api/coursesApi'
-import { enrollmentNextStatuses, enrollmentStatusLabels } from '../model/status'
+import { personFullName } from '../model/format'
+import {
+  enrollmentNextStatuses,
+  enrollmentStatusLabels,
+  enrollmentStatusTones,
+} from '../model/status'
+import { HkBadge } from '@/shared/ui/badge'
 import { HkButton } from '@/shared/ui/button'
 import { HkDialog } from '@/shared/ui/dialog'
 import { HkFormField } from '@/shared/ui/form-field'
@@ -72,10 +78,29 @@ function submit(event: SubmitEvent) {
       <HkNote v-if="error" tone="danger" role="alert">
         <span class="hk-caption">{{ error }}</span>
       </HkNote>
-      <HkNote tone="note">
-        Ручная смена статуса закрепит решение за студентом (INCLUDE или EXCLUDE) и защитит его от
-        синхронизации, пока ручное решение не будет очищено.
-      </HkNote>
+      <div
+        v-if="props.enrollment"
+        class="bg-subtle border-line rounded-control flex flex-wrap items-center justify-between gap-3 border px-3 py-2.5"
+      >
+        <div class="min-w-0">
+          <p class="hk-table text-heading font-medium [overflow-wrap:anywhere]">
+            {{ personFullName(props.enrollment.student) }}
+          </p>
+          <p class="hk-caption text-muted-ink">{{ props.enrollment.student.email }}</p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="hk-caption text-muted-ink">Сейчас</span>
+          <HkBadge
+            class="shrink-0 whitespace-nowrap"
+            :label="enrollmentStatusLabels[props.enrollment.status]"
+            :tone="enrollmentStatusTones[props.enrollment.status]"
+          />
+        </div>
+      </div>
+      <p class="hk-caption text-muted-ink border-line border-l-2 pl-3">
+        Ручная смена статуса закрепит ручное решение за студентом и защитит его от синхронизации,
+        пока решение не будет очищено.
+      </p>
       <HkNote v-if="!hasEnabledOption" tone="warning" role="alert">
         Доступных переходов нет: чтобы восстановить зачисление, офферинг должен быть активным.
       </HkNote>

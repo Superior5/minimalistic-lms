@@ -22,33 +22,21 @@ export const courseCoverOptions: readonly CourseCoverOption[] = [
     label: 'Граф связей',
     artwork: 'botanical-atlas',
   },
-  {
-    id: 'cover-code-blocks',
-    label: 'Блоки кода',
-    artwork: 'computation',
-  },
-  {
-    id: 'cover-physics-orbits',
-    label: 'Орбиты физики',
-    artwork: 'architecture',
-  },
-  {
-    id: 'cover-calculus-curves',
-    label: 'Кривые анализа',
-    artwork: 'botanical-atlas',
-  },
-  {
-    id: 'cover-language-notes',
-    label: 'Заметки языка',
-    artwork: 'botanical-atlas',
-  },
 ]
+
+const legacyCoverArtwork: Record<string, ArtworkName> = {
+  'cover-code-blocks': 'computation',
+  'cover-physics-orbits': 'architecture',
+  'cover-calculus-curves': 'botanical-atlas',
+  'cover-language-notes': 'botanical-atlas',
+}
 
 const fallbackArtworks: readonly ArtworkName[] = ['architecture', 'botanical-atlas', 'computation']
 
 export function courseArtworkName(coverId: string | null | undefined): ArtworkName {
   const known = courseCoverOptions.find((option) => option.id === coverId)
   if (known) return known.artwork
+  if (coverId && legacyCoverArtwork[coverId]) return legacyCoverArtwork[coverId]!
   const source = coverId || ''
   let hash = 0
   for (let index = 0; index < source.length; index++)
@@ -57,7 +45,18 @@ export function courseArtworkName(coverId: string | null | undefined): ArtworkNa
 }
 
 export function courseCoverLabel(coverId: string | null | undefined): string {
-  return courseCoverOptions.find((option) => option.id === coverId)?.label ?? ''
+  const known = courseCoverOptions.find((option) => option.id === coverId)
+  if (known) return known.label
+  if (!coverId) return ''
+  const artwork = legacyCoverArtwork[coverId]
+  return courseCoverOptions.find((option) => option.artwork === artwork)?.label ?? ''
+}
+
+export function courseCoverPresetId(coverId: string | null | undefined): string {
+  const known = courseCoverOptions.find((option) => option.id === coverId)
+  if (known) return known.id
+  const artwork = courseArtworkName(coverId)
+  return courseCoverOptions.find((option) => option.artwork === artwork)?.id ?? ''
 }
 
 export interface CourseColorOption {

@@ -61,8 +61,10 @@ without inventing endpoints or duplicating backend rules.
   query, shows read-only cards and hides single-page pagination.
 - `coverId` and `color` are opaque backend strings. The frontend keeps a local catalog
   that maps the Stage 4 demo identifiers to the three existing bundled artwork plates and
-  existing palette tokens, with a deterministic fallback. It adds no new artwork assets;
-  a later collection can extend the mapping without changing API contracts.
+  existing palette tokens, with a deterministic fallback. The course form presents the
+  three plates as visual cover presets and colors as swatches; legacy Stage 4 cover IDs map
+  to the matching preset. It adds no new artwork assets; a later collection can extend the
+  mapping without changing API contracts.
 - All course-module queries use the `['courses']` Vue Query prefix. Mutations invalidate
   that prefix, including subject lookup options, offering detail/diff and student course
   queries. Domain errors map stable backend codes without matching prose.

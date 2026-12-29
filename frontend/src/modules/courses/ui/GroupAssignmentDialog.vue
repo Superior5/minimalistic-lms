@@ -90,10 +90,10 @@ function submit(event: SubmitEvent) {
       <HkNote v-if="error" tone="danger" role="alert">
         <span class="hk-caption">{{ error }}</span>
       </HkNote>
-      <HkNote tone="note">
+      <p class="hk-caption text-muted-ink border-line border-l-2 pl-3">
         На офферинг назначаются группы своей рабочей области в том же учебном году. Активные
         студенты выбранной группы будут автоматически зачислены; ручные исключения сохранятся.
-      </HkNote>
+      </p>
       <HkNote v-if="loadError" tone="danger" role="alert">
         <div class="space-y-2">
           <span class="hk-caption">{{ loadError }}</span>

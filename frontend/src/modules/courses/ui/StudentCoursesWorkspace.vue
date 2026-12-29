@@ -19,6 +19,7 @@ import {
   studentCourseStatuses,
 } from '../model/status'
 import CourseCover from './CourseCover.vue'
+import FilterDisclosure from './FilterDisclosure.vue'
 import StudentCoursesSkeleton from './StudentCoursesSkeleton.vue'
 import HikmaEmptyState from '@/shared/brand/HikmaEmptyState.vue'
 import HikmaOrnament from '@/shared/brand/HikmaOrnament.vue'
@@ -54,6 +55,7 @@ function setStatus(value: string | undefined) {
 }
 
 const hasFilters = computed(() => filters.value.status !== undefined)
+const activeFilterCount = computed(() => (filters.value.status !== undefined ? 1 : 0))
 
 function resetFilters() {
   applyFilters({ status: undefined, page: 1 })
@@ -109,19 +111,21 @@ const statusTone = (status: keyof typeof studentCourseStatusTones) =>
     </header>
     <HikmaOrnament />
 
-    <form class="flex flex-wrap items-end gap-4" role="search" @submit.prevent>
-      <HkFormField label="Статус зачисления" class="min-w-56">
-        <HkSelect
-          :model-value="statusValue"
-          :options="statusOptions"
-          @update:model-value="setStatus"
-        />
-      </HkFormField>
-      <HkButton type="button" variant="ghost" :disabled="!hasFilters" @click="resetFilters">
-        <template #leading><RotateCcw /></template>
-        Сбросить
-      </HkButton>
-    </form>
+    <FilterDisclosure :active-count="activeFilterCount">
+      <form class="flex flex-wrap items-end gap-4" role="search" @submit.prevent>
+        <HkFormField label="Статус зачисления" class="min-w-56">
+          <HkSelect
+            :model-value="statusValue"
+            :options="statusOptions"
+            @update:model-value="setStatus"
+          />
+        </HkFormField>
+        <HkButton v-if="hasFilters" type="button" variant="ghost" @click="resetFilters">
+          <template #leading><RotateCcw /></template>
+          Сбросить
+        </HkButton>
+      </form>
+    </FilterDisclosure>
 
     <HkLoadingRegion :pending="listLoading">
       <template #loading><StudentCoursesSkeleton /></template>
@@ -147,9 +151,9 @@ const statusTone = (status: keyof typeof studentCourseStatusTones) =>
             <article
               v-for="item in courses"
               :key="item.enrollmentId"
-              class="student-course bg-surface border-line rounded-panel grid gap-5 border p-5 sm:grid-cols-[11rem_minmax(0,1fr)]"
+              class="student-course bg-surface border-line rounded-panel grid gap-4 border p-4 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-5 sm:p-5"
             >
-              <div class="min-w-0">
+              <div class="mx-auto w-full max-w-56 min-w-0 sm:mx-0 sm:max-w-none">
                 <CourseCover
                   :cover-id="item.course.coverId"
                   :color="item.course.color"
@@ -157,26 +161,45 @@ const statusTone = (status: keyof typeof studentCourseStatusTones) =>
                 />
               </div>
               <div class="min-w-0 space-y-3">
-                <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
                   <h2 class="hk-section text-heading min-w-0 [overflow-wrap:anywhere]">
                     {{ item.course.title }}
                   </h2>
-                  <HkBadge :label="statusLabel(item.status)" :tone="statusTone(item.status)" />
+                  <HkBadge
+                    class="shrink-0 whitespace-nowrap"
+                    :label="statusLabel(item.status)"
+                    :tone="statusTone(item.status)"
+                  />
                 </div>
-                <p class="hk-caption text-muted-ink">
-                  {{ item.subject.name
-                  }}<template v-if="item.subject.code"> · {{ item.subject.code }}</template>
+                <p
+                  v-if="item.subject.name !== item.course.title || item.subject.code"
+                  class="hk-caption text-muted-ink"
+                >
+                  <template v-if="item.subject.name !== item.course.title">
+                    {{ item.subject.name
+                    }}<template v-if="item.subject.code"
+                      ><span aria-hidden="true"> · </span></template
+                    >
+                  </template>
+                  <span v-if="item.subject.code" class="font-mono whitespace-nowrap">{{
+                    item.subject.code
+                  }}</span>
                 </p>
                 <p class="hk-body text-heading">
                   {{ item.offeringTitle || item.course.title
-                  }}<template v-if="item.offeringCode"> · {{ item.offeringCode }}</template>
+                  }}<template v-if="item.offeringCode"
+                    ><span aria-hidden="true"> · </span
+                    ><span class="font-mono text-muted-ink whitespace-nowrap">{{
+                      item.offeringCode
+                    }}</span></template
+                  >
                 </p>
-                <p class="hk-caption text-muted-ink">
+                <p class="hk-caption text-muted-ink tabular-nums">
                   Семестр {{ item.academicTerm.number }} · {{ item.academicTerm.name }} ·
                   {{ formatDate(item.academicTerm.startDate) }} —
                   {{ formatDate(item.academicTerm.endDate) }}
                 </p>
-                <dl class="hk-caption text-muted-ink flex flex-wrap gap-x-5 gap-y-1">
+                <dl class="hk-caption text-muted-ink flex flex-wrap gap-x-5 gap-y-1 tabular-nums">
                   <div v-if="item.academicHours !== null" class="flex gap-1">
                     <dt>Часов:</dt>
                     <dd>{{ item.academicHours }}</dd>
@@ -190,11 +213,12 @@ const statusTone = (status: keyof typeof studentCourseStatusTones) =>
                   <HkBadge
                     v-for="type in item.assessmentTypes"
                     :key="type"
+                    class="shrink-0 whitespace-nowrap"
                     :label="assessmentTypeLabel(type)"
                     tone="neutral"
                   />
                 </div>
-                <p class="hk-caption text-muted-ink">
+                <p class="hk-caption text-muted-ink tabular-nums">
                   Статус зачисления изменён {{ formatDateTime(item.statusChangedAt) }}
                 </p>
               </div>

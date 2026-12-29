@@ -2,7 +2,7 @@
 import { ArrowLeft, Archive, Check, Pencil, Play, RotateCcw } from 'lucide-vue-next'
 import { computed } from 'vue'
 import type { CourseView, OfferingView } from '../api/coursesApi'
-import { formatCredits, formatDateTime } from '../model/format'
+import { formatCredits, formatDate, formatDateTime } from '../model/format'
 import { offeringActions, type OfferingActionId } from '../model/offeringActions'
 import { assessmentTypeLabels, offeringStatusLabels, offeringStatusTones } from '../model/status'
 import { HkBadge } from '@/shared/ui/badge'
@@ -51,17 +51,22 @@ function trigger(id: 'edit' | 'activate' | 'complete' | 'archive' | 'reopen') {
       <template #leading><ArrowLeft /></template>
       К офферингам
     </HkButton>
-    <article class="bg-surface border-line rounded-panel space-y-5 border p-5">
+    <article class="bg-surface border-line rounded-panel space-y-4 border p-4 sm:p-5">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="min-w-0">
           <h2 class="hk-section text-heading [overflow-wrap:anywhere]">
             {{ offering.title || 'Офферинг курса' }}
           </h2>
           <p class="hk-caption text-muted-ink mt-1">
-            {{ course.title }}<template v-if="offering.code"> · {{ offering.code }}</template>
+            {{ course.title
+            }}<template v-if="offering.code"
+              ><span aria-hidden="true"> · </span
+              ><span class="font-mono whitespace-nowrap">{{ offering.code }}</span></template
+            >
           </p>
         </div>
         <HkBadge
+          class="shrink-0 whitespace-nowrap"
           :label="offeringStatusLabels[offering.status]"
           :tone="offeringStatusTones[offering.status]"
         />
@@ -73,8 +78,9 @@ function trigger(id: 'edit' | 'activate' | 'complete' | 'archive' | 'reopen') {
           <dd class="hk-body mt-1">
             Семестр {{ offering.academicTerm.number }} · {{ offering.academicTerm.name }}
           </dd>
-          <dd class="hk-caption text-muted-ink mt-1">
-            {{ offering.academicTerm.startDate }} — {{ offering.academicTerm.endDate }}
+          <dd class="hk-caption text-muted-ink mt-1 tabular-nums">
+            {{ formatDate(offering.academicTerm.startDate) }} —
+            {{ formatDate(offering.academicTerm.endDate) }}
           </dd>
         </div>
         <div>
@@ -102,6 +108,7 @@ function trigger(id: 'edit' | 'activate' | 'complete' | 'archive' | 'reopen') {
           <HkBadge
             v-for="type in offering.assessmentTypes"
             :key="type"
+            class="shrink-0 whitespace-nowrap"
             :label="assessmentTypeLabels[type]"
             tone="neutral"
           />
@@ -121,7 +128,9 @@ function trigger(id: 'edit' | 'activate' | 'complete' | 'archive' | 'reopen') {
         }}
       </HkNote>
 
-      <p class="hk-caption text-muted-ink">Обновлён {{ formatDateTime(offering.updatedAt) }}</p>
+      <p class="hk-caption text-muted-ink tabular-nums">
+        Обновлён {{ formatDateTime(offering.updatedAt) }}
+      </p>
 
       <div class="flex flex-wrap gap-2">
         <HkButton

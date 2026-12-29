@@ -1,6 +1,6 @@
 # Current State
 
-Last updated: 2026-12-22
+Last updated: 2026-12-29
 
 ## Implemented
 
@@ -69,14 +69,9 @@ Last updated: 2026-12-22
 ## Remaining work
 
 - Email verification, student consent and independent registration are outside Stage 3. Enrollment attempts may reveal availability. The 60-attempt per minute quota is per actor and process.
-- Learning content (sections, materials, versioned publications), assignments, submissions, reviews, grades, gradebook, files and dashboard remain future stages; only ADR-014 records the material boundary.
+- Learning content (modules, sections, lessons, materials, versioned publications), assignments, submissions, reviews, grades, gradebook, files and dashboard remain future stages; only ADR-014 records the material boundary.
 - Access JWT is implemented; refresh tokens, password recovery, 2FA, and external identity providers are not.
 - Rollover previews load the open roster. A shared table lock delays calendar writes during execution. After a conflict refresh the preview.
-
-## Not implemented yet
-
-- Subjects, courses, modules, lessons, assignments, submissions, and reviews.
-- File storage, journal, and dashboard.
 
 ## Known limitations
 
@@ -87,4 +82,4 @@ Last updated: 2026-12-22
 
 ## Current development stage
 
-Stages 0, 1, 1.1, 2, 2.1, 3, 3.1 and 4 are implemented. Next backend work is learning content/materials and later learning lifecycle stages; section/material tables remain deferred per ADR-014.
+Stages 0, 1, 1.1, 2, 2.1, 3, 3.1 and 4 are implemented. The [frontend](frontend/CURRENT_STATE.md) implements Stage 4 course workflows through F7. The next shared milestone is learning content (frontend F8). [ADR-014](decisions/ADR-014-versioned-course-materials.md) defines immutable revisions and offering-specific publications. The database schema and API for learning content are still pending.

@@ -64,6 +64,16 @@ pagination. All course queries use the `['courses']` prefix. Cover and color ide
 from the Stage 4 demo map to the three existing bundled artwork plates and palette
 tokens; no new artwork assets were added.
 
+The F7 visual refinement keeps list-page editorial headers while opening course and
+offering details directly with compact context: selecting an offering collapses the
+course card into a slim strip, dates use Russian formatting and codes use the monospace
+face. Course rows include a compact cover marker. Cover/color selection uses three visual
+cover presets and color swatches instead of detached selects; legacy Stage 4 cover IDs map
+to the matching artwork preset. Filter toolbars collapse under a disclosure on narrow
+screens and hide reset until a filter is active. Sync separates actionable changes from
+collapsed unchanged rows and localizes sync reasons; the status dialog shows the student
+and current status, and helper copy avoids internal enum names.
+
 ## F6–F6.2 usability updates
 
 The group list, each year in group details and each student history record link to the
@@ -194,6 +204,16 @@ application build. The login route shares the three approved SVGs with the catal
 
 ## Last local verification
 
+- F7 visual refinement on macOS arm64 with Node 24.24.0 and npm 11.21.3: `npm run check`
+  passed format, lint, `api:check`, type check, 46 Vitest files / 179 tests and the Vite
+  build. `npm run test:e2e` passed 73 browser tests, including the visual cover/color
+  radio picker and the existing F7 workflow scenarios. `npm run build-storybook`,
+  `npm run test:foundations` (9 tests) and `npm run test:components` (36 tests) passed.
+  Static visual inspection covered 1440×900, 1366×768 and 390×844 in Paper and Night with
+  motion disabled, including course selected/offering detail, all three offering panels,
+  course/offering/status/manual-enrollment dialogs, admin subjects, student courses and
+  mobile filter disclosures; no horizontal overflow occurred. No visual baselines were
+  created.
 - F7 on macOS arm64 with Node 24.24.0, npm 11.21.3 and Playwright Chromium 1.66:
   `npm run check` passed format, lint, `api:check`, type check, 45 Vitest files / 178 tests
   and the Vite build. `npm run test:e2e` passed 73 browser tests, including 8 new
