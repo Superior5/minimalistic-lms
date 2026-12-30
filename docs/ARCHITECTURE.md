@@ -22,7 +22,7 @@ A global AcademicYear contains AcademicTerms. Each Group belongs to one teacher.
 
 Group operations require object ownership in addition to role checks. A nested ID is valid only under its actual parent. JwtAuthGuard enforces mustChangePassword after authentication. The database tokenVersion invalidates issued JWTs. Swagger/OpenAPI is the detailed contract for public response shapes and access requirements.
 
-Stage 4 separates reusable teacher-owned `Course` from term-bound `CourseOffering`. `CourseOfferingGroup` references `GroupAcademicYear`, while `CourseEnrollment` is unique per offering/student and keeps immutable status history plus manual decisions. Group assignment enrolls active members transactionally; later changes use on-demand diff and explicitly confirmed sync. `AcademicTerm` has explicit close/reopen audit state, and closed years block every child term. See [the Stage 4 specification](modules/subjects-courses.md), [ADR-013](decisions/ADR-013-subjects-courses-and-offerings.md) and [ADR-014](decisions/ADR-014-versioned-course-materials.md). Published material revisions remain immutable; section tables are deferred.
+Stage 4 separates reusable teacher-owned `Course` from term-bound `CourseOffering`. `CourseOfferingGroup` references `GroupAcademicYear`, while `CourseEnrollment` is unique per offering/student and keeps immutable status history plus manual decisions. Group assignment enrolls active members transactionally; later changes use on-demand diff and explicitly confirmed sync. `AcademicTerm` has explicit close/reopen audit state, and closed years block every child term. See [the Stage 4 specification](modules/subjects-courses.md), [ADR-013](decisions/ADR-013-subjects-courses-and-offerings.md) and [ADR-014](decisions/ADR-014-versioned-course-materials.md). Stage 5 adds section revisions and publication events.
 
 ## Module boundaries
 
@@ -47,3 +47,73 @@ StudentsService handles directories and administration. StudentRegistrationServi
 Nest configures CORS before route registration via backend/src/common/cors.ts. Each environment has one policy owner. If an external proxy owns CORS, disable app-level CORS there. An allowed browser origin still needs the same JWT, roles and object permissions. See [browser integration](API.md#browser-integration-and-contract-ownership).
 
 Runtime Swagger and the offline exporter share createOpenApiDocument, including enrollment schema adjustments. The exporter compiles the application module with a disconnected TypeORM DataSource and disposable bootstrap values. It validates a copy with external resolution disabled and preserves references in the published file. Sorting object keys recursively preserves array order. The snapshot uses UTF-8, two-space indentation, LF and one final newline. The backend owns the snapshot and checks it against both offline generation and the HTTP representation.
+
+## Draft course outline
+
+CoursesModule registers the [content controller and services](../backend/src/content/).
+CourseAccessPolicy scopes every authoring operation. Writers lock the parent
+course before reading the latest section revision. An append uses the latest
+state under lock. Edits and restores also compare the supplied base revision.
+Lesson authoring accepts v1 and [v2](modules/lesson-document-v2.md).
+The lesson PATCH parser bounds request size and JSON depth before DTO
+transformation. The v2 validator and Swagger share structural schemas.
+Application checks enforce unique IDs, typed references and limits across
+the tree. Media access checks and annotation anchors use the same traversal.
+
+Each changed document creates an immutable lesson version in the same transaction
+as its referencing section revision. Outlines omit document IDs and bodies.
+
+PublicationService locks the course, selected offerings in UUID order and
+their calendar periods using the existing open-period guard. Each offering
+gets a separate append-only publication referencing a saved revision.
+The greatest publication sequence for an offering and section identifies
+its current snapshot. Restoring copies references into a new draft and
+never modifies publication history.
+
+## Student delivery and progress
+
+DeliveryService scopes all requests to the authenticated student's enrollment.
+Reads use one repeatable-read snapshot. The latest publication per section
+at the access cutoff supplies both lesson order and selection. Hidden lessons
+are filtered before computing prerequisites or percentages. Body lookup only
+occurs after authorization and uses both the stable lesson ID and version ID.
+An enrollment or offering completion fixes the archive cutoff at the earlier
+event. Later opening dates stay locked. Archive limits are checked against
+the current time. Calendar dates alone never transition delivery state.
+
+Completion takes shared course and offering locks, checks the open period
+and locks the enrollment for update. It rechecks access and publication
+identity, records the first completion and returns updated progress in one
+transaction. The shared locks allow different students to progress concurrently.
+Enrollment status changes remain explicit Stage 4 operations.
+
+## Material storage and access
+
+FileStore streams request bytes into an exclusively created private file named
+by a random UUID. FilesService commits version metadata after the upload and
+serializes concurrent replacements on the logical file. This keeps database
+transactions short. Failed uploads or rejected metadata writes remove the
+new bytes. A process crash between storage and commit can leave an orphan.
+There is no automatic garbage collection.
+
+Course links grant authoring access. Lesson documents pin only versions
+already linked to the course. Students download through a checked lesson
+or a separately published offering resource. Both use DeliveryService to
+check ownership of the enrollment and compute the archive cutoff. Range
+requests follow the same checks. A private file name or version UUID on its
+own never authorizes a read. No static route serves the storage directory.
+
+## Personal annotations and conversations
+
+AnnotationsService uses DeliveryService for student ownership, release,
+progress locks and archive cutoffs. Personal writes lock the course, offering
+and enrollment while permitting eligible archive readers to maintain notes.
+Conversation writes additionally require active study and an open calendar.
+Teacher inbox access requires the owning TEACHER, including for multi-role
+users. Personal marks have no teacher endpoint. Thread visibility is applied
+before pagination, counting and lookup of individual replies.
+
+A referenced publication must belong to the same offering and section and be
+within the access window. Superseded snapshots require a mark or visible thread.
+Historical reads and file downloads also check that the stable lesson is still
+accessible. Republishing never rewrites an annotation or moves a selection.

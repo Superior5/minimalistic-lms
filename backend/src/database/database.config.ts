@@ -1,4 +1,24 @@
 import {
+  PersonalMark,
+  LessonThread,
+  ThreadReply,
+} from '../content/annotations/annotations.entity';
+import {
+  LibraryFile,
+  FileVersion,
+  CourseResource,
+  ResourcePublication,
+} from '../content/files/files.entity';
+import {
+  CourseSection,
+  CourseSectionRevision,
+  CourseLesson,
+  LessonDocumentVersion,
+  SectionPublication,
+  CourseNavigationVersion,
+  LessonCompletion,
+} from '../content/content.entity';
+import {
   AcademicTermStatusEvent,
   AcademicYear,
   AcademicTerm,
@@ -56,6 +76,20 @@ export function getDatabaseOptions(): DataSourceOptions {
       AcademicTermStatusEvent,
       Subject,
       Course,
+      CourseSection,
+      CourseSectionRevision,
+      CourseLesson,
+      LessonDocumentVersion,
+      SectionPublication,
+      CourseNavigationVersion,
+      LessonCompletion,
+      PersonalMark,
+      LessonThread,
+      ThreadReply,
+      LibraryFile,
+      FileVersion,
+      CourseResource,
+      ResourcePublication,
       CourseOffering,
       CourseOfferingGroup,
       CourseEnrollment,

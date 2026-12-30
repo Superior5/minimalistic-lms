@@ -23,8 +23,8 @@ Stage 4 adds:
 
 Out of scope: lessons, sections, materials, assignments, submissions, reviews, grades,
 gradebook, dashboard, refresh tokens, password recovery and bulk rollover reassignment.
-The future material boundary is recorded in ADR-014 only; no section/revision tables are
-created in Stage 4.
+ADR-014 defines the publication boundary. [Stage 5](learning-content.md) adds
+section revisions and publication records separately from Stage 4.
 
 ## Existing-module changes
 

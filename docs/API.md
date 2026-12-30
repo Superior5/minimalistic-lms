@@ -121,6 +121,230 @@ On a rollover conflict refresh the preview. Conflicts may include membershipId a
 
 Use the [backend-owned OpenAPI snapshot](api/openapi.json) from the same revision. The base URL is `http://127.0.0.1:3100` locally and planned as `https://api.its-403.ru` in production. Business paths start at the root. Only documentation uses /api/docs and /api/docs-json. Frontend owns type generation, type checks, the HTTP client and query integration. The [backend instructions](../backend/README.md#openapi-snapshot) cover export and verification.
 
-The agreed development origin is `http://127.0.0.1:5174`. Production uses `https://lms.its-403.ru` subject to a separate proxy check. Nest accepts exact origins from CORS_ALLOWED_ORIGINS. The allowlist covers GET, POST, PATCH, DELETE and OPTIONS with Authorization and Content-Type. Successful preflights return 204 with a 600-second lifetime. Browser requests use explicit Bearer tokens without cookies. A disallowed origin receives no Access-Control-Allow-Origin permission. A preflight status alone does not establish access.
+The agreed development origin is `http://127.0.0.1:5174`. Production uses `https://lms.its-403.ru` subject to a separate proxy check. Nest accepts exact origins from CORS_ALLOWED_ORIGINS. The allowlist covers GET, POST, PATCH, DELETE and OPTIONS with Authorization, Content-Type and Range. The browser may read Accept-Ranges, Content-Range and Content-Disposition. Successful preflights return 204 with a 600-second lifetime. Browser requests use explicit Bearer tokens without cookies. A disallowed origin receives no Access-Control-Allow-Origin permission. A preflight status alone does not establish access.
 
 On 401, discard a revoked token. On 403, handle PASSWORD_CHANGE_REQUIRED separately from insufficient permissions. Follow [the forced-change flow](modules/auth.md) and log in again. ApiError.code stays optional and open-ended. Validation messages may be arrays. Both registration operations describe their 429 bodies and REGISTRATION_RATE_LIMIT. GroupView.currentAcademicYear and Candidate.student retain nullable allOf references; frontend F2 verifies the generated types allow null in `frontend/src/shared/api/contract.test.ts`.
+
+## Draft course outline
+
+ADMIN and the owning TEACHER can read the working outline. Archived courses
+are read-only (409 COURSE_ARCHIVED). Foreign courses and sections outside
+the specified course return 404. These operations never publish content.
+
+- GET `/courses/{courseId}/sections` returns the ordered section outlines with
+  id, revisionId, title, description and lessons (id and title).
+- POST `/courses/{courseId}/sections` appends a section with a required title
+  (1–255 characters) and optional description (up to 5000 characters).
+- POST `/courses/{courseId}/sections/{sectionId}/lessons` appends a lesson
+  title (1–255 characters). Both POST operations return the resulting section
+  outline with HTTP 201.
+
+### Editing and publishing
+
+Paths below are relative to `/courses/{courseId}/sections/{sectionId}`.
+Editing, removing and restoring require `expectedRevisionId` from the last
+outline or draft lesson. A stale base returns 409 SECTION_REVISION_CONFLICT.
+Reload and reconcile before retrying. Unchanged PATCH requests with a current
+base reuse the same revision. Mutations of the draft return SectionOutline.
+
+- PATCH the section with optional title, description (null clears) and
+  lessonOrder (a complete permutation of current lesson IDs).
+- GET `/lessons/{lessonId}` reads the draft title, ID, revisionId and document.
+  PATCH the same path with title and/or a complete document to save.
+  The document contains numeric `schemaVersion` and ordered `blocks`.
+  Preserve element IDs across edits. Version 1 retains the original flat
+  blocks. [Version 2](modules/lesson-document-v2.md) supports rich text,
+  nested blocks and multi-file code. Draft, preview, publication and
+  historical reads preserve the saved version. The complete lesson PATCH
+  JSON body is limited to 2 MiB (413 `LESSON_BODY_TOO_LARGE`).
+  See the [example document](api/lesson-v2.example.json).
+- POST `/lessons/{lessonId}/remove` removes only the draft reference.
+- POST `/publications` with revisionId and 1–100 distinct offeringIds
+  publishes that saved section atomically. Archived courses or offerings
+  and closed terms or years return 409. This records the version for each
+  offering. See [lesson delivery](#lesson-delivery) for release selection.
+- GET `/publications` returns events newest first with offeringId, publishedAt,
+  publisherId, authorId and section outline. Autosaves are excluded.
+- GET `/revisions/{revisionId}/lessons/{lessonId}` previews a published lesson.
+  POST `/revisions/{revisionId}/restore` with expectedRevisionId and
+  confirm set to true creates a fresh draft from a published snapshot.
+  Unpublished versions return 404 on both paths.
+
+## Lesson delivery
+
+ADMIN and the owning TEACHER manage these settings. Both PATCH operations
+accept the full settings object and return the resulting values.
+
+- GET or PATCH `/courses/{courseId}/navigation` with `sequential` (default
+  true) and `numbering` (default false). Live offerings use the current course
+  settings. Archived readers keep the settings at completion.
+- GET or PATCH `/courses/{courseId}/offerings/{offeringId}/archive-access`
+  with `archiveEndsWithOffering` (default false) and `archiveUntil` (default
+  null, otherwise an exclusive timestamp with UTC offset). Either restriction
+  can end archive access. Active study is unaffected. Archived courses and
+  offerings and closed periods reject edits.
+- POST the section publication as above with an optional `releases` array.
+  Include each selected lesson once. Omission releases **all lessons immediately**,
+  including on republication. An empty array withdraws the section. Each call
+  replaces the entire selection for its targets. Use separate calls for
+  different offering schedules. The pinned revision determines order.
+
+Example publication with two visible titles and one scheduled lesson
+
+```json
+{
+  "revisionId": "e75bb90c-47dd-4431-8594-12c929231b83",
+  "offeringIds": ["1624cd37-0d05-45bb-a255-a399cd4ddbbb"],
+  "releases": [
+    { "lessonId": "f83dd38a-2efc-42b3-9881-eb00d9a95e6d" },
+    { "lessonId": "29ad7345-d2fb-4b6e-865b-34e403919ff6", "opensAt": "2027-01-15T10:00:00+03:00" }
+  ]
+}
+```
+
+STUDENT uses enrollmentId from GET `/student/courses`. Paths below are
+relative to `/student/enrollments/{enrollmentId}`. Responses are private
+and marked no-store. Foreign enrollments, drafts, withdrawn or transferred
+students, expired archives and hidden lessons return 404.
+
+- GET `/outline` returns readOnly, navigation settings, sections and progress.
+  Only selected lessons count, including locked ones. Each title has completed,
+  locked, requiresLessonId and opensAt. Sequential access requires both the
+  previous published lesson and the date. Free navigation checks the date alone.
+  Percentages round down and are null for zero totals. Assignment totals
+  remain zero pending the assignment module.
+- GET `/lessons/{lessonId}` returns the pinned document and publicationId.
+  Reading has no effect on completion. Locked reads and completions return
+  403 LESSON_LOCKED.
+- POST `/lessons/{lessonId}/complete` with publicationId from the lesson
+  and action `CONTINUE_FROM_END` returns the refreshed outline (201).
+  Only the footer sends this action. The server cannot observe scrolling.
+  Repeating the action counts once. A changed publication returns 409
+  PUBLICATION_CHANGED for a still-accessible lesson. Reload before retrying.
+  Archive mode and closed periods reject progress writes with 409.
+
+## Material files
+
+Every route requires the bearer token. A FileView's `id` identifies an immutable
+version. Its `fileId` groups all versions of a teacher's logical file. No
+filesystem paths or direct public URLs appear in the API.
+
+### Private teacher library
+
+- TEACHER sends raw bytes with Content-Type `application/octet-stream` to
+  POST `/teacher/files?name=example.pdf` or
+  POST `/teacher/files/{fileId}/versions?name=example.pdf` to append a version.
+  URL-encode the original filename. Do not send a multipart envelope.
+  Success returns 201 and a FileView. Invalid names, unsupported formats,
+  empty or mismatched content return 400, excessive size 413 and incorrect
+  content type or encoding 415. See [storage settings](../backend/README.md#private-material-storage).
+- GET `/teacher/files` lists the caller's versions with page and limit.
+  GET `/teacher/files/versions/{versionId}` downloads an owned version.
+  ADMIN alone has no personal library access.
+
+### Course and offering libraries
+
+- POST `/courses/{courseId}/library` with `versionId` links the teacher's own
+  version to a managed course. Repeating the link returns the same version.
+  Linking adds no student access. To reuse a version, link it to each course.
+- ADMIN or the owning TEACHER can GET `/courses/{courseId}/library` with
+  page and limit or GET `/courses/{courseId}/library/{versionId}` for bytes.
+- Lesson blocks of type `image`, `audio`, `video`, `pdf` or `file` require
+  `fileVersionId` from the course library, including images inside galleries.
+  V1 requires `text` (possibly empty). V2 accepts an optional `caption`.
+  Only `file` accepts every category. An `embed` requires an HTTPS `url`
+  without credentials. The backend stores the reference without fetching it.
+  The lesson response includes a deduplicated `files` array. Use each
+  block's version ID to find its metadata. Edits and publication still use
+  the draft and revision workflow above.
+- GET `/courses/{courseId}/offerings/{offeringId}/library` lists published
+  standalone resources. POST to the same route with `versionId` and boolean
+  `visible` appends a publication or withdrawal event. This grants or removes
+  a separate access path independent of lesson locks. Closed periods and
+  archived offerings or courses reject writes.
+
+### Student files and byte ranges
+
+- GET `/student/enrollments/{enrollmentId}/library` lists accessible standalone
+  versions. Append `/{versionId}` to download one.
+- GET `/student/enrollments/{enrollmentId}/lessons/{lessonId}/files/{versionId}`
+  checks the accessible lesson snapshot. A locked lesson returns 403.
+  A hidden lesson, missing version or restricted enrollment returns 404.
+  The same archive cutoff applies to lesson and standalone publications.
+- Downloads default to attachment. Add `?disposition=inline` for PDF, images,
+  audio and video. Send a single Range header such as `bytes=0-4095`,
+  `bytes=4096-` or `bytes=-1024`. Expect 200 for a complete file, 206 with
+  Content-Range for a valid range and 416 for unsupported or invalid ranges.
+  Each request checks access again. Use authenticated fetches in F8 and keep
+  bearer tokens out of URLs. External playback depends on the provider.
+
+## Lesson annotations
+
+All endpoints require a bearer token. Responses are private and marked
+no-store. Student paths below are relative to `/student/enrollments/{enrollmentId}`.
+Use the lessonId, publicationId and blockId from the currently accessible
+lesson. Anchors are immutable. Omit both offsets to target a whole block,
+including lesson media. For a selection, send a nonempty half-open range
+`[start, end)` in UTF-16 code units within one text or code element.
+V2 accepts nested element IDs in `blockId`, including table cells, list
+items, individual code files and diff lines. Concatenate inline text runs
+without separators, counting each inline formula or footnote marker as
+one U+FFFC. Ranges cannot split surrogate pairs, exceed the text or target
+media. Containers and standalone formulas accept whole-element anchors only.
+A stale publication on creation returns 409 PUBLICATION_CHANGED.
+
+### Personal marks
+
+- GET `/marks` lists the caller's accessible bookmarks, newest first. Supports
+  page, limit and optional lessonId. Hidden and locked lessons are excluded.
+- POST `/marks` creates a bookmark. A note is optional. Only selections can
+  be highlighted. Supported colors are YELLOW, GREEN, BLUE, PINK and PURPLE.
+- PATCH `/marks/{markId}` changes note and/or color. Use null to clear a value.
+  DELETE the same path to remove the bookmark, including its note and highlight.
+  These operations remain available in accessible archives.
+
+Example selection with a private note
+
+```json
+{
+  "lessonId": "f83dd38a-2efc-42b3-9881-eb00d9a95e6d",
+  "publicationId": "d760143a-686a-4feb-aef3-2097e9bc5a8b",
+  "blockId": "237a5e87-401c-4c64-94da-a3e4253f458a",
+  "start": 0,
+  "end": 5,
+  "color": "GREEN",
+  "note": "Review this example."
+}
+```
+
+### Conversations
+
+- POST `/threads` with the same anchor fields, kind (QUESTION or DISCUSSION)
+  and text. A QUESTION is private to the asking student and course owner.
+  A DISCUSSION is shared with eligible readers in this offering.
+- GET `/threads` returns discussionsEnabled and a page of visible threads,
+  newest first. Filter by lessonId. GET `/threads/{threadId}/replies` returns
+  replies oldest first. POST to the replies path with text to respond.
+  Notes, topics and replies accept 1–5000 characters after trimming.
+- The owning TEACHER uses the same thread list and reply paths below
+  `/courses/{courseId}/offerings/{offeringId}`. ADMIN alone and other
+  teachers have no access to this inbox. Use sectionId, revisionId and
+  lessonId for the existing author preview.
+- The owner can GET or PATCH `/discussion-settings` below the same offering
+  path with boolean discussionsEnabled (default true). False blocks new public
+  topics and replies with 409 DISCUSSIONS_DISABLED. History, questions and
+  personal marks remain available. Archived study freezes conversation writes.
+  The owner can answer a private question only while the enrollment is active.
+
+### Reopening an annotation
+
+GET `/lessons/{lessonId}/versions/{publicationId}` returns the referenced
+lesson with its original document and files. Append `/files/{versionId}` for
+a download with the usual range and disposition options. Old snapshots
+are read-only. The server checks current access to the lesson and requires
+a personal mark or visible thread for a superseded publication. A direct UUID
+does not bypass these checks. On revision changes previous discussions stay
+available to their authors and participants. Other students discover only
+the discussions of the accessible revision. A student archive uses its
+completion cutoff for topics and replies. Restricted material returns 404
+or 403 LESSON_LOCKED.

@@ -79,4 +79,89 @@ Stage 4 is documented in [subjects and courses](modules/subjects-courses.md) and
 - `course_enrollments` unique by `(course_offering_id, student_id)`;
 - append-only `course_enrollment_status_events` and `course_enrollment_manual_decisions`.
 
-`Course` is reusable and has no direct term reference; `CourseOffering` references `AcademicTerm`; `CourseOfferingGroup` references `GroupAcademicYear`. All new foreign keys use `ON DELETE RESTRICT`, and PostgreSQL enum types/check constraints enforce statuses, archive metadata, hours/credits and group-link intervals. Section/revision material tables remain deferred to the learning-content stage (ADR-014).
+`Course` is reusable and has no direct term reference; `CourseOffering` references `AcademicTerm`; `CourseOfferingGroup` references `GroupAcademicYear`. All new foreign keys use `ON DELETE RESTRICT`, and PostgreSQL enum types/check constraints enforce statuses, archive metadata, hours/credits and group-link intervals.
+
+## Draft course outline
+
+Migration `1797379500000-CourseOutline` adds `course_sections` with unique
+positions per course and `course_section_revisions` with unique revision
+numbers per section. A revision records author, title, optional description
+and ordered JSONB lesson references (UUID and title). The latest revision
+is the draft.
+Reverting drops both tables and their outline history.
+
+Migration `1797379600000-LessonDocuments` backfills `course_lessons` from
+distinct lesson UUIDs across all snapshots, including removed lessons.
+`lesson_document_versions` stores immutable JSONB documents by lesson.
+The embedded `schemaVersion` selects v1 or v2. Both share the same column.
+Saving v2 leaves existing revisions unchanged and requires no data migration.
+Each lesson entry can pin a documentId. Its absence means an empty v1
+document, including for all pre-migration snapshots. The service validates
+the version against the lesson ID when reading. JSONB references have no
+database foreign key, so versions must never be purged independently.
+
+`section_publications` links offering, revision and publisher via RESTRICT
+foreign keys. The section follows from the revision. The application
+validates that both parents belong to the same course. A database sequence
+orders events even when timestamps tie. Rollback refuses to drop stored
+versions or publications. With both tables empty it drops the three new
+tables and preserves the earlier outline snapshots for reapplication.
+
+## Lesson delivery
+
+Migration `1797379700000-LessonDelivery` adds delivery start and end times
+and archive restrictions to course_offerings. First activation records the
+start. Completion records the end, reopening clears the end and archiving
+preserves it. For existing ACTIVE and COMPLETED offerings the migration
+approximates start with created_at and completion with updated_at.
+Old ARCHIVED rows lack evidence distinguishing completed offerings from
+archived drafts. They remain unavailable to students pending verified
+historical dates. Demo data uses the synthetic term boundaries.
+
+- section_publications.releases is a JSONB selection with optional opening
+  instants. SQL NULL releases the whole revision and [] withdraws it.
+- course_navigation_versions records course settings in sequence order.
+  The initial settings are sequential access and numbering disabled.
+- lesson_completions is unique by enrollment and stable lesson UUID. Each
+  row references the publication used for the first completion. Republishing
+  and temporary exclusion from the outline preserve this record.
+
+Rollback refuses to drop progress, navigation history, explicit release
+selections or configured archive restrictions. Otherwise it removes the new
+tables, indexes and columns, including delivery transition timestamps.
+
+## Versioned files and libraries
+
+Migration `1797379800000-MaterialFiles` adds four tables with RESTRICT
+references, UUID keys and TIMESTAMPTZ timestamps.
+
+- library_files belongs to a teacher account.
+- file_versions has a unique version number per logical file. Its UUID
+  identifies the bytes in private storage. Metadata includes original name,
+  category, media type and positive bigint size for 2 GiB files.
+- course_resources links one course and one exact version uniquely. JSONB
+  lesson references are validated against these persistent links on save.
+- resource_publications records offering, resource, publisher and visibility.
+  For each resource the latest event by sequence at the reader's cutoff wins.
+
+Rollback refuses to drop the schema while a library file exists. Back up
+the storage directory with the database, including old versions needed for
+published revisions and archive access.
+
+## Lesson annotations
+
+Migration `1797379900000-LessonAnnotations` adds discussions_enabled to
+course_offerings (default true) and creates three tables with UUID identifiers,
+TIMESTAMPTZ timestamps and RESTRICT foreign keys.
+
+- personal_marks stores an optional note and mark_color for a bookmark.
+- lesson_threads records QUESTION or DISCUSSION and the opening message.
+- thread_replies stores the parent thread, author and reply text.
+
+Marks and threads reference enrollment, lesson and section publication.
+The publication pins the section revision. Each row records a block UUID
+(which can identify a nested element in v2)
+and either two ordered, nonnegative offsets or two nulls. The service validates
+the block and UTF-16 boundaries against the pinned JSONB document. Indexes
+cover enrollment, publication and reply ordering. Rollback refuses to discard
+marks, threads or a disabled discussion setting.

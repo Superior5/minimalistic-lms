@@ -16,5 +16,8 @@ administration and period filters for students.
 
 - Learning — F8 Learning Content, F8.1 Reading Experience, F9 Assignments, F10 Submissions, F11 Reviews & Grades, F12 Gradebook & Progress.
 - Completion — F13 Dashboard & Search, F14 Personalization, F15 Production Readiness.
+- Unscheduled — Interactive programming for demonstrations and assignments with
+  backend execution in two or three languages. [F8 code examples](../modules/learning-content.md#code-presentation-in-f8)
+  are display-only.
 
 Add TanStack Form, Zod, TanStack Table, VueUse and Day.js only for concrete use cases.

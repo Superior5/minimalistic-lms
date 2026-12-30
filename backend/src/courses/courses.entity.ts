@@ -123,6 +123,16 @@ export class Course extends BaseEntity {
   "(status = 'ARCHIVED') = (archived_at IS NOT NULL)",
 )
 export class CourseOffering extends BaseEntity {
+  @Column('boolean', { name: 'discussions_enabled', default: true })
+  discussionsEnabled: boolean;
+  @Column('timestamptz', { name: 'delivery_ended_at', nullable: true })
+  deliveryEndedAt: Date | null;
+  @Column('timestamptz', { name: 'delivery_started_at', nullable: true })
+  deliveryStartedAt: Date | null;
+  @Column('timestamptz', { name: 'archive_until', nullable: true })
+  archiveUntil: Date | null;
+  @Column('boolean', { name: 'archive_ends_with_offering', default: false })
+  archiveEndsWithOffering: boolean;
   @Column({ name: 'course_id', type: 'uuid' }) courseId: string;
   @ManyToOne(() => Course, { onDelete: 'RESTRICT', nullable: false })
   @JoinColumn({

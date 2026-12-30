@@ -111,3 +111,30 @@ npm run openapi:check
 ```
 
 Export writes [docs/api/openapi.json](../docs/api/openapi.json). Check validates the generated schema and compares exact bytes without writing. Both work from a clean checkout without env files, a database or a listening server. The [backend workflow](../.github/workflows/backend-openapi.yml) checks twice in separate processes. The PostgreSQL-backed Swagger test compares the HTTP document to the snapshot. Keep examples synthetic and review diffs for unintended credentials and personal information.
+
+## Private material storage
+
+Apply the Stage 5 migrations through `1797379900000-LessonAnnotations`. Set
+`LMS_FILE_ROOT` to a persistent private directory writable by the API user
+outside any static web root. The default `./storage/materials` is relative
+to the backend working directory. Uploads create the directory on demand.
+Keep the directory and database together for backup and restoration.
+HTTP tests use a disposable temporary directory.
+
+Configure per-file limits in MiB using the keys in [.env.example](.env.example).
+
+| Variable | Default | Accepted extensions |
+| --- | ---: | --- |
+| LMS_UPLOAD_IMAGE_MIB | 20 | jpg, jpeg, png, gif, webp |
+| LMS_UPLOAD_DOCUMENT_MIB | 100 | pdf, docx, pptx, xlsx, odt, ods, odp |
+| LMS_UPLOAD_SOURCE_MIB | 10 | txt, md, csv, json, ts, js, jsx, tsx, sql, html, css, vue, py, go, java, c, cpp, h, cs, php, rs, sh, xml, yaml, yml |
+| LMS_UPLOAD_ARCHIVE_MIB | 250 | zip, 7z, gz |
+| LMS_UPLOAD_AUDIO_MIB | 250 | mp3, wav, ogg, m4a |
+| LMS_UPLOAD_VIDEO_MIB | 2048 | mp4, webm |
+
+[Upload and download API](../docs/API.md#material-files) uses binary bodies
+and streams. The server checks extensions, basic header signatures or a
+text prefix, and actual byte counts. These checks do not scan for malware
+or fully decode files. No transcoding or resumable upload is provided.
+Review disk capacity, upload timeouts and any proxy body limits before
+large uploads. Preserve Range and Content-Range through the proxy.

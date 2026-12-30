@@ -1,6 +1,6 @@
 # Current State
 
-Last updated: 2026-12-29
+Last updated: 2026-12-31
 
 ## Implemented
 
@@ -70,14 +70,45 @@ Last updated: 2026-12-29
 
 The [course API](API.md#stage-4--subjects-courses-and-enrollment) adds scoped owner and active offering summaries, prioritizes current offerings and supports student study periods. No database migration or permission change is required. TypeScript, scoped lint, 49 unit tests, 59 isolated HTTP and integration tests and the OpenAPI snapshot check passed locally.
 
+### Stage 5 — Learning content backend
+
+ADMIN and course owners can edit section drafts, save versioned lesson documents,
+publish selected revisions to multiple offerings, preview published lessons and
+restore a published section into a new draft. They can set navigation, release
+lessons on a schedule and restrict archive access. Students read published
+lessons and record progress under their own enrollment. Stage 5.5 adds
+[versioned uploads and material delivery](API.md#material-files) via
+private teacher libraries, course links, lesson blocks and standalone
+offering publications. Stage 5.6 adds [lesson annotations](API.md#lesson-annotations),
+private questions, discussions, replies and scoped historical lesson access. See [API](API.md#draft-course-outline)
+and [delivery plan](modules/learning-content.md#backend-stage-5-delivery-plan).
+Migrations 1797379500000, 1797379600000, 1797379700000, 1797379800000 and 1797379900000 are required. Local verification
+passed build, type check, lint, 75 unit tests, 66 HTTP/integration tests and
+OpenAPI validation (128 operations on 97 paths). On isolated PostgreSQL the second migration
+passed rollback, reapplication, legacy snapshot backfill and protection against
+rollback with stored documents. The delivery, file and annotation migrations passed rollback and reapplication. Schema comparison found no drift.
+
+The final audit covered draft conflicts, publication isolation, release and
+archive rules, file access and annotations. A regression test covers selection
+past 120,000 UTF-16 units across v2 runs and rejects split surrogate pairs.
+One HTTP run failed while appending a lesson in the delivery scenario.
+Two subsequent full uncached runs passed without changes. The cause remains
+unconfirmed. Freshly generated OpenAPI declarations compiled in isolation.
+The frontend must regenerate its checked-in types at the start of F8.
+
 ## Remaining work
 
 - Email verification, student consent and independent registration are outside Stage 3. Enrollment attempts may reveal availability. The 60-attempt per minute quota is per actor and process.
-- Learning content (modules, sections, lessons, materials, versioned publications), assignments, submissions, reviews, grades, gradebook, files and dashboard remain future stages; only ADR-014 records the material boundary.
+- The F8 editor and reader for [learning content](modules/learning-content.md), assignments, submissions, reviews, grades, gradebook and dashboard remain future stages; ADR-014 defines the publication boundary.
 - Access JWT is implemented; refresh tokens, password recovery, 2FA, and external identity providers are not.
 - Rollover previews load the open roster. A shared table lock delays calendar writes during execution. After a conflict refresh the preview.
 
 ## Known limitations
+
+- An isolated 401 during the existing group assignment test did not recur in
+  three uncached course runs or the full HTTP suite. Its cause is unknown.
+- File storage uses a private directory on one server. See [storage setup](../backend/README.md#private-material-storage)
+  for size limits, backup scope and upload validation limits.
 
 - The TypeORM schema comparison reports a pg deprecation warning about overlapping client queries. Review compatibility before upgrading to pg 9. The schema check itself passed.
 - There is no refresh-token flow or token revocation list. Database checks immediately invalidate access for inactive or deleted users.
@@ -86,4 +117,4 @@ The [course API](API.md#stage-4--subjects-courses-and-enrollment) adds scoped ow
 
 ## Current development stage
 
-Stages 0, 1, 1.1, 2, 2.1, 3, 3.1 and 4 are implemented. The [frontend](frontend/CURRENT_STATE.md) implements Stage 4 course workflows through F7.1. The next shared milestone is learning content (frontend F8). [ADR-014](decisions/ADR-014-versioned-course-materials.md) defines immutable revisions and offering-specific publications. The database schema and API for learning content are still pending.
+Stages 0, 1, 1.1, 2, 2.1, 3, 3.1, 4 and 5 are implemented. The [frontend](frontend/CURRENT_STATE.md) implements Stage 4 course workflows through F7.1. The next shared milestone is learning content (frontend F8). [ADR-014](decisions/ADR-014-versioned-course-materials.md) defines immutable revisions and offering-specific publications. Authoring, section publication and student delivery APIs are available. Stage 5.6 covers annotations and discussions. Stage 5.2 supports [lesson documents v2](modules/lesson-document-v2.md) alongside v1. Follow the [F8 handoff](modules/f8-handoff.md) to regenerate client types and integrate the editor and reader.

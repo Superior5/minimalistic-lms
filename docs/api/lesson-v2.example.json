@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 2,
+  "blocks": [
+    {
+      "id": "c1fd7c45-aa5d-4c72-bdbb-6d10a2c2260b",
+      "type": "heading",
+      "level": 2,
+      "align": "left",
+      "content": [{ "type": "text", "text": "Сложение чисел" }]
+    },
+    {
+      "id": "89650d44-e661-4601-8d22-ab6c08ad83f5",
+      "type": "callout",
+      "kind": "example",
+      "blocks": [
+        {
+          "id": "be2829c8-212f-4ec1-9192-101857393110",
+          "type": "paragraph",
+          "content": [
+            { "type": "text", "text": "Вызовите " },
+            {
+              "type": "text",
+              "text": "sum(2, 3)",
+              "marks": ["code"],
+              "color": "blue",
+              "background": "gray",
+              "href": "#b32d2c37-6595-4c4a-b9b6-cd5aee9a1005"
+            },
+            { "type": "text", "text": " и сравните результат с ожидаемым." }
+          ]
+        },
+        {
+          "id": "b32d2c37-6595-4c4a-b9b6-cd5aee9a1005",
+          "type": "code",
+          "files": [
+            {
+              "id": "bf075a5e-bfd4-44d0-b46d-b67e85ac280a",
+              "fileName": "sum.mjs",
+              "language": "javascript",
+              "text": "export const sum = (a, b) => a + b;"
+            },
+            {
+              "id": "0cb50357-7759-4275-9d62-52f413f3fdd4",
+              "fileName": "main.mjs",
+              "language": "javascript",
+              "text": "import { sum } from './sum.mjs';\nconsole.log(sum(2, 3));",
+              "lineNumbers": true,
+              "highlights": [{ "from": 2, "to": 2 }]
+            }
+          ]
+        },
+        {
+          "id": "92383a6a-4a14-4d86-b43b-32fed071c011",
+          "type": "output",
+          "exampleId": "b32d2c37-6595-4c4a-b9b6-cd5aee9a1005",
+          "text": "5"
+        }
+      ]
+    }
+  ]
+}

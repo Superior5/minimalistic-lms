@@ -1,3 +1,5 @@
+import { v2Schemas } from './content/document/v2.schema';
+import { LessonDocument } from './content/lesson-document.dto';
 import { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 export function setupSwagger(
@@ -27,7 +29,9 @@ export function createOpenApiDocument(app: INestApplication) {
     .build();
   const doc = SwaggerModule.createDocument(app, config, {
     autoTagControllers: false,
+    extraModels: [LessonDocument],
   });
+  Object.assign(doc.components!.schemas!, v2Schemas);
   for (const name of [
     'CreateNewStudentEnrollmentDto',
     'ExistingStudentEnrollmentDto',

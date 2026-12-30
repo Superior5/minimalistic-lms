@@ -527,6 +527,16 @@ async function ensureOffering(
     code: data.code,
     title: data.title,
     status: data.status,
+    deliveryStartedAt:
+      data.status === CourseOfferingStatus.DRAFT
+        ? null
+        : new Date(term.startDate + 'T00:00:00Z'),
+    deliveryEndedAt: [
+      CourseOfferingStatus.COMPLETED,
+      CourseOfferingStatus.ARCHIVED,
+    ].includes(data.status)
+      ? new Date(term.endDate + 'T23:59:59Z')
+      : null,
     academicHours: data.academicHours ?? null,
     credits: data.credits ?? null,
     assessmentTypes: data.assessmentTypes,

@@ -28,6 +28,11 @@ describe('Browser access', () => {
     ['/auth/login', 'POST', 'content-type'],
     ['/auth/me', 'GET', 'authorization'],
     [
+      '/teacher/files/versions/00000000-0000-4000-8000-000000000001',
+      'GET',
+      'authorization,range',
+    ],
+    [
       '/admin/students/00000000-0000-4000-8000-000000000001',
       'PATCH',
       'authorization,content-type',
@@ -46,7 +51,10 @@ describe('Browser access', () => {
       .expect(204)
       .expect('Access-Control-Allow-Origin', local)
       .expect('Access-Control-Allow-Methods', 'GET,POST,PATCH,DELETE,OPTIONS')
-      .expect('Access-Control-Allow-Headers', 'Authorization,Content-Type')
+      .expect(
+        'Access-Control-Allow-Headers',
+        'Authorization,Content-Type,Range',
+      )
       .expect('Access-Control-Max-Age', '600')
       .expect('Vary', /Origin/);
     expect(r.headers['access-control-allow-credentials']).toBeUndefined();

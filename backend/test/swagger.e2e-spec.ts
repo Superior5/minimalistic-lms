@@ -83,7 +83,7 @@ describe('OpenAPI', () => {
       expect(json.text).not.toMatch(/passwordHash|tokenVersion/);
       expect(
         Object.values(doc.paths).flatMap((path) => Object.keys(path)),
-      ).toHaveLength(83);
+      ).toHaveLength(128);
       for (const url of [
         '/auth/login',
         '/auth/me',
@@ -99,15 +99,64 @@ describe('OpenAPI', () => {
         '/subjects',
         '/admin/subjects',
         '/courses',
+        '/courses/{courseId}/sections',
+        '/courses/{courseId}/sections/{sectionId}/lessons',
+        '/courses/{courseId}/sections/{sectionId}/lessons/{lessonId}',
+        '/courses/{courseId}/sections/{sectionId}/publications',
+        '/courses/{courseId}/sections/{sectionId}/revisions/{revisionId}/restore',
         '/courses/{courseId}/offerings/{offeringId}',
         '/courses/{courseId}/offerings/{offeringId}/groups',
         '/courses/{courseId}/offerings/{offeringId}/groups/{linkId}',
         '/courses/{courseId}/offerings/{offeringId}/enrollments',
         '/courses/{courseId}/offerings/{offeringId}/enrollment-diff',
         '/courses/{courseId}/offerings/{offeringId}/enrollment-sync',
+        '/student/enrollments/{enrollmentId}/marks',
+        '/student/enrollments/{enrollmentId}/threads/{threadId}/replies',
+        '/student/enrollments/{enrollmentId}/lessons/{lessonId}/versions/{publicationId}',
+        '/courses/{courseId}/offerings/{offeringId}/discussion-settings',
+        '/courses/{courseId}/offerings/{offeringId}/threads',
+        '/teacher/files',
+        '/courses/{courseId}/library',
+        '/courses/{courseId}/offerings/{offeringId}/library',
+        '/student/enrollments/{enrollmentId}/library',
+        '/student/enrollments/{enrollmentId}/lessons/{lessonId}/files/{versionId}',
         '/student/courses',
+        '/courses/{courseId}/navigation',
+        '/courses/{courseId}/offerings/{offeringId}/archive-access',
+        '/student/enrollments/{enrollmentId}/outline',
+        '/student/enrollments/{enrollmentId}/lessons/{lessonId}',
+        '/student/enrollments/{enrollmentId}/lessons/{lessonId}/complete',
       ])
         expect(doc.paths[url]).toBeDefined();
+      for (const name of ['EditLessonDto', 'DraftLesson', 'StudentLesson']) {
+        expect(doc.components?.schemas?.[name]).toMatchObject({
+          properties: {
+            document: {
+              oneOf: [
+                { $ref: '#/components/schemas/LessonDocument' },
+                { $ref: '#/components/schemas/LessonDocumentV2' },
+              ],
+            },
+          },
+        });
+      }
+      expect(doc.components?.schemas?.LessonDocumentV2).toMatchObject({
+        additionalProperties: false,
+        properties: {
+          schemaVersion: { enum: [2] },
+          blocks: { items: { $ref: '#/components/schemas/LessonV2Block' } },
+        },
+      });
+      expect(doc.paths['/teacher/files'].post?.requestBody).toMatchObject({
+        content: {
+          'application/octet-stream': {
+            schema: { type: 'string', format: 'binary' },
+          },
+        },
+      });
+      expect(
+        doc.paths['/teacher/files/versions/{versionId}'].get?.responses[206],
+      ).toBeDefined();
       expect(doc.paths['/courses'].post?.security).toEqual([{ bearer: [] }]);
       expect(doc.paths['/courses'].post?.responses['403']).toBeDefined();
       expect(

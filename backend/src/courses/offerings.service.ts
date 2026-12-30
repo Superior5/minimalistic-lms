@@ -259,9 +259,11 @@ export class OfferingsService {
       if (target === CourseOfferingStatus.ACTIVE) {
         if (course.status !== CourseStatus.ACTIVE)
           fail(409, 'COURSE_NOT_ACTIVE');
-        if (offering.status === CourseOfferingStatus.COMPLETED) {
-          // Reopening is allowed only in an open period and with an active course.
-        }
+        offering.deliveryStartedAt ??= new Date();
+        offering.deliveryEndedAt = null;
+      }
+      if (target === CourseOfferingStatus.COMPLETED) {
+        offering.deliveryEndedAt = new Date();
       }
       if (target === CourseOfferingStatus.ARCHIVED) {
         offering.archivedAt = new Date();

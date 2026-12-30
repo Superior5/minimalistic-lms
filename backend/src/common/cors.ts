@@ -28,7 +28,8 @@ export function setupCors(
   app.enableCors({
     origin,
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Authorization', 'Content-Type'],
+    allowedHeaders: ['Authorization', 'Content-Type', 'Range'],
+    exposedHeaders: ['Accept-Ranges', 'Content-Range', 'Content-Disposition'],
     credentials: false,
     optionsSuccessStatus: 204,
     maxAge: 600,
