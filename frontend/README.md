@@ -34,7 +34,7 @@ Use the toolbar to switch between «Бумага» and «Ночь». Inspect the
 and the [six foundation examples](../docs/frontend/design-system/README.md). Stop the server with Ctrl+C.
 No application server, API, database or external font service is required.
 
-The [three fullscreen stories](../docs/frontend/design-system/README.md#f12-screen-review) demonstrate the design in context. Their local interactions are experimental. The application includes the public home page, authentication screens and [role-based workspaces through F7](../docs/frontend/CURRENT_STATE.md).
+The [three fullscreen stories](../docs/frontend/design-system/README.md#f12-screen-review) demonstrate the design in context. Their local interactions are experimental. The application includes the public home page, authentication screens and [role-based workspaces through F8 A–E](../docs/frontend/CURRENT_STATE.md).
 
 ## Hikma UI components
 
@@ -42,3 +42,13 @@ Open [Components](http://127.0.0.1:6006/?path=/story/components--button) with th
 Storybook command. See the [18 families and usage examples](../docs/frontend/design-system/components.md).
 Build the catalog once with `npm run build-storybook` (output in storybook-static). With Chromium installed run `npm run test:foundations` and `npm run test:components`
 sequentially. Both suites use an isolated loopback preview on port 6007.
+
+## Learning materials
+
+See the [F8 delivery plan](../docs/frontend/F8.md) and [Stage 5 setup](../docs/modules/f8-handoff.md).
+Open a teacher course and choose «Материалы курса». Create a section and lesson.
+Select «Начать урок», then «＋ Текст» or «＋ Добавить блок». Type / in an empty paragraph
+to search the block list. Ctrl+S or Cmd+S saves the draft immediately. Open «Библиотека»
+and «Мои файлы» to upload and link a version. Select an active offering to publish the
+section. Students enter through «Открыть материалы» on an enrollment card.
+The [four learning stories](stories/learning/Learning.stories.ts) run without the API.

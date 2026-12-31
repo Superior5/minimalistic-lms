@@ -15,3 +15,20 @@ it('keeps required nullable allOf fields typed as nullable references', () => {
   expectTypeOf<Candidate['student']>().toEqualTypeOf<StudentIdentity | null>()
   expectTypeOf<Candidate['student']>().not.toEqualTypeOf<string>()
 })
+
+type Schemas = components['schemas']
+
+it('keeps both lesson versions available for editing, preview and student reading', () => {
+  type Document = Schemas['LessonDocument'] | Schemas['LessonDocumentV2']
+  expectTypeOf<Document['schemaVersion']>().toEqualTypeOf<1 | 2>()
+  expectTypeOf<Schemas['DraftLesson']['document']>().toEqualTypeOf<Document>()
+  expectTypeOf<Schemas['StudentLesson']['document']>().toEqualTypeOf<Document>()
+  expectTypeOf<Schemas['EditLessonDto']['document']>().toEqualTypeOf<Document | undefined>()
+  expectTypeOf<Schemas['EditLessonDto']['expectedRevisionId']>().toEqualTypeOf<string>()
+})
+
+it('distinguishes omitted releases on publish from null in publication history', () => {
+  type Releases = Schemas['LessonRelease'][]
+  expectTypeOf<Schemas['PublishSectionDto']['releases']>().toEqualTypeOf<Releases | undefined>()
+  expectTypeOf<Schemas['PublicationView']['releases']>().toEqualTypeOf<Releases | null>()
+})

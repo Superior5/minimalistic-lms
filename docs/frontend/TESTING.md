@@ -88,6 +88,25 @@ The tests cover core document sections, documented authentication operations and
 
 These checks are not a general OpenAPI validator, type generator or runtime client test. They do not exercise authentication or HTTP responses and do not replace backend `npm run openapi:check` or the backend workflow, which own snapshot generation, schema validation and exact export comparison. Backend owns and updates `docs/api/openapi.json`; frontend reports mismatches and never edits the snapshot to make checks pass.
 
+## F8 contract checks
+
+The [type assertions](../../frontend/src/shared/api/contract.test.ts) cover both document
+versions in draft, edit and student DTOs, required expectedRevisionId and the difference
+between omitted releases on write and nullable releases in history. Run npm run type-check
+for compile-time verification. The [F8 plan](F8.md) tracks remaining scenarios.
+
+Run npm test -- src/modules/learning for model checks (references, copies, size,
+conversion, rich text, concurrent edits and conflict handling). Run npm run test:e2e --
+learning.spec.ts for mocked publication isolation, keyboard save, autosave, failed
+write recovery and private media range handling. Additional scenarios cover creation
+from an empty course, split and join, version selection, nested Back and save on Back
+followed by Forward. Set LEARNING_SHOTS=1 locally to capture fictional editor and
+workspace screenshots in /tmp for inspection. Run npm test -- src/app/navigation.test.ts
+for memory history, nested dismissal and navigation from dialogs. The learning component suite checks
+the four Storybook examples at seven widths in both themes with reduced motion,
+keyboard entry and scoped axe checks. For real API testing use only isolated synthetic
+data and the [handoff](../modules/f8-handoff.md).
+
 ## F2 contract and auth checks
 
 `npm run api:generate` generates tracked types from `../docs/api/openapi.json` with pinned `openapi-typescript`; no running API, database, network or live Swagger endpoint is needed. `npm run api:check` regenerates into a temporary directory, compares bytes and fails on stale or missing tracked output without overwriting it. It runs as part of `npm run check`. The generated file is excluded from Prettier and ESLint because it is owned by the generator; [src/shared/api/client.ts](../../frontend/src/shared/api/client.ts) is type-checked against it. [src/shared/api/contract.test.ts](../../frontend/src/shared/api/contract.test.ts) keeps compile-time assertions for nullable `allOf` fields: `GroupView.currentAcademicYear` accepts `StateView | null`, `Candidate.student` accepts `StudentIdentity | null`, and both reject omitted fields and unrelated types. Frontend CI path filters include `docs/api/openapi.json`.

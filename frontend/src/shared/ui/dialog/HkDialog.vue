@@ -9,12 +9,19 @@ import {
   DialogDescription,
   DialogClose,
 } from 'reka-ui'
+import { useBackLayer } from '@/shared/navigation'
 import { X } from 'lucide-vue-next'
 import { HkLoadingRegion } from '../loading-region'
 import { HkIconButton } from '../icon-button'
 import { usePortalTheme } from '../portal'
 defineProps<{ title: string; description?: string; pending?: boolean }>()
 const open = defineModel<boolean>('open', { default: false })
+useBackLayer(
+  () => open.value,
+  () => {
+    open.value = false
+  },
+)
 const { anchor, theme } = usePortalTheme()
 </script>
 <template>

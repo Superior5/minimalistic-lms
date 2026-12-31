@@ -1,6 +1,6 @@
 # Frontend state
 
-Updated 2026-12-30. **Next functional stage — F8 Learning Content.** F3, F3.1, F4
+Updated 2026-12-31. **F8 Learning Content in progress.** F3, F3.1, F4
 Teachers Management, F5 Academic Structure, F6 Students Management, F6.1 Groups
 Management, F6.2 Memberships and F7/F7.1 Subjects & Courses are implemented; the
 [shared state](../CURRENT_STATE.md) tracks backend stages independently. See
@@ -13,6 +13,21 @@ Management, F6.2 Memberships and F7/F7.1 Subjects & Courses are implemented; the
 [ADR-012](../decisions/ADR-012-authenticated-api-client-for-domain-modules.md),
 [ADR-015](../decisions/ADR-015-frontend-academic-calendar-scope.md) and
 [ADR-016](../decisions/ADR-016-frontend-subjects-and-courses-scope.md).
+
+## F8 A–E
+
+The article editor now starts directly in a blank paragraph and shares one picker
+between plus and slash. Course files can be inserted from the library. App dialogs,
+preview and manually opened outlines participate in contextual Back navigation.
+See [navigation](ARCHITECTURE.md#contextual-navigation) and [editing](F8.md).
+
+[Learning Content](F8.md) now connects F7 course workspaces to the Stage 5 contract.
+Authors manage section outlines, edit lesson documents, recover drafts and publish
+immediately to one active offering. Quick publication refuses to replace an explicit
+release selection. Students open released articles and standalone resources by enrollment.
+The editor, reader and [catalog](../../frontend/stories/learning/) cover the first delivery.
+Scheduling, history, progression and conversations remain in F–H. A
+[backend request](F8-backend-request.md) covers publication attribution.
 
 ## Loading feedback
 
@@ -162,8 +177,7 @@ No visual baselines exist. Creating or updating them requires explicit approval.
   authentication screens, forced password change, a role-aware protected shell, explicit
   workspace navigation, teachers administration, the academic calendar, student
   directories, teacher group management and membership workflows. Academic management
-  F6–F6.2 is complete and F7/F7.1 Subjects & Courses is implemented; the next roadmap stage is
-  F8 Learning Content. The public `/` home is intentionally available to everyone and is
+  F6–F6.2 is complete and F7/F7.1 Subjects & Courses is implemented; F8 Learning Content is in progress. The public `/` home is intentionally available to everyone and is
   reserved for future optional games and puzzles as a separate feature.
 - F6 student details are modal dialogs rather than standalone routes, so a detailed student
   URL is not deep-linkable. Teacher membership-history filters and pagination stay local to
@@ -225,6 +239,31 @@ work. Storybook warns about large iframe and axe bundles. Keep demo-only fixture
 application build. The login route shares the three approved SVGs with the catalog.
 
 ## Last local verification
+
+- 2026-12-31, article editor and contextual history. npm run check passed
+  (50 files, 195 tests), along with 80 application, 9 foundation and 42 component
+  scenarios and the static Storybook build. The new creation, file selection and
+  browser navigation tests use synthetic route responses in Chromium. The visual
+  checks cover the seven target widths. Actual trackpad gestures and Safari remain
+  unverified. The production build still reports a main chunk above 500 kB.
+
+- 2026-12-31, F8 B–E. Node 24.24.0, npm 11.21.3, local Chromium on macOS.
+  npm ci --offline, npm run check (49 files and 192 tests), 77 application tests,
+  static Storybook, 9 foundations and 42 component scenarios passed. Vite still
+  reports a large main chunk. Editor, listing and math bundles are lazy.
+  On isolated PostgreSQL with the five Stage 5 migrations and synthetic demo users,
+  tested section and lesson creation, the v2 example, draft isolation, republication,
+  conflict resolution, upload, linking, version pinning, locked access, standalone
+  publication, download and withdrawal. Reviewed editor and reader at all seven
+  sizes in both themes with bundled fonts, a fixed example and reduced motion.
+  Fixed lost clicks when leaving text controls, keyboard access to scrollable code
+  and a width overflow in the typography story. The range test uses a mock WAV.
+  Full-size video, real embedded providers, inline PDF across browsers, large-document
+  performance, production proxies and visual approval remain unverified.
+
+- 2026-12-31, F8 contract preparation. Node 24.24.0 and npm 11.21.3 passed
+  api:generate, api:check, type-check and npm run check (47 files, 183 tests).
+  Vite warned about the main chunk above 500 kB. No runtime or catalog changes.
 
 - 2026-12-30 workspace and form changes on macOS with Chromium 160. Frontend check
   passed with 180 unit tests. All 74 application scenarios, 9 foundations and 38

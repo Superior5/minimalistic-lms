@@ -71,7 +71,9 @@ const queryClient = useQueryClient()
 const filters = computed(() => parseMembershipQuery(route.query))
 
 function applyFilters(next: Partial<MembershipFilters>) {
-  void router.replace({ query: membershipQuery({ ...filters.value, ...next }) })
+  void (next.panel ? router.push : router.replace)({
+    query: membershipQuery({ ...filters.value, ...next }),
+  })
 }
 
 const groupsQuery = useQuery({

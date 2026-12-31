@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { returnTo } from '@/shared/navigation'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -68,7 +69,10 @@ function applyFilters(next: Partial<CourseListFilters>) {
   if (searchTimer) clearTimeout(searchTimer)
   searchTimer = undefined
   const merged = { ...filters.value, search: searchInput.value, ...next }
-  return router.replace({ query: courseQuery(merged) })
+  const query = courseQuery(merged)
+  if (next.courseId) return router.push({ query })
+  if ('courseId' in next) return returnTo(router, query)
+  return router.replace({ query })
 }
 
 watch(searchInput, (value) => {
@@ -295,7 +299,7 @@ async function submitForm(payload: CourseFormPayload) {
       const created = await createMutation.mutateAsync(payload)
       formOpen.value = false
       await refreshCourses()
-      await router.replace({
+      await router.push({
         query: courseQuery({
           page: 1,
           search: '',
@@ -565,6 +569,7 @@ async function confirmStatus() {
           @archive="openStatus('archive', $event)"
           @restore="openStatus('restore', $event)"
         />
+        <slot name="materials" :course="selectedCourse" />
         <OfferingsSection
           :course="selectedCourse"
           :mode="props.mode"

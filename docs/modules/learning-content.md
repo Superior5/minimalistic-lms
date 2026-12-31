@@ -1,5 +1,9 @@
 # Learning content (F8)
 
+The [frontend A–E implementation](../frontend/F8.md) covers authoring, immediate
+publication to one active offering, reading and libraries. The agreed scope below
+also includes later steps. See [frontend state](../frontend/CURRENT_STATE.md) for boundaries.
+
 ## Backend Stage 5 delivery plan
 
 Each step includes Swagger, the backend OpenAPI snapshot, access checks and
@@ -12,7 +16,7 @@ See [API](../API.md#draft-course-outline) and [ADR-014](../decisions/ADR-014-ver
 2. **5.2 Lesson documents — backend implemented.** Save and read v1 and
    [v2 documents](lesson-document-v2.md) with stable element IDs. Drafts,
    publications, restoration, media checks and annotations support both versions.
-   The client will schedule autosaves and handle recovery in F8.
+   The client schedules autosaves and offers local recovery.
 3. **5.3 Publication and history — implemented for section snapshots.**
    Publish to selected offerings, list publication events, preview and restore.
    Each publication can select lessons, schedule them or withdraw a section.

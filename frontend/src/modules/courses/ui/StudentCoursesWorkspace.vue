@@ -241,6 +241,7 @@ const statusTone = (status: keyof typeof studentCourseStatusTones) =>
                 <p class="hk-caption text-muted-ink tabular-nums">
                   Статус зачисления изменён {{ formatDateTime(item.statusChangedAt) }}
                 </p>
+                <slot name="materials" :item="item" />
               </div>
             </article>
           </div>

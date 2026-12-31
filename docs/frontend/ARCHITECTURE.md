@@ -144,3 +144,39 @@ See the [controller](../../backend/src/auth/auth.controller.ts), [service](../..
 and [revocation ADR](../decisions/ADR-005-jwt-token-invalidation.md). ApiError.message can be a string or string array. ApiError.code is optional and open-ended; the snapshot documents `CURRENT_PASSWORD_INCORRECT` for a wrong current password on the change operation.
 
 The compiler checks generated nullable `allOf` fields in [src/shared/api/contract.test.ts](../../frontend/src/shared/api/contract.test.ts): `GroupView.currentAcademicYear` is `StateView | null` and `Candidate.student` is `StudentIdentity | null`. `openapi-typescript` currently declares a TypeScript 5 peer range while this project uses TypeScript 6; [frontend/.npmrc](../../frontend/.npmrc) enables legacy peer resolution so pinned `npm ci` remains reproducible.
+
+## Contextual navigation
+
+[Contextual history](../../frontend/src/app/navigation.ts) wraps Vue Router history per
+application. Opening a course, offering, academic year, section or lesson pushes a route.
+Search and canonical filter updates replace the current entry. A close action can use
+returnTo to consume a matching parent entry or replace a deep link.
+
+HkDialog and local views using [useBackLayer](../../frontend/src/shared/navigation.ts)
+register a same-location entry for each live surface. Back closes the most recent one
+before invoking route guards for a real navigation. Manual dismissal consumes the
+entry and navigation waits for that pop. The stack contains callbacks in memory only.
+Forward restores route destinations. It does not replay a transient confirmation.
+Typing, formatting and autosave do not add navigation steps. The lesson guard flushes
+changes before switching documents and leaves the editor open on save failure.
+
+## Learning Content
+
+[CoursesPage](../../frontend/src/pages/space/CoursesPage.vue) composes F7 slots with the
+lazy [learning workspace](../../frontend/src/modules/learning/). Existing course queries
+stay intact. Selecting materials adds materials=1 and section/lesson IDs. Students add
+enrollment from StudentCourseView. The page supplies the authenticated identity, active
+workspace, teacher capability and course/active offering loader. Vue Query keys include
+the actor, workspace and course or enrollment. Lesson reads use separate draft and
+publication keys. The editor keeps a local copy. Leaving a lesson flushes pending edits.
+The application removes account-scoped recovery records on identity loss.
+
+[Editor design](F8.md#editing-model) uses recursive Vue controls with ProseMirror inline
+regions. Code, math and editing dependencies load separately. The shared reader renders
+literal user text, passes LaTeX to restricted KaTeX and renders only highlight.js output
+as highlighted HTML. YouTube and Vimeo references use restricted frames. Other valid
+HTTPS embeds keep a link. The [media worker](../../frontend/public/lesson-media.js) handles
+only temporary __lesson_media__/ paths. It asks the initiating page for a stream through
+a MessageChannel. The page performs each authenticated read, including Range. The worker
+stores neither credentials nor bytes. Serve the worker under the application base on
+HTTPS or loopback. Inline PDF and image previews use revocable blob URLs.

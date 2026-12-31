@@ -557,6 +557,59 @@ export interface paths {
         patch: operations["CoursesController_archive"];
         trace?: never;
     };
+    "/courses/{courseId}/library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ADMIN or owning TEACHER — List course library versions */
+        get: operations["FilesController_course"];
+        put?: never;
+        /** TEACHER — Link own file version to a course */
+        post: operations["FilesController_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/courses/{courseId}/library/{versionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ADMIN or owning TEACHER — Download a course version */
+        get: operations["FilesController_courseDownload"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/courses/{courseId}/navigation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ADMIN or owning TEACHER — Read navigation settings */
+        get: operations["DeliverySettingsController_navigation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** ADMIN or owning TEACHER — Set course navigation and numbering */
+        patch: operations["DeliverySettingsController_setNavigation"];
+        trace?: never;
+    };
     "/courses/{courseId}/offerings": {
         parameters: {
             query?: never;
@@ -627,6 +680,24 @@ export interface paths {
         patch: operations["CoursesController_archiveOffering"];
         trace?: never;
     };
+    "/courses/{courseId}/offerings/{offeringId}/archive-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ADMIN or owning TEACHER — Read archive restrictions */
+        get: operations["DeliverySettingsController_archive"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** ADMIN or owning TEACHER — Set archive restrictions */
+        patch: operations["DeliverySettingsController_setArchive"];
+        trace?: never;
+    };
     "/courses/{courseId}/offerings/{offeringId}/complete": {
         parameters: {
             query?: never;
@@ -642,6 +713,24 @@ export interface paths {
         head?: never;
         /** ADMIN or TEACHER (owner) — Complete an ACTIVE offering */
         patch: operations["CoursesController_completeOffering"];
+        trace?: never;
+    };
+    "/courses/{courseId}/offerings/{offeringId}/discussion-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Owning TEACHER — Read discussion settings */
+        get: operations["AnnotationsController_settings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Owning TEACHER — Enable or pause offering discussions */
+        patch: operations["AnnotationsController_setSettings"];
         trace?: never;
     };
     "/courses/{courseId}/offerings/{offeringId}/enrollment-diff": {
@@ -782,6 +871,24 @@ export interface paths {
         patch: operations["CoursesController_endGroup"];
         trace?: never;
     };
+    "/courses/{courseId}/offerings/{offeringId}/library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ADMIN or owning TEACHER — List currently published standalone resources */
+        get: operations["FilesController_published"];
+        put?: never;
+        /** ADMIN or owning TEACHER — Publish or withdraw a standalone resource */
+        post: operations["FilesController_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/courses/{courseId}/offerings/{offeringId}/reopen": {
         parameters: {
             query?: never;
@@ -797,6 +904,41 @@ export interface paths {
         head?: never;
         /** ADMIN or TEACHER (owner) — Reopen a COMPLETED offering in an open period with an ACTIVE course */
         patch: operations["CoursesController_reopenOffering"];
+        trace?: never;
+    };
+    "/courses/{courseId}/offerings/{offeringId}/threads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Owning TEACHER — Read offering questions and discussions */
+        get: operations["AnnotationsController_teacherThreads"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/courses/{courseId}/offerings/{offeringId}/threads/{threadId}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Owning TEACHER — Read offering replies */
+        get: operations["AnnotationsController_teacherReplies"];
+        put?: never;
+        /** Owning TEACHER — Answer a question or discussion */
+        post: operations["AnnotationsController_teacherReply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/courses/{courseId}/restore": {
@@ -816,6 +958,145 @@ export interface paths {
         patch: operations["CoursesController_restore"];
         trace?: never;
     };
+    "/courses/{courseId}/sections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ADMIN or owning TEACHER — Read draft outline */
+        get: operations["ContentController_list"];
+        put?: never;
+        /** ADMIN or owning TEACHER — Append draft section */
+        post: operations["ContentController_createSection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/courses/{courseId}/sections/{sectionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** ADMIN or owning TEACHER — Edit draft metadata or reorder lessons */
+        patch: operations["ContentController_editSection"];
+        trace?: never;
+    };
+    "/courses/{courseId}/sections/{sectionId}/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ADMIN or owning TEACHER — Append draft lesson and return the new section outline */
+        post: operations["ContentController_createLesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/courses/{courseId}/sections/{sectionId}/lessons/{lessonId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ADMIN or owning TEACHER — Read draft lesson */
+        get: operations["ContentController_lesson"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** ADMIN or owning TEACHER — Save lesson title or document */
+        patch: operations["ContentController_editLesson"];
+        trace?: never;
+    };
+    "/courses/{courseId}/sections/{sectionId}/lessons/{lessonId}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ADMIN or owning TEACHER — Remove lesson from draft */
+        post: operations["ContentController_removeLesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/courses/{courseId}/sections/{sectionId}/publications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ADMIN or owning TEACHER — List publications newest first */
+        get: operations["ContentController_history"];
+        put?: never;
+        /** ADMIN or owning TEACHER — Publish a saved revision to selected offerings atomically */
+        post: operations["ContentController_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/courses/{courseId}/sections/{sectionId}/revisions/{revisionId}/lessons/{lessonId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ADMIN or owning TEACHER — Preview a published lesson */
+        get: operations["ContentController_preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/courses/{courseId}/sections/{sectionId}/revisions/{revisionId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ADMIN or owning TEACHER — Restore published section as a new draft */
+        post: operations["ContentController_restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/student/courses": {
         parameters: {
             query?: never;
@@ -827,6 +1108,214 @@ export interface paths {
         get: operations["StudentCoursesController_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student/enrollments/{enrollmentId}/lessons/{lessonId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** STUDENT — Read an unlocked lesson */
+        get: operations["DeliveryController_lesson"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student/enrollments/{enrollmentId}/lessons/{lessonId}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** STUDENT — Continue from lesson end and return refreshed outline */
+        post: operations["DeliveryController_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student/enrollments/{enrollmentId}/lessons/{lessonId}/files/{versionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** STUDENT — Download an unlocked lesson attachment */
+        get: operations["FilesController_attachment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student/enrollments/{enrollmentId}/lessons/{lessonId}/versions/{publicationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** STUDENT — Reopen a referenced lesson publication */
+        get: operations["AnnotationsController_original"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student/enrollments/{enrollmentId}/lessons/{lessonId}/versions/{publicationId}/files/{versionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** STUDENT — Download from a referenced lesson publication */
+        get: operations["AnnotationsController_originalFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student/enrollments/{enrollmentId}/library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** STUDENT — Read available standalone resources */
+        get: operations["FilesController_library"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student/enrollments/{enrollmentId}/library/{versionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** STUDENT — Download available standalone resource */
+        get: operations["FilesController_resource"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student/enrollments/{enrollmentId}/marks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** STUDENT — List my accessible bookmarks */
+        get: operations["AnnotationsController_marks"];
+        put?: never;
+        /** STUDENT — Bookmark a block or selection with an optional note or highlight */
+        post: operations["AnnotationsController_createMark"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student/enrollments/{enrollmentId}/marks/{markId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** STUDENT — Remove my bookmark and its note and highlight */
+        delete: operations["AnnotationsController_removeMark"];
+        options?: never;
+        head?: never;
+        /** STUDENT — Edit my note or highlight */
+        patch: operations["AnnotationsController_editMark"];
+        trace?: never;
+    };
+    "/student/enrollments/{enrollmentId}/outline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** STUDENT — Read available outline and progress */
+        get: operations["DeliveryController_outline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student/enrollments/{enrollmentId}/threads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** STUDENT — List visible questions and discussions */
+        get: operations["AnnotationsController_studentThreads"];
+        put?: never;
+        /** STUDENT — Ask privately or start a discussion */
+        post: operations["AnnotationsController_createThread"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student/enrollments/{enrollmentId}/threads/{threadId}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** STUDENT — Read visible replies */
+        get: operations["AnnotationsController_studentReplies"];
+        put?: never;
+        /** STUDENT — Reply to an accessible thread */
+        post: operations["AnnotationsController_studentReply"];
         delete?: never;
         options?: never;
         head?: never;
@@ -861,6 +1350,58 @@ export interface paths {
         get: operations["SubjectsController_detail"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** TEACHER — List personal file versions */
+        get: operations["FilesController_personal"];
+        put?: never;
+        /** TEACHER — Upload to personal library */
+        post: operations["FilesController_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/files/versions/{versionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** TEACHER — Download a personal version */
+        get: operations["FilesController_personalDownload"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/files/{fileId}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** TEACHER — Append a private file version */
+        post: operations["FilesController_replace"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1198,6 +1739,15 @@ export interface components {
             message: string | string[];
             statusCode: number;
         };
+        ArchiveSettings: {
+            /** @description Disable archive access after delivery ends. */
+            archiveEndsWithOffering: boolean;
+            /**
+             * Format: date-time
+             * @description Exclusive cutoff with UTC offset, or null for no date limit.
+             */
+            archiveUntil: string | null;
+        };
         AssignOfferingGroupDto: {
             /** Format: uuid */
             groupAcademicYearId: string;
@@ -1205,6 +1755,49 @@ export interface components {
         AssignStudentRoleDto: {
             /** @example 20260001 */
             studentNumber?: string | null;
+        };
+        AttachmentBlock: {
+            caption?: string;
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            fileVersionId: string;
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            /** @enum {string} */
+            type: "file";
+        };
+        AudioBlock: {
+            caption?: string;
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            fileVersionId: string;
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            /** @enum {string} */
+            type: "audio";
+        };
+        CalloutBlock: {
+            blocks: components["schemas"]["LessonV2Block"][];
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            /** @enum {string} */
+            kind: "example" | "definition" | "rule" | "important" | "tip" | "warning";
+            title?: string;
+            /** @enum {string} */
+            type: "callout";
         };
         Candidate: {
             /** @example true */
@@ -1224,6 +1817,26 @@ export interface components {
             /** Format: password */
             newPassword: string;
         };
+        ChecklistBlock: {
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            items: components["schemas"]["ChecklistItem"][];
+            /** @enum {string} */
+            type: "checklist";
+        };
+        ChecklistItem: {
+            blocks?: components["schemas"]["LessonV2Block"][];
+            checked: boolean;
+            content: components["schemas"]["LessonInline"][];
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+        };
         ClearEnrollmentOverrideDto: {
             reason: string;
         };
@@ -1236,6 +1849,51 @@ export interface components {
              * @enum {string}
              */
             status: "EXPELLED" | "ACADEMIC_LEAVE" | "GRADUATED" | "COMPLETED";
+        };
+        CodeBlock: {
+            files: components["schemas"]["CodeFile"][];
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            title?: string;
+            /** @enum {string} */
+            type: "code";
+        };
+        CodeFile: {
+            fileName?: string;
+            highlights?: components["schemas"]["LineHighlight"][];
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            language?: string;
+            lineNumbers?: boolean;
+            startLine?: number;
+            text: string;
+        };
+        ColumnsBlock: {
+            columns: components["schemas"]["LessonColumn"][];
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            /** @enum {string} */
+            type: "columns";
+        };
+        CompleteLessonDto: {
+            /** @enum {string} */
+            action: "CONTINUE_FROM_END";
+            /** Format: uuid */
+            publicationId: string;
+        };
+        Counts: {
+            completed: number;
+            percent: number | null;
+            total: number;
         };
         CourseListItem: {
             /** Format: date-time */
@@ -1352,10 +2010,31 @@ export interface components {
             name: string;
             studyYear: number;
         };
+        CreateLessonDto: {
+            title: string;
+        };
         CreateManualEnrollmentDto: {
             reason: string;
             /** Format: uuid */
             studentId: string;
+        };
+        CreateMarkDto: {
+            /** Format: uuid */
+            blockId: string;
+            /**
+             * @description Only for text selections. Null clears the highlight.
+             * @enum {string|null}
+             */
+            color?: "YELLOW" | "GREEN" | "BLUE" | "PINK" | "PURPLE" | null;
+            /** @description Exclusive UTF-16 offset in the same block. */
+            end?: number;
+            /** Format: uuid */
+            lessonId: string;
+            note?: string | null;
+            /** Format: uuid */
+            publicationId: string;
+            /** @description Inclusive UTF-16 offset in the element’s concatenated text. Omit both offsets for the whole block. */
+            start?: number;
         };
         CreateNewStudentEnrollmentDto: {
             /**
@@ -1376,6 +2055,10 @@ export interface components {
             mode: "CREATE_NEW";
             /** @example 20260001 */
             studentNumber?: string | null;
+        };
+        CreateSectionDto: {
+            description?: string | null;
+            title: string;
         };
         CreateStudentDto: {
             /**
@@ -1407,6 +2090,21 @@ export interface components {
             middleName?: string | null;
             position?: string | null;
         };
+        CreateThreadDto: {
+            /** Format: uuid */
+            blockId: string;
+            /** @description Exclusive UTF-16 offset in the same block. */
+            end?: number;
+            /** @enum {string} */
+            kind: "QUESTION" | "DISCUSSION";
+            /** Format: uuid */
+            lessonId: string;
+            /** Format: uuid */
+            publicationId: string;
+            /** @description Inclusive UTF-16 offset in the element’s concatenated text. Omit both offsets for the whole block. */
+            start?: number;
+            text: string;
+        };
         CreatedGroup: {
             admissionYear: number;
             code: string;
@@ -1436,6 +2134,125 @@ export interface components {
             deleted: boolean;
             /** Format: uuid */
             id: string;
+        };
+        DetailsBlock: {
+            blocks: components["schemas"]["LessonV2Block"][];
+            expanded?: boolean;
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            title: string;
+            /** @enum {string} */
+            type: "details";
+        };
+        DiffBlock: {
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            exampleId?: string;
+            fileName?: string;
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            language?: string;
+            lineNumbers?: boolean;
+            lines: components["schemas"]["DiffLine"][];
+            /** @enum {string} */
+            type: "diff";
+        };
+        DiffLine: {
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            /** @enum {string} */
+            kind: "context" | "added" | "removed";
+            text: string;
+        };
+        DiscussionSettings: {
+            /**
+             * @description Allow new discussion topics and replies. Existing history stays readable.
+             * @default true
+             */
+            discussionsEnabled: boolean;
+        };
+        DividerBlock: {
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            /** @enum {string} */
+            type: "divider";
+        };
+        DraftBase: {
+            /**
+             * Format: uuid
+             * @description Last observed section revision.
+             */
+            expectedRevisionId: string;
+        };
+        DraftLesson: {
+            document: components["schemas"]["LessonDocument"] | components["schemas"]["LessonDocumentV2"];
+            files: components["schemas"]["FileView"][];
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            revisionId: string;
+            title: string;
+        };
+        EditLessonDto: {
+            document?: components["schemas"]["LessonDocument"] | components["schemas"]["LessonDocumentV2"];
+            /**
+             * Format: uuid
+             * @description Last observed section revision.
+             */
+            expectedRevisionId: string;
+            title?: string;
+        };
+        EditMarkDto: {
+            /**
+             * @description Only for text selections. Null clears the highlight.
+             * @enum {string|null}
+             */
+            color?: "YELLOW" | "GREEN" | "BLUE" | "PINK" | "PURPLE" | null;
+            note?: string | null;
+        };
+        EditSectionDto: {
+            description?: string | null;
+            /**
+             * Format: uuid
+             * @description Last observed section revision.
+             */
+            expectedRevisionId: string;
+            /** @description Full permutation of the current lesson IDs. */
+            lessonOrder?: string[];
+            title?: string;
+        };
+        EmbedBlock: {
+            /** @enum {string} */
+            align?: "left" | "center" | "right" | "justify";
+            caption?: string;
+            height?: number;
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            /** @enum {string} */
+            type: "embed";
+            /**
+             * Format: uri
+             * @description Absolute HTTPS URL without credentials.
+             */
+            url: string;
+            width?: number;
         };
         EndOfferingGroupDto: {
             reason?: string;
@@ -1572,6 +2389,74 @@ export interface components {
              */
             mode: "EXISTING";
         };
+        FilePage: {
+            items: components["schemas"]["FileView"][];
+            limit: number;
+            page: number;
+            total: number;
+            totalPages: number;
+        };
+        FileView: {
+            bytes: number;
+            /** @enum {string} */
+            category: "IMAGE" | "DOCUMENT" | "SOURCE" | "ARCHIVE" | "AUDIO" | "VIDEO";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            fileId: string;
+            /** Format: uuid */
+            id: string;
+            mediaType: string;
+            name: string;
+            version: number;
+        };
+        FootnoteBlock: {
+            content: components["schemas"]["LessonInline"][];
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            /** @enum {string} */
+            type: "footnote";
+        };
+        FootnoteRef: {
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            footnoteId: string;
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            /** @enum {string} */
+            type: "footnote-ref";
+        };
+        FormulaBlock: {
+            /** @enum {string} */
+            align?: "left" | "center" | "right" | "justify";
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            latex: string;
+            /** @enum {string} */
+            type: "formula";
+        };
+        GalleryBlock: {
+            caption?: string;
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            images: components["schemas"]["ImageBlock"][];
+            /** @enum {string} */
+            type: "gallery";
+        };
         GroupView: {
             admissionYear: number;
             code: string;
@@ -1593,6 +2478,19 @@ export interface components {
             page: number;
             total: number;
             totalPages: number;
+        };
+        HeadingBlock: {
+            /** @enum {string} */
+            align?: "left" | "center" | "right" | "justify";
+            content: components["schemas"]["LessonInline"][];
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            level: number;
+            /** @enum {string} */
+            type: "heading";
         };
         HistoryPage: {
             items: components["schemas"]["HistoryRecord"][];
@@ -1640,6 +2538,135 @@ export interface components {
             mustChangePassword: boolean;
             roles: ("ADMIN" | "TEACHER" | "STUDENT")[];
         };
+        ImageBlock: {
+            /** @enum {string} */
+            align?: "left" | "center" | "right" | "justify";
+            alt?: string;
+            caption?: string;
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            fileVersionId: string;
+            height?: number;
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            /** @enum {string} */
+            type: "image";
+            width?: number;
+        };
+        InlineFormula: {
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            latex: string;
+            /** @enum {string} */
+            type: "formula";
+        };
+        LessonBlock: {
+            fileName?: string;
+            /**
+             * Format: uuid
+             * @description Required for image, audio, video, file and pdf. Exact version linked to this course.
+             */
+            fileVersionId?: string;
+            /**
+             * Format: uuid
+             * @description Keep the same ID when editing or moving this block.
+             */
+            id: string;
+            language?: string;
+            /** @description Literal text, never executable HTML or code. */
+            text: string;
+            /** @enum {string} */
+            type: "paragraph" | "heading" | "quote" | "callout" | "list-item" | "formula" | "code" | "terminal" | "output" | "diff" | "footnote" | "image" | "audio" | "video" | "file" | "pdf" | "embed";
+            /**
+             * Format: uri
+             * @description HTTPS reference for embed blocks only. Never fetched by the server.
+             */
+            url?: string;
+        };
+        LessonColumn: {
+            blocks: components["schemas"]["LessonV2Block"][];
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+        };
+        LessonDocument: {
+            /** @description Ordered blocks with unique UUIDs. */
+            blocks: components["schemas"]["LessonBlock"][];
+            /** @enum {integer} */
+            schemaVersion: 1;
+        };
+        LessonDocumentV2: {
+            blocks: components["schemas"]["LessonV2Block"][];
+            /** @enum {integer} */
+            schemaVersion: 2;
+        };
+        LessonInline: components["schemas"]["LessonText"] | components["schemas"]["InlineFormula"] | components["schemas"]["FootnoteRef"];
+        LessonOutline: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+        };
+        LessonRelease: {
+            /** Format: uuid */
+            lessonId: string;
+            /**
+             * Format: date-time
+             * @description Opening instant with UTC offset.
+             */
+            opensAt?: string;
+        };
+        LessonText: {
+            /** @enum {string} */
+            background?: "gray" | "red" | "orange" | "yellow" | "green" | "teal" | "blue" | "purple" | "pink";
+            /** @enum {string} */
+            color?: "gray" | "red" | "orange" | "yellow" | "green" | "teal" | "blue" | "purple" | "pink";
+            /** @description HTTPS URL or # followed by a target UUID. */
+            href?: string;
+            marks?: ("bold" | "italic" | "underline" | "strike" | "code")[];
+            text: string;
+            /** @enum {string} */
+            type: "text";
+        };
+        LessonV2Block: components["schemas"]["ParagraphBlock"] | components["schemas"]["HeadingBlock"] | components["schemas"]["QuoteBlock"] | components["schemas"]["CalloutBlock"] | components["schemas"]["ListBlock"] | components["schemas"]["ChecklistBlock"] | components["schemas"]["TableBlock"] | components["schemas"]["FormulaBlock"] | components["schemas"]["DividerBlock"] | components["schemas"]["DetailsBlock"] | components["schemas"]["FootnoteBlock"] | components["schemas"]["ColumnsBlock"] | components["schemas"]["GalleryBlock"] | components["schemas"]["ImageBlock"] | components["schemas"]["AttachmentBlock"] | components["schemas"]["PdfBlock"] | components["schemas"]["AudioBlock"] | components["schemas"]["VideoBlock"] | components["schemas"]["EmbedBlock"] | components["schemas"]["CodeBlock"] | components["schemas"]["DiffBlock"] | components["schemas"]["TerminalBlock"] | components["schemas"]["OutputBlock"];
+        LineHighlight: {
+            from: number;
+            to: number;
+        };
+        LinkResourceDto: {
+            /** Format: uuid */
+            versionId: string;
+        };
+        ListBlock: {
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            items: components["schemas"]["ListItemV2"][];
+            /** @enum {string} */
+            style: "ordered" | "unordered";
+            /** @enum {string} */
+            type: "list";
+        };
+        ListItemV2: {
+            blocks?: components["schemas"]["LessonV2Block"][];
+            content: components["schemas"]["LessonInline"][];
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+        };
         LoginDto: {
             /** Format: email */
             email: string;
@@ -1661,6 +2688,36 @@ export interface components {
         LoginView: {
             accessToken: string;
             user: components["schemas"]["LoginUser"];
+        };
+        MarkPage: {
+            items: components["schemas"]["MarkView"][];
+            limit: number;
+            page: number;
+            total: number;
+            totalPages: number;
+        };
+        MarkView: {
+            /** Format: uuid */
+            blockId: string;
+            /** @enum {string|null} */
+            color: "YELLOW" | "GREEN" | "BLUE" | "PINK" | "PURPLE" | null;
+            /** Format: date-time */
+            createdAt: string;
+            end: number | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            lessonId: string;
+            note: string | null;
+            /** Format: uuid */
+            publicationId: string;
+            /** Format: uuid */
+            revisionId: string;
+            /** Format: uuid */
+            sectionId: string;
+            start: number | null;
+            /** Format: date-time */
+            updatedAt: string;
         };
         MembershipDetail: {
             /** Format: uuid */
@@ -1709,6 +2766,15 @@ export interface components {
             /** @enum {string} */
             status: "ACTIVE" | "TRANSFERRED" | "EXPELLED" | "GRADUATED" | "ACADEMIC_LEAVE" | "COMPLETED";
             student: components["schemas"]["StudentIdentity"];
+        };
+        NavigationSettings: {
+            /** @default false */
+            numbering: boolean;
+            /**
+             * @description Require completion of the preceding published lesson in addition to the opening date.
+             * @default true
+             */
+            sequential: boolean;
         };
         NewEnrollment: {
             /**
@@ -1816,8 +2882,50 @@ export interface components {
             name: string;
             students: number;
         };
+        OutputBlock: {
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            exampleId?: string;
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            text: string;
+            /** @enum {string} */
+            type: "output";
+        };
+        ParagraphBlock: {
+            /** @enum {string} */
+            align?: "left" | "center" | "right" | "justify";
+            content: components["schemas"]["LessonInline"][];
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            /** @enum {string} */
+            type: "paragraph";
+        };
         PasswordChanged: {
             message: string;
+        };
+        PdfBlock: {
+            caption?: string;
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            fileVersionId: string;
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            /** @enum {string} */
+            type: "pdf";
         };
         ProfileView: {
             /** Format: date-time */
@@ -1827,8 +2935,108 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        ProgressView: {
+            assignments: components["schemas"]["Counts"];
+            lessons: components["schemas"]["Counts"];
+        };
+        PublicationView: {
+            /** Format: uuid */
+            authorId: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            offeringId: string;
+            /** Format: date-time */
+            publishedAt: string;
+            /** Format: uuid */
+            publisherId: string;
+            /** @description Null means all lessons immediately. */
+            releases: components["schemas"]["LessonRelease"][] | null;
+            section: components["schemas"]["SectionOutline"];
+        };
+        PublishResourceDto: {
+            /** Format: uuid */
+            versionId: string;
+            visible: boolean;
+        };
+        PublishSectionDto: {
+            offeringIds: string[];
+            /** @description Full selection for these offerings. Omit for all lessons now, [] to withdraw the section. */
+            releases?: components["schemas"]["LessonRelease"][];
+            /** Format: uuid */
+            revisionId: string;
+        };
+        QuoteBlock: {
+            /** @enum {string} */
+            align?: "left" | "center" | "right" | "justify";
+            author?: string;
+            content: components["schemas"]["LessonInline"][];
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            source?: string;
+            /**
+             * Format: uri
+             * @description Absolute HTTPS URL without credentials.
+             */
+            sourceUrl?: string;
+            /** @enum {string} */
+            type: "quote";
+        };
+        ReleasedLesson: {
+            completed: boolean;
+            /** Format: uuid */
+            id: string;
+            locked: boolean;
+            /** Format: date-time */
+            opensAt: string | null;
+            /** Format: uuid */
+            requiresLessonId: string | null;
+            title: string;
+        };
+        ReleasedSection: {
+            description: string | null;
+            /** Format: uuid */
+            id: string;
+            lessons: components["schemas"]["ReleasedLesson"][];
+            progress: components["schemas"]["ProgressView"];
+            /** Format: uuid */
+            publicationId: string;
+            /** Format: uuid */
+            revisionId: string;
+            title: string;
+        };
+        RemovedMark: {
+            /** Format: uuid */
+            id: string;
+        };
         ReopenAcademicTermDto: {
             reason: string;
+        };
+        ReplyDto: {
+            text: string;
+        };
+        ReplyPage: {
+            items: components["schemas"]["ReplyView"][];
+            limit: number;
+            page: number;
+            total: number;
+            totalPages: number;
+        };
+        ReplyView: {
+            /** Format: uuid */
+            authorId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            text: string;
+            /** Format: uuid */
+            threadId: string;
+            /** Format: date-time */
+            updatedAt: string;
         };
         ResetStudentPassword: {
             /** @example true */
@@ -1837,6 +3045,15 @@ export interface components {
             studentId: string;
             /** @example <one-time password> */
             temporaryPassword: string;
+        };
+        RestoreSectionDto: {
+            /** @enum {boolean} */
+            confirm: true;
+            /**
+             * Format: uuid
+             * @description Last observed section revision.
+             */
+            expectedRevisionId: string;
         };
         RolloverConflict: {
             /** @example ROLLOVER_MEMBERSHIP_CONFLICT */
@@ -1890,6 +3107,15 @@ export interface components {
             inactiveAccounts: number;
             /** @example 3 */
             totalActiveMemberships: number;
+        };
+        SectionOutline: {
+            description: string | null;
+            /** Format: uuid */
+            id: string;
+            lessons: components["schemas"]["LessonOutline"][];
+            /** Format: uuid */
+            revisionId: string;
+            title: string;
         };
         SelectedConflict: {
             /** Format: uuid */
@@ -1962,6 +3188,31 @@ export interface components {
             /** @example null */
             middleName: string | null;
         };
+        StudentLesson: {
+            completed: boolean;
+            document: components["schemas"]["LessonDocument"] | components["schemas"]["LessonDocumentV2"];
+            files: components["schemas"]["FileView"][];
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            publicationId: string;
+            readOnly: boolean;
+            /** Format: uuid */
+            revisionId: string;
+            title: string;
+        };
+        StudentOutline: {
+            /** @default false */
+            numbering: boolean;
+            progress: components["schemas"]["ProgressView"];
+            readOnly: boolean;
+            sections: components["schemas"]["ReleasedSection"][];
+            /**
+             * @description Require completion of the preceding published lesson in addition to the opening date.
+             * @default true
+             */
+            sequential: boolean;
+        };
         StudentStatusDto: {
             /** @example false */
             isActive: boolean;
@@ -1996,6 +3247,29 @@ export interface components {
             page: number;
             total: number;
             totalPages: number;
+        };
+        TableBlock: {
+            caption?: string;
+            headerColumn?: boolean;
+            headerRow?: boolean;
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            rows: components["schemas"]["TableCell"][][];
+            /** @enum {string} */
+            type: "table";
+        };
+        TableCell: {
+            /** @enum {string} */
+            align?: "left" | "center" | "right" | "justify";
+            content: components["schemas"]["LessonInline"][];
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
         };
         TeacherStudent: {
             /**
@@ -2085,6 +3359,55 @@ export interface components {
             number: number;
             /** Format: date */
             startDate: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TerminalBlock: {
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            exampleId?: string;
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            language?: string;
+            text: string;
+            /** @enum {string} */
+            type: "terminal";
+        };
+        ThreadPage: {
+            discussionsEnabled: boolean;
+            items: components["schemas"]["ThreadView"][];
+            limit: number;
+            page: number;
+            total: number;
+            totalPages: number;
+        };
+        ThreadView: {
+            /** Format: uuid */
+            authorId: string;
+            /** Format: uuid */
+            blockId: string;
+            /** Format: date-time */
+            createdAt: string;
+            end: number | null;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "QUESTION" | "DISCUSSION";
+            /** Format: uuid */
+            lessonId: string;
+            /** Format: uuid */
+            publicationId: string;
+            /** Format: uuid */
+            revisionId: string;
+            /** Format: uuid */
+            sectionId: string;
+            start: number | null;
+            text: string;
             /** Format: date-time */
             updatedAt: string;
         };
@@ -2188,6 +3511,25 @@ export interface components {
         };
         UpdateTeacherStatusDto: {
             isActive: boolean;
+        };
+        VideoBlock: {
+            /** @enum {string} */
+            align?: "left" | "center" | "right" | "justify";
+            caption?: string;
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            fileVersionId: string;
+            height?: number;
+            /**
+             * Format: uuid
+             * @description UUID v4
+             */
+            id: string;
+            /** @enum {string} */
+            type: "video";
+            width?: number;
         };
         YearSummary: {
             /** Format: uuid */
@@ -4877,6 +6219,377 @@ export interface operations {
             };
         };
     };
+    FilesController_course: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                courseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FilePage"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    FilesController_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkResourceDto"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileView"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description COURSE_ARCHIVED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    FilesController_courseDownload: {
+        parameters: {
+            query?: {
+                disposition?: "inline" | "attachment";
+            };
+            header?: {
+                /** @description One byte range, e.g. bytes=0-4095 */
+                Range?: string;
+            };
+            path: {
+                courseId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Full file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/gzip": string;
+                    "application/octet-stream": string;
+                    "application/pdf": string;
+                    "application/x-7z-compressed": string;
+                    "application/zip": string;
+                    "audio/*": string;
+                    "image/*": string;
+                    "video/*": string;
+                };
+            };
+            /** @description Single byte range */
+            206: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/gzip": string;
+                    "application/octet-stream": string;
+                    "application/pdf": string;
+                    "application/x-7z-compressed": string;
+                    "application/zip": string;
+                    "audio/*": string;
+                    "image/*": string;
+                    "video/*": string;
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Role denied or lesson locked */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description File unavailable or inaccessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid or unsatisfiable range */
+            416: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DeliverySettingsController_navigation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NavigationSettings"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    DeliverySettingsController_setNavigation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NavigationSettings"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NavigationSettings"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description COURSE_ARCHIVED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     CoursesController_offeringsList: {
         parameters: {
             query?: {
@@ -5322,6 +7035,149 @@ export interface operations {
             };
         };
     };
+    DeliverySettingsController_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+                offeringId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArchiveSettings"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    DeliverySettingsController_setArchive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+                offeringId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArchiveSettings"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArchiveSettings"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description COURSE_ARCHIVED, COURSE_OFFERING_ARCHIVED, ACADEMIC_YEAR_CLOSED, ACADEMIC_TERM_CLOSED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     CoursesController_completeOffering: {
         parameters: {
             query?: never;
@@ -5390,6 +7246,149 @@ export interface operations {
                 };
             };
             /** @description INVALID_COURSE_OFFERING_STATUS_TRANSITION, ACADEMIC_YEAR_CLOSED or ACADEMIC_TERM_CLOSED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AnnotationsController_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+                offeringId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscussionSettings"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AnnotationsController_setSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+                offeringId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscussionSettings"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscussionSettings"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description CONTENT_READ_ONLY, ACADEMIC_TERM_CLOSED, ACADEMIC_YEAR_CLOSED */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6146,6 +8145,149 @@ export interface operations {
             };
         };
     };
+    FilesController_published: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+                offeringId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileView"][];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    FilesController_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+                offeringId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishResourceDto"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishResourceDto"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description COURSE_ARCHIVED, COURSE_OFFERING_ARCHIVED, ACADEMIC_YEAR_CLOSED, ACADEMIC_TERM_CLOSED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     CoursesController_reopenOffering: {
         parameters: {
             query?: never;
@@ -6214,6 +8356,223 @@ export interface operations {
                 };
             };
             /** @description INVALID_COURSE_OFFERING_STATUS_TRANSITION, COURSE_NOT_ACTIVE, ACADEMIC_YEAR_CLOSED or ACADEMIC_TERM_CLOSED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AnnotationsController_teacherThreads: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                lessonId?: string;
+            };
+            header?: never;
+            path: {
+                courseId: string;
+                offeringId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThreadPage"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AnnotationsController_teacherReplies: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                courseId: string;
+                offeringId: string;
+                threadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReplyPage"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AnnotationsController_teacherReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+                offeringId: string;
+                threadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplyDto"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReplyView"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description DISCUSSIONS_DISABLED, CONTENT_READ_ONLY, ACADEMIC_TERM_CLOSED, ACADEMIC_YEAR_CLOSED */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6301,6 +8660,823 @@ export interface operations {
             };
         };
     };
+    ContentController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SectionOutline"][];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ContentController_createSection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSectionDto"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SectionOutline"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description COURSE_ARCHIVED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ContentController_editSection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+                sectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditSectionDto"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SectionOutline"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description COURSE_ARCHIVED, SECTION_REVISION_CONFLICT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ContentController_createLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+                sectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLessonDto"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SectionOutline"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description COURSE_ARCHIVED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ContentController_lesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+                sectionId: string;
+                lessonId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftLesson"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ContentController_editLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+                sectionId: string;
+                lessonId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditLessonDto"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SectionOutline"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description COURSE_ARCHIVED, SECTION_REVISION_CONFLICT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Lesson save JSON exceeds 2 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ContentController_removeLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+                sectionId: string;
+                lessonId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftBase"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SectionOutline"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description COURSE_ARCHIVED, SECTION_REVISION_CONFLICT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ContentController_history: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+                sectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationView"][];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ContentController_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+                sectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishSectionDto"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationView"][];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description COURSE_ARCHIVED, COURSE_OFFERING_ARCHIVED, ACADEMIC_YEAR_CLOSED, ACADEMIC_TERM_CLOSED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ContentController_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+                sectionId: string;
+                lessonId: string;
+                revisionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftLesson"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ContentController_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+                sectionId: string;
+                revisionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestoreSectionDto"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SectionOutline"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description COURSE_ARCHIVED, SECTION_REVISION_CONFLICT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     StudentCoursesController_list: {
         parameters: {
             query?: {
@@ -6350,6 +9526,1178 @@ export interface operations {
             };
             /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    DeliveryController_lesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollmentId: string;
+                lessonId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentLesson"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    DeliveryController_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollmentId: string;
+                lessonId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompleteLessonDto"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentOutline"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description CONTENT_READ_ONLY, PUBLICATION_CHANGED, ASSIGNMENTS_PENDING, ACADEMIC_YEAR_CLOSED, ACADEMIC_TERM_CLOSED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    FilesController_attachment: {
+        parameters: {
+            query?: {
+                disposition?: "inline" | "attachment";
+            };
+            header?: {
+                /** @description One byte range, e.g. bytes=0-4095 */
+                Range?: string;
+            };
+            path: {
+                enrollmentId: string;
+                lessonId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Full file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/gzip": string;
+                    "application/octet-stream": string;
+                    "application/pdf": string;
+                    "application/x-7z-compressed": string;
+                    "application/zip": string;
+                    "audio/*": string;
+                    "image/*": string;
+                    "video/*": string;
+                };
+            };
+            /** @description Single byte range */
+            206: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/gzip": string;
+                    "application/octet-stream": string;
+                    "application/pdf": string;
+                    "application/x-7z-compressed": string;
+                    "application/zip": string;
+                    "audio/*": string;
+                    "image/*": string;
+                    "video/*": string;
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Role denied or lesson locked */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description File unavailable or inaccessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid or unsatisfiable range */
+            416: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AnnotationsController_original: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollmentId: string;
+                lessonId: string;
+                publicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentLesson"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AnnotationsController_originalFile: {
+        parameters: {
+            query?: {
+                disposition?: "inline" | "attachment";
+            };
+            header?: {
+                /** @description One byte range, e.g. bytes=0-4095 */
+                Range?: string;
+            };
+            path: {
+                enrollmentId: string;
+                lessonId: string;
+                publicationId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Full file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/gzip": string;
+                    "application/octet-stream": string;
+                    "application/pdf": string;
+                    "application/x-7z-compressed": string;
+                    "application/zip": string;
+                    "audio/*": string;
+                    "image/*": string;
+                    "video/*": string;
+                };
+            };
+            /** @description Single byte range */
+            206: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/gzip": string;
+                    "application/octet-stream": string;
+                    "application/pdf": string;
+                    "application/x-7z-compressed": string;
+                    "application/zip": string;
+                    "audio/*": string;
+                    "image/*": string;
+                    "video/*": string;
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Role denied or lesson locked */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description File unavailable or inaccessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid or unsatisfiable range */
+            416: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FilesController_library: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileView"][];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    FilesController_resource: {
+        parameters: {
+            query?: {
+                disposition?: "inline" | "attachment";
+            };
+            header?: {
+                /** @description One byte range, e.g. bytes=0-4095 */
+                Range?: string;
+            };
+            path: {
+                enrollmentId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Full file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/gzip": string;
+                    "application/octet-stream": string;
+                    "application/pdf": string;
+                    "application/x-7z-compressed": string;
+                    "application/zip": string;
+                    "audio/*": string;
+                    "image/*": string;
+                    "video/*": string;
+                };
+            };
+            /** @description Single byte range */
+            206: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/gzip": string;
+                    "application/octet-stream": string;
+                    "application/pdf": string;
+                    "application/x-7z-compressed": string;
+                    "application/zip": string;
+                    "audio/*": string;
+                    "image/*": string;
+                    "video/*": string;
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Role denied or lesson locked */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description File unavailable or inaccessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid or unsatisfiable range */
+            416: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AnnotationsController_marks: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                lessonId?: string;
+            };
+            header?: never;
+            path: {
+                enrollmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarkPage"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AnnotationsController_createMark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateMarkDto"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarkView"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description PUBLICATION_CHANGED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AnnotationsController_removeMark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollmentId: string;
+                markId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemovedMark"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AnnotationsController_editMark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollmentId: string;
+                markId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditMarkDto"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarkView"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    DeliveryController_outline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentOutline"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AnnotationsController_studentThreads: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                lessonId?: string;
+            };
+            header?: never;
+            path: {
+                enrollmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThreadPage"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AnnotationsController_createThread: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateThreadDto"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThreadView"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description PUBLICATION_CHANGED, DISCUSSIONS_DISABLED, CONTENT_READ_ONLY, ACADEMIC_TERM_CLOSED, ACADEMIC_YEAR_CLOSED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AnnotationsController_studentReplies: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                enrollmentId: string;
+                threadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReplyPage"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AnnotationsController_studentReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollmentId: string;
+                threadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplyDto"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReplyView"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description DISCUSSIONS_DISABLED, CONTENT_READ_ONLY, ACADEMIC_TERM_CLOSED, ACADEMIC_YEAR_CLOSED */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6477,6 +10825,306 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiError"];
                 };
+            };
+        };
+    };
+    FilesController_personal: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FilePage"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    FilesController_upload: {
+        parameters: {
+            query: {
+                /** @description Original filename including extension, without a path. */
+                name: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileView"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Category size limit exceeded */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Expected unencoded application/octet-stream */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FilesController_personalDownload: {
+        parameters: {
+            query?: {
+                disposition?: "inline" | "attachment";
+            };
+            header?: {
+                /** @description One byte range, e.g. bytes=0-4095 */
+                Range?: string;
+            };
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Full file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/gzip": string;
+                    "application/octet-stream": string;
+                    "application/pdf": string;
+                    "application/x-7z-compressed": string;
+                    "application/zip": string;
+                    "audio/*": string;
+                    "image/*": string;
+                    "video/*": string;
+                };
+            };
+            /** @description Single byte range */
+            206: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/gzip": string;
+                    "application/octet-stream": string;
+                    "application/pdf": string;
+                    "application/x-7z-compressed": string;
+                    "application/zip": string;
+                    "audio/*": string;
+                    "image/*": string;
+                    "video/*": string;
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Role denied or lesson locked */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description File unavailable or inaccessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid or unsatisfiable range */
+            416: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FilesController_replace: {
+        parameters: {
+            query: {
+                /** @description Original filename including extension, without a path. */
+                name: string;
+            };
+            header?: never;
+            path: {
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileView"];
+                };
+            };
+            /** @description Invalid fields, parameters or calendar bounds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing, expired or revoked JWT, or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Unauthorized",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Insufficient role, missing teacher profile or PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found or outside the caller’s groups */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Category size limit exceeded */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Expected unencoded application/octet-stream */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

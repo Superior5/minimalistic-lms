@@ -94,12 +94,12 @@ past 120,000 UTF-16 units across v2 runs and rejects split surrogate pairs.
 One HTTP run failed while appending a lesson in the delivery scenario.
 Two subsequent full uncached runs passed without changes. The cause remains
 unconfirmed. Freshly generated OpenAPI declarations compiled in isolation.
-The frontend must regenerate its checked-in types at the start of F8.
+The frontend regenerated its checked-in types for Stage 5 during [F8 preparation](frontend/F8.md).
 
 ## Remaining work
 
 - Email verification, student consent and independent registration are outside Stage 3. Enrollment attempts may reveal availability. The 60-attempt per minute quota is per actor and process.
-- The F8 editor and reader for [learning content](modules/learning-content.md), assignments, submissions, reviews, grades, gradebook and dashboard remain future stages; ADR-014 defines the publication boundary.
+- F8 A–E include initial editing, reading and libraries. Release management, progress UI, annotations, assignments, submissions, reviews, grades, gradebook and dashboard remain pending; ADR-014 defines the publication boundary.
 - Access JWT is implemented; refresh tokens, password recovery, 2FA, and external identity providers are not.
 - Rollover previews load the open roster. A shared table lock delays calendar writes during execution. After a conflict refresh the preview.
 
@@ -117,4 +117,4 @@ The frontend must regenerate its checked-in types at the start of F8.
 
 ## Current development stage
 
-Stages 0, 1, 1.1, 2, 2.1, 3, 3.1, 4 and 5 are implemented. The [frontend](frontend/CURRENT_STATE.md) implements Stage 4 course workflows through F7.1. The next shared milestone is learning content (frontend F8). [ADR-014](decisions/ADR-014-versioned-course-materials.md) defines immutable revisions and offering-specific publications. Authoring, section publication and student delivery APIs are available. Stage 5.6 covers annotations and discussions. Stage 5.2 supports [lesson documents v2](modules/lesson-document-v2.md) alongside v1. Follow the [F8 handoff](modules/f8-handoff.md) to regenerate client types and integrate the editor and reader.
+Stages 0, 1, 1.1, 2, 2.1, 3, 3.1, 4 and 5 are implemented. The [frontend](frontend/CURRENT_STATE.md) implements F7.1 course workflows and the first [F8 A–E integration](frontend/F8.md). [ADR-014](decisions/ADR-014-versioned-course-materials.md) defines immutable revisions and offering-specific publications. Authoring, section publication and student delivery APIs are available. Stage 5.6 covers annotations and discussions. Stage 5.2 supports [lesson documents v2](modules/lesson-document-v2.md) alongside v1. Follow the [F8 handoff](modules/f8-handoff.md) for the first teacher-to-student integration.

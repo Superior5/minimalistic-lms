@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { returnTo } from '@/shared/navigation'
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -54,7 +55,10 @@ const queryClient = useQueryClient()
 const filters = computed(() => parseAcademicQuery(route.query))
 
 function applyFilters(next: Partial<AcademicListFilters>) {
-  void router.replace({ query: academicQuery({ ...filters.value, ...next }) })
+  const query = academicQuery({ ...filters.value, ...next })
+  if (next.year) return router.push({ query })
+  if ('year' in next) return returnTo(router, query)
+  return router.replace({ query })
 }
 
 const statusValue = computed(() => filters.value.status ?? 'all')

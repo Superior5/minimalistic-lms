@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { returnTo } from '@/shared/navigation'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -54,9 +55,10 @@ const queryClient = useQueryClient()
 const filters = computed(() => parseCourseQuery(route.query))
 
 function applyRouteQuery(next: Partial<ReturnType<typeof parseCourseQuery>>) {
-  return router.replace({
-    query: courseQuery({ ...filters.value, ...next }),
-  })
+  const query = courseQuery({ ...filters.value, ...next })
+  if (next.offeringId) return router.push({ query })
+  if ('offeringId' in next) return returnTo(router, query)
+  return router.replace({ query })
 }
 
 const calendarQuery = useQuery({

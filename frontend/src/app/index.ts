@@ -1,4 +1,6 @@
 import './global.css'
+import { layerKey } from '@/shared/navigation'
+import { contextualHistory } from './navigation'
 import { watch } from 'vue'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
@@ -53,8 +55,11 @@ export function createApplication(
     onUnauthorized: (snapshot) => coordinator.handleUnauthorized(snapshot),
     onPasswordChangeRequired: (snapshot) => coordinator.handlePasswordChangeRequired(snapshot),
   })
-  const router = createAppRouter(history, coordinator, authStore)
+  const navigation = contextualHistory(history)
+  const router = createAppRouter(navigation.history, coordinator, authStore)
+  router.beforeEach(navigation.ready)
   const app = createApp(App).use(pinia).use(router).use(VueQueryPlugin, { queryClient })
+  app.provide(layerKey, navigation.register)
   app.provide(authKey, coordinator)
   app.provide(settingsKey, settings)
   app.provide(apiKey, api)
@@ -85,6 +90,16 @@ export function createApplication(
     },
   )
 
+  const stopRecoveryWatch = watch(
+    () => authStore.user?.id,
+    (id, previous) => {
+      if (previous && previous !== id && typeof indexedDB !== 'undefined') {
+        void import('@/modules/learning')
+          .then(({ forgetDrafts }) => forgetDrafts(previous))
+          .catch(() => undefined)
+      }
+    },
+  )
   const stopRoleWatch = watch(
     () => authStore.user?.roles,
     (roles) => {
@@ -100,6 +115,7 @@ export function createApplication(
 
   function dispose() {
     stopWatch()
+    stopRecoveryWatch()
     stopRoleWatch()
     settings.dispose()
     coordinator.dispose()
