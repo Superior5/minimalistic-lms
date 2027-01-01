@@ -157,7 +157,7 @@ decisions and the local catalog to verify changes.
 
 Successful login uses a 1.2s double-rimmed [circular transition](design-system/motion.md#reduced-motion-and-exceptions)
 to `/space`, a validated space redirect or password change. The session watcher
-navigates immediately. A disabled motion switch, reduced motion or forced colours skip
+navigates immediately. A disabled motion switch, reduced motion or forced colors skip
 the effect.
 
 ## Accepted direction
