@@ -78,7 +78,7 @@ when Web Animations is unavailable and never delays navigation, focus or pointer
 
 Page transitions are skipped when the shared `Движение` setting is disabled, when
 `prefers-reduced-motion: reduce` applies (even if motion was opted in), or when forced
-colours are active.
+colors are active.
 
 ## Reduced motion and exceptions
 
@@ -101,14 +101,14 @@ reset the illustration. The header switch `Движение` stops motion immedi
 A reduced-motion preference starts static and permits explicit opt-in. Keep all
 artwork aria-hidden and independent of validation, submission and navigation.
 
-After a successful form login a themed circle expands from the viewport centre,
+After a successful form login a themed circle expands from the viewport center,
 briefly frames the static Hikma mark and contracts over the destination. The 1200ms
 timeline uses two panel durations for expansion, one for the full cover and two for
 contraction. The SVG rim uses the same radius and easing as the circular clips.
 The outer brand-ink line and inner brand-leaf line keep a constant width in both
 themes. The outgoing view is inert, hidden from assistive technology and transparent
 to pointer events. Keyboard, pointer or focus input dismisses it immediately.
-Skip the wipe when motion is disabled, reduced motion or forced colours are requested,
+Skip the wipe when motion is disabled, reduced motion or forced colors are requested,
 or animation support is missing. Illustration opt-in does not override this rule.
 
 Keep typing, caret movement, text selection, changing numbers, live data and

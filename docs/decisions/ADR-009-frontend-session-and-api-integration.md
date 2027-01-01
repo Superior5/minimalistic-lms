@@ -36,7 +36,7 @@ When VITE_API_BASE_URL is absent, expose an explicit unconfigured state instead 
 guessing a localhost URL. Generate tracked TypeScript definitions into
 frontend/src/shared/api/openapi.d.ts with pinned openapi-typescript and openapi-fetch;
 api:check verifies freshness without overwriting the tracked file. Cover coordinator
-behaviour with MSW in Vitest and browser auth flows with Playwright route mocks.
+behavior with MSW in Vitest and browser auth flows with Playwright route mocks.
 openapi-typescript currently declares a TypeScript 5 peer range while this project
 uses TypeScript 6; frontend/.npmrc enables legacy peer resolution for reproducible
 npm ci installs.

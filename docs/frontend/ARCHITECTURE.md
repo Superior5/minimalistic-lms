@@ -36,7 +36,7 @@ other navigations skip the effect. Other routes use the shared
 [page transition helper](../../frontend/src/shared/motion/pageTransition.ts): a short
 opacity/rise entrance on `App.vue` and nested `SpaceLayout` content, keyed by path
 without query, skipped on the login route (`meta.pageTransition = 'none'`) and disabled
-for reduced motion, forced colours or the shared motion switch.
+for reduced motion, forced colors or the shared motion switch.
 
 ## State and integration
 
