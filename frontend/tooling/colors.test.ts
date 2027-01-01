@@ -25,7 +25,7 @@ it.each(['paper', 'night'])('%s defines every semantic alias and passes contrast
   }
   expect(Object.keys(colors).sort()).toEqual([...roles].sort())
   const pairs = contrast(colors)
-  expect(pairs).toHaveLength(49)
+  expect(pairs).toHaveLength(57)
   for (const { fg, bg, min, ratio } of pairs)
     expect(ratio, fg + ' / ' + bg).toBeGreaterThanOrEqual(min)
 })

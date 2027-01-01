@@ -22,7 +22,7 @@ saved separately from the auth token, theme defaults to paper, and motion follow
 `prefers-reduced-motion` until the user overrides it. The document element receives the
 selected theme; there is still no automatic switching.
 
-Expand each contrast list to inspect 49 pairs calculated from computed CSS. Text needs
+Expand each contrast list to inspect 57 pairs calculated from computed CSS. Text needs
 4.5:1 and meaningful outlines 3:1 before rounding. Use border-control on inputs,
 border-subtle for decoration, text-editorial for small rubrics and brand-leaf for artwork.
 The paper leaf against the page is about 4.34:1. Keep action and success roles separate.
@@ -47,7 +47,7 @@ hk-section 20–24px for working views. Allow long headings to wrap. Use hk-read
 17–18px, hk-body 16px, hk-ui 15px, hk-label and hk-table 14px, hk-caption 13px
 and hk-code 14px. Keep editable mobile text at least 1rem. Inspect Ё/ё, Й/й,
 «кавычки», em dashes and mixed identifiers. Disable programming ligatures and check
-!=, !==, =>, 0/O and 1/l. Apply syntax roles on code-bg and code-text on code-selection.
+!=, !==, =>, 0/O and 1/l. Use code-bg for inline code and listing-bg for editable and rendered lesson listings. Apply syntax roles on both surfaces and code-text on code-selection.
 Allow local scrolling for long source lines.
 
 ## [Ритм и сетка](http://127.0.0.1:6006/?path=/story/foundations--rhythm)

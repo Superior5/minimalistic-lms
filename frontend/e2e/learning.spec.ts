@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 import example from '../../docs/api/lesson-v2.example.json' with { type: 'json' }
 const origin = process.env.VITE_API_BASE_URL || 'http://127.0.0.1:3100'
 const route = '/space/teacher/courses?course=c&materials=1&section=s&lesson=l'
-async function setup(page: Page, fresh = false) {
+async function setup(page: Page, fresh = false, multiple = false) {
   let revisionId = 'r1',
     title = 'Функции',
     document: unknown = example,
@@ -50,7 +50,13 @@ async function setup(page: Page, fresh = false) {
         expect(req.postDataJSON()).toEqual({ title: 'Программирование' })
         return send({ ...section(), lessons: [] }, 201)
       }
+      if (multiple)
+        return send([section(), { ...section(), id: 'two', title: 'Основы SQL', lessons: [] }])
       return send(fresh ? [] : [section()])
+    }
+    if (path.endsWith('/sections/two/lessons') && req.method() === 'POST') {
+      title = req.postDataJSON().title
+      return send({ ...section(), id: 'two', title: 'Основы SQL' }, 201)
     }
     if (path.endsWith('/sections/s/lessons') && req.method() === 'POST') {
       title = req.postDataJSON().title
@@ -128,6 +134,10 @@ test('empty v1, slash menu, autosave and failed save recovery', async ({ page })
   await page.keyboard.press('Control+s')
   await expect(page.getByRole('alert')).toContainText('размер')
   await page.reload()
+  const local = page.getByRole('button', { name: /Локальная копия/ })
+  await expect(local).toHaveAttribute('aria-expanded', 'false')
+  await local.press('Enter')
+  await expect(local).toHaveAttribute('aria-expanded', 'true')
   await page.getByText('Восстановить копию').click()
   await expect(page.getByLabel('Название урока')).toHaveValue('Моя копия')
 })
@@ -241,11 +251,28 @@ test('create a section, add a lesson, save before Back and return with Forward',
   })
   await page.goForward()
   await expect(text).toHaveText('Первый абзац')
-  for (const width of [1440, 1366, 1920, 1024, 768, 390, 360]) {
-    await page.setViewportSize({ width, height: 900 })
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
-    if (process.env.LEARNING_SHOTS)
-      await page.screenshot({ path: '/tmp/workspace-' + width + '.png' })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.evaluate(() => document.fonts.ready)
+  for (const theme of ['paper', 'night']) {
+    if (theme === 'night') await page.getByRole('button', { name: 'Тёмная тема' }).click()
+    for (const [width, height] of [
+      [1440, 900],
+      [1366, 768],
+      [1920, 1080],
+      [1024, 768],
+      [768, 1024],
+      [390, 844],
+      [360, 800],
+    ] as const) {
+      await page.setViewportSize({ width, height })
+      await expect(page.getByRole('button', { name: 'Оглавление', exact: true })).toHaveAttribute(
+        'aria-expanded',
+        String(width >= 1024),
+      )
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      if (process.env.LEARNING_SHOTS)
+        await page.screenshot({ path: '/tmp/workspace-' + theme + '-' + width + '.png' })
+    }
   }
 })
 test('choose the correct file version from a block and save it', async ({ page }) => {
@@ -284,4 +311,203 @@ test('choose the correct file version from a block and save it', async ({ page }
   await expect
     .poll(() => model.draft().document)
     .toMatchObject({ blocks: [{ type: 'audio', fileVersionId: 'v2' }] })
+})
+test('workspace menu and outline are independent and insertion targets the hovered section', async ({
+  page,
+}) => {
+  const model = await setup(page, false, true)
+  model.empty()
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto('/space/teacher/courses?course=c&materials=1')
+  const heading = page.getByRole('heading', { level: 1 })
+  await expect(heading).toHaveText('Программирование')
+  const menu = page.locator('header [aria-controls=space-sidebar]')
+  const outline = page.getByRole('button', { name: 'Оглавление', exact: true })
+  await expect(menu).toHaveAttribute('aria-expanded', 'false')
+  await expect(menu).toHaveCSS('width', '40px')
+  await expect(page.locator('#space-sidebar')).toHaveCSS('width', '0px')
+  await expect(page.locator('#space-sidebar')).toHaveCSS('transition-property', /width/)
+  await expect(page.locator('.lesson-layout')).toHaveCSS(
+    'transition-property',
+    /grid-template-columns/,
+  )
+  await menu.click()
+  await menu.click()
+  await menu.click()
+  await expect(page.locator('#space-sidebar')).toHaveCSS('width', '256px')
+  if (process.env.LEARNING_SHOTS) await page.screenshot({ path: '/tmp/sideopen.png' })
+  const edit = page.getByRole('button', { name: 'Изменить раздел «Основы SQL»' })
+  await edit.focus()
+  await edit.press('Enter')
+  await expect(page.getByLabel('Название', { exact: true })).toHaveValue('Основы SQL')
+  await page.getByRole('button', { name: 'Отмена' }).click()
+  await expect(heading).toHaveText('Программирование')
+  await outline.click()
+  await expect(page.getByText('Показать оглавление')).toHaveCount(0)
+  await expect(page.locator('#course-outline')).toHaveAttribute('inert', '')
+  await outline.click()
+  await page.getByRole('button', { name: 'Основы SQL', exact: true }).click()
+  await expect(heading).toHaveText('Основы SQL')
+  await expect(outline).toHaveAttribute('aria-expanded', 'true')
+  await expect(menu).toHaveAttribute('aria-expanded', 'true')
+  await page.getByRole('button', { name: 'Программирование', exact: true }).click()
+  await expect(heading).toHaveText('Программирование')
+  await menu.click()
+  await page.getByRole('button', { name: 'Действия · Функции' }).click()
+  await expect(page.getByRole('menuitem', { name: 'Выше' }).locator('svg')).toHaveCount(1)
+  await expect(page.getByRole('menuitem', { name: 'Ниже' }).locator('svg')).toHaveCount(1)
+  await expect(page.locator('#space-sidebar')).toHaveCSS('width', '0px')
+  if (process.env.LEARNING_SHOTS) {
+    await expect(page.getByRole('menu')).toHaveCSS('opacity', '1')
+    await page.screenshot({ path: '/tmp/menu8.png' })
+  }
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Основы SQL', exact: true }).hover()
+  const add = page.getByRole('button', { name: 'Добавить урок в раздел «Основы SQL»' })
+  await expect(add).toHaveCSS('opacity', '1')
+  await add.click()
+  await expect(page.getByRole('dialog')).toContainText('Основы SQL')
+  await page.getByLabel('Название', { exact: true }).fill('Первый запрос')
+  await page.getByRole('button', { name: 'Создать', exact: true }).click()
+  await expect(page.getByLabel('Название урока')).toHaveValue('Первый запрос')
+  await expect(page).toHaveURL(/section=two&lesson=l/)
+  await expect(outline).toHaveAttribute('aria-expanded', 'true')
+  await expect(menu).toHaveAttribute('aria-expanded', 'false')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await outline.click()
+  await expect(page.locator('.lesson-layout')).toHaveCSS('transition-duration', '0s')
+  await expect(page.locator('#space-sidebar')).toHaveCSS('transition-duration', '0s')
+})
+test('private video preview decodes a frame inside the editor without autoplay', async ({
+  page,
+}) => {
+  const model = await setup(page)
+  model.empty()
+  const bytes = Buffer.from(
+    await page.evaluate(async () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = 90
+      canvas.height = 160
+      const stream = canvas.captureStream(10)
+      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' })
+      const result = new Promise<Blob>((resolve) => {
+        recorder.ondataavailable = (e) => resolve(e.data)
+      })
+      recorder.start()
+      canvas.getContext('2d')!.fillRect(0, 0, 90, 160)
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      recorder.stop()
+      const data = await result
+      stream.getTracks().forEach((track) => track.stop())
+      return Array.from(new Uint8Array(await data.arrayBuffer()))
+    }),
+  )
+  const headers = {
+    'Access-Control-Allow-Origin': 'http://127.0.0.1:4173',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type, Range',
+    'Access-Control-Expose-Headers': 'Content-Range, Accept-Ranges',
+  }
+  await page.route(origin + '/courses/c/library**', async (r) => {
+    const req = r.request()
+    if (req.method() === 'OPTIONS') return r.fulfill({ status: 204, headers })
+    if (new URL(req.url()).pathname.endsWith('/library'))
+      return r.fulfill({
+        headers,
+        json: {
+          totalPages: 1,
+          items: [
+            {
+              id: 'vid',
+              fileId: 'demo',
+              category: 'VIDEO',
+              mediaType: 'video/webm',
+              version: 1,
+              name: 'Пример',
+              bytes: bytes.length,
+            },
+          ],
+        },
+      })
+    if (!req.headers().authorization) return r.fulfill({ status: 403, headers })
+    const start = Number(req.headers().range?.slice(6).split('-')[0] ?? 0)
+    return r.fulfill({
+      status: 206,
+      headers: {
+        ...headers,
+        'Content-Type': 'video/webm',
+        'Accept-Ranges': 'bytes',
+        'Content-Range': 'bytes ' + start + '-' + (bytes.length - 1) + '/' + bytes.length,
+      },
+      body: bytes.subarray(start),
+    })
+  })
+  await page.goto(route)
+  await page.getByRole('textbox', { name: 'Текст блока' }).press('/')
+  await page.getByRole('button', { name: 'Видео', exact: true }).click()
+  await page.getByRole('combobox', { name: 'Файл курса' }).click()
+  await page.getByRole('option', { name: /Пример/ }).click()
+  const video = page.locator('.edit-preview video')
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.videoWidth)).toBe(90)
+  await expect(video).toHaveJSProperty('paused', true)
+  await expect(video).toHaveJSProperty('controls', true)
+  await page.getByLabel('Подпись').fill('Краткая подпись')
+  await expect(video).toHaveJSProperty('videoWidth', 90)
+  for (const action of ['editor', 'reader']) {
+    if (action === 'reader') await page.getByText('Предпросмотр', { exact: true }).click()
+    const player = page.locator('.lesson-editor video')
+    await expect(player).toHaveJSProperty('videoHeight', 160)
+    await expect(player).toHaveCSS('object-fit', 'contain')
+    const box = await player.boundingBox()
+    expect(box!.width / box!.height).toBeCloseTo(16 / 9, 2)
+  }
+})
+test('Vue pasted without language stays highlighted while editing and reading', async ({
+  page,
+}) => {
+  const model = await setup(page)
+  model.empty()
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto(route)
+  await page.getByRole('textbox', { name: 'Текст блока' }).press('/')
+  await page.getByRole('button', { name: 'Код', exact: true }).click()
+  const field = page.getByRole('textbox', { name: 'Код', exact: true })
+  const source = `<script setup lang="ts">
+import { ref } from 'vue'
+const title = ref('Новый урок')
+</script>
+
+<template>
+  <h1>{{ title }}</h1>
+</template>`
+  await field.fill(source)
+  await expect(page.locator('.syntax-layer .hljs-keyword').first()).toHaveText('import')
+  await expect(field).toHaveValue(source)
+  await expect(field).toHaveCSS('color', 'rgba(0, 0, 0, 0)')
+  if (process.env.LEARNING_SHOTS) await page.screenshot({ path: '/tmp/edvue.png' })
+  await page.getByText('Предпросмотр', { exact: true }).click()
+  const listing = page.locator('.listing')
+  await expect(listing.locator('.hljs-keyword').first()).toHaveText('import')
+  await expect(listing).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  if (process.env.LEARNING_SHOTS) await page.screenshot({ path: '/tmp/readvue.png' })
+  await listing.getByRole('button', { name: 'Перенос' }).click()
+  await expect(listing.locator('pre')).toHaveCSS('white-space', 'pre-wrap')
+  await listing.getByRole('button', { name: 'Свернуть' }).click()
+  await expect(listing.locator('pre')).toHaveCount(0)
+  await listing.getByRole('button', { name: 'Развернуть' }).click()
+  await listing.getByRole('button', { name: 'На весь экран' }).click()
+  await listing.getByRole('button', { name: 'Выйти из полноэкранного режима' }).click()
+  await page.getByRole('button', { name: 'Тёмная тема' }).click()
+  await expect(listing).toHaveCSS('background-color', 'rgb(36, 55, 73)')
+  if (process.env.LEARNING_SHOTS) {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.evaluate(async () => {
+      await Promise.allSettled(
+        document
+          .getAnimations()
+          .filter((a) => a instanceof CSSTransition)
+          .map((a) => a.finished),
+      )
+    })
+    await page.screenshot({ path: '/tmp/nightvue.png' })
+  }
 })

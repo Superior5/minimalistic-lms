@@ -9,6 +9,7 @@ const props = defineProps<{
   kind: string
   alt?: string
   height?: number
+  preview?: boolean
 }>()
 const url = ref(''),
   error = ref(''),
@@ -66,6 +67,7 @@ async function download() {
         v-if="kind === 'image'"
         :src="url"
         :alt="alt ?? file.name"
+        @error="error = 'Не удалось открыть изображение.'"
         :height="height"
         :style="{ maxHeight: height ? height + 'px' : undefined, objectFit: 'contain' }"
       />
@@ -75,14 +77,18 @@ async function download() {
         v-else
         :src="url"
         :height="height"
+        playsinline
         controls
         preload="metadata"
         @error="error = 'Не удалось воспроизвести файл.'"
       />
     </template>
-    <HkButton variant="ghost" size="sm" :disabled="busy" @click="download">
+    <HkButton v-if="!preview" variant="ghost" size="sm" :disabled="busy" @click="download">
       {{ busy ? 'Загрузка…' : 'Скачать' }} · {{ file.name }}
     </HkButton>
+    <span v-if="preview && !url && !error" role="status" class="hk-caption text-muted-ink"
+      >Загрузка превью…</span
+    >
     <span v-if="error" role="alert">{{ error }}</span>
   </div>
 </template>

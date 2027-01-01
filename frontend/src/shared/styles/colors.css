@@ -105,6 +105,7 @@
 
   /* Code */
   --hk-code-bg: var(--hk-ref-sage);
+  --hk-listing-bg: var(--hk-ref-snow);
   --hk-code-text: var(--hk-ref-charcoal);
   --hk-code-keyword: var(--hk-ref-plum);
   --hk-code-function: var(--hk-ref-teal);
@@ -156,6 +157,7 @@
 
   /* Code */
   --hk-code-bg: var(--hk-ref-pine);
+  --hk-listing-bg: var(--hk-ref-navy);
   --hk-code-text: var(--hk-ref-mist);
   --hk-code-keyword: var(--hk-ref-lilac);
   --hk-code-function: var(--hk-ref-celadon);

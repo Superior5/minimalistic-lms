@@ -9,6 +9,8 @@ import { HkButton } from '@/shared/ui/button'
 import { context, type Block, targets, kinds, upgrade } from '../model/document'
 import { useDraft } from '../model/draft'
 import type { S, FileInfo, ContentApi } from '../api/content'
+import LessonCopy from './LessonCopy.vue'
+import { HkAccordion } from '@/shared/ui/accordion'
 import LessonArticle from './LessonArticle.vue'
 import BlocksEditor from './BlocksEditor.vue'
 const props = defineProps<{
@@ -112,10 +114,9 @@ defineExpose({ flush, revision: state.revision, dirty })
     <div v-if="conflict" class="lesson-box">
       <p>Ваша версия осталась в редакторе. Сравните её с текущей перед выбором.</p>
       <template v-if="remote"
-        ><details>
-          <summary>Версия на сервере · {{ remote.title }}</summary>
+        ><HkAccordion :title="'Версия на сервере · ' + remote.title">
           <LessonArticle :document="remote.document" />
-        </details>
+        </HkAccordion>
         <div class="tools">
           <HkButton variant="ghost" size="sm" @click="reconcile(false)"
             >Загрузить с сервера и отменить мои правки</HkButton
@@ -127,28 +128,16 @@ defineExpose({ flush, revision: state.revision, dirty })
       <HkButton variant="ghost" size="sm" v-else @click="refresh">Загрузить для сравнения</HkButton>
     </div>
     <template v-if="!readonly && supported">
-      <div v-for="entry in copies" :key="entry[0]" class="lesson-box">
-        <details>
-          <summary>
-            Локальная копия · {{ new Date(entry[1].time).toLocaleString('ru') }} ·
-            {{ entry[1].draft.title }}
-          </summary>
-          <LessonArticle :document="entry[1].draft.document" />
-        </details>
-        <div class="tools">
-          <HkButton
-            variant="ghost"
-            size="sm"
-            :disabled="dirty || conflict"
-            @click="restore(entry, true)"
-          >
-            Восстановить копию</HkButton
-          ><HkButton variant="ghost" size="sm" @click="restore(entry, false)"
-            >Удалить копию</HkButton
-          >
-        </div>
-      </div></template
-    >
+      <LessonCopy
+        v-for="entry in copies"
+        :key="entry[0]"
+        :time="entry[1].time"
+        :draft="entry[1].draft"
+        :disabled="dirty || conflict"
+        @restore="restore(entry, true)"
+        @discard="restore(entry, false)"
+      />
+    </template>
     <p v-if="!supported" role="alert">Урок содержит неподдерживаемые блоки. Изменения отключены.</p>
     <template v-if="preview || readonly || !supported"
       ><h1 class="hk-title">{{ draft.title }}</h1>

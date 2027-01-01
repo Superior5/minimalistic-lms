@@ -7,11 +7,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuPortal,
 } from 'reka-ui'
+import type { Component } from 'vue'
 import { usePortalTheme } from '../portal'
 defineProps<{
   items: readonly {
     id: string
     label: string
+    icon?: Component
     disabled?: boolean
     danger?: boolean
     separatorBefore?: boolean
@@ -41,7 +43,13 @@ const { anchor, theme } = usePortalTheme()
             :class="{ danger: item.danger }"
             :disabled="item.disabled"
             @select="emit('select', item.id)"
-            >{{ item.label }}</DropdownMenuItem
+            ><component
+              v-if="item.icon"
+              :is="item.icon"
+              :size="16"
+              aria-hidden="true"
+              class="shrink-0"
+            />{{ item.label }}</DropdownMenuItem
           >
         </template>
       </DropdownMenuContent></DropdownMenuPortal
@@ -53,6 +61,9 @@ const { anchor, theme } = usePortalTheme()
   width: 15rem;
   max-height: var(--reka-dropdown-menu-content-available-height);
   overflow-y: auto;
+}
+.hk-flyout.menu .hk-option + .hk-option {
+  margin-top: var(--hk-space-1);
 }
 .hk-option.danger:not([data-disabled]) {
   color: var(--hk-danger-ink);

@@ -38,6 +38,7 @@ export const groups = {
   ],
   Код: [
     'code-bg',
+    'listing-bg',
     'code-text',
     'code-keyword',
     'code-function',
@@ -93,7 +94,9 @@ export function contrast(colors: Record<string, string>) {
     pair('action-foreground', bg)
   for (const state of ['success', 'info', 'warning', 'danger']) pair(state + '-ink', state + '-bg')
   for (const item of ['text', 'keyword', 'function', 'number', 'string', 'comment'])
-    pair('code-' + item, 'code-bg')
+    for (const bg of ['code-bg', 'listing-bg']) pair('code-' + item, bg)
+  pair('action-primary', 'listing-bg')
+  pair('focus-ring', 'listing-bg', 3)
   pair('text-primary', 'bg-note')
   pair('text-editorial', 'bg-note')
   pair('code-text', 'code-selection')

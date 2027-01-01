@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Bookmark, ChevronDown } from 'lucide-vue-next'
+import { Bookmark, ChevronDown, Copy, Pencil, Trash2 } from 'lucide-vue-next'
 import { HkDialog } from '@/shared/ui/dialog'
 import { HkDropdownMenu } from '@/shared/ui/dropdown-menu'
 import { HkTooltip } from '@/shared/ui/tooltip'
@@ -22,9 +22,9 @@ const theme = ref(''),
   dateEnd = ref(''),
   archivedDate = ref('2026-06-30')
 const items = [
-  { id: 'copy', label: 'Создать копию' },
-  { id: 'edit', label: 'Редактировать', disabled: true },
-  { id: 'remove', label: 'Удалить', danger: true, separatorBefore: true },
+  { id: 'copy', icon: Copy, label: 'Создать копию' },
+  { id: 'edit', icon: Pencil, label: 'Редактировать', disabled: true },
+  { id: 'remove', icon: Trash2, label: 'Удалить', danger: true, separatorBefore: true },
 ]
 let sequence = 0
 function series(notify: (message: string) => void) {

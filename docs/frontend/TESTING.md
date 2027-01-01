@@ -30,7 +30,7 @@ Keep test-results, playwright-report, blob-report, .playwright-cli, .playwright,
 
 After check, run `npm run build-storybook` and `npm run test:foundations`. Keep 6007 free. The local development catalog uses 6006. See [examples](design-system/README.md) for the toolbar and Accessibility panel. The app smoke also rasterizes its SVG icon at 16 and 32 pixels under both color schemes.
 
-Vitest checks complete aliases in each source theme to detect missing overrides masked by inheritance. Playwright repeats the same 49 unrounded comparisons per theme from computed styles. Check normal text at 4.5:1 and significant outlines at 3:1. This covers the specified pairs only. Automated checks cannot certify WCAG compliance.
+Vitest checks complete aliases in each source theme to detect missing overrides masked by inheritance. Playwright repeats the same 57 unrounded comparisons per theme from computed styles. Check normal text at 4.5:1 and significant outlines at 3:1. This covers the specified pairs only. Automated checks cannot certify WCAG compliance.
 
 Browser checks cover the theme toolbar, utility mappings, local font responses and loaded FontFace objects, focus, one-shot leaf motion, loader removal and reduced motion. Inspect all six examples at 390×844, 1366×768 and 1440×900 in both themes for overflow, clipping and console errors. Long source lines may scroll inside pre. Keep storybook-static out of version control. The F1 technical review creates no baselines.
 
@@ -100,7 +100,12 @@ conversion, rich text, concurrent edits and conflict handling). Run npm run test
 learning.spec.ts for mocked publication isolation, keyboard save, autosave, failed
 write recovery and private media range handling. Additional scenarios cover creation
 from an empty course, split and join, version selection, nested Back and save on Back
-followed by Forward. Set LEARNING_SHOTS=1 locally to capture fictional editor and
+followed by Forward. The outline scenario covers initial selection, independent panel
+controls, rapid reversal, reduced motion and cross-section insertion. A synthetic
+portrait WebM checks decoding without autoplay and the 16∶9 layout in both editing
+and preview. A pasted Vue example exercises syntax colors and listing actions.
+The Vue story includes TypeScript, template markup and scoped CSS. The Media story checks an image preview
+and keyboard operation of the recovery accordion in both themes. Set LEARNING_SHOTS=1 locally to capture fictional editor and
 workspace screenshots in /tmp for inspection. Run npm test -- src/app/navigation.test.ts
 for memory history, nested dismissal and navigation from dialogs. The learning component suite checks
 the four Storybook examples at seven widths in both themes with reduced motion,

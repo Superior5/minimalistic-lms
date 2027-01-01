@@ -10,7 +10,7 @@ async function openStory(page: Page, id: string, theme = 'paper') {
   })
 }
 
-test('обе палитры проходят 49 проверок контраста каждая', async ({ page }) => {
+test('обе палитры проходят 57 проверок контраста каждая', async ({ page }) => {
   await openStory(page, 'colors')
   for (const theme of ['paper', 'night']) {
     const colors = await page
@@ -22,7 +22,7 @@ test('обе палитры проходят 49 проверок контрас�
         )
       }, roles)
     const pairs = contrast(colors)
-    expect(pairs).toHaveLength(49)
+    expect(pairs).toHaveLength(57)
     for (const { fg, bg, min, ratio } of pairs)
       expect(ratio, theme + ' ' + fg + ' / ' + bg).toBeGreaterThanOrEqual(min)
   }

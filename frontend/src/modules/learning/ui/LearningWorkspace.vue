@@ -4,9 +4,20 @@ import { HkInput } from '@/shared/ui/input'
 import { computed, defineAsyncComponent, ref, watch, onScopeDispose } from 'vue'
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { Ellipsis, LockKeyhole, PanelLeft, Library } from 'lucide-vue-next'
+import {
+  Ellipsis,
+  LockKeyhole,
+  ListTree,
+  Library,
+  ArrowUp,
+  ArrowDown,
+  Trash2,
+  Plus,
+  Pencil,
+} from 'lucide-vue-next'
 import { HkButton } from '@/shared/ui/button'
 import { HkIconButton } from '@/shared/ui/icon-button'
+import { useMotionAllowed } from '@/shared/motion'
 import { type Block } from '../model/document'
 import { returnTo, useBackLayer } from '@/shared/navigation'
 import { HkSelect } from '@/shared/ui/select'
@@ -50,6 +61,7 @@ const locked = computed(() => student || course.data.value?.archived !== false)
 const offeringOptions = computed(
   () => course.data.value?.offerings.map((o) => ({ value: o.id, label: o.label })) ?? [],
 )
+const motion = useMotionAllowed()
 const compact = window.matchMedia('(max-width: 63.99rem)')
 const offering = ref(''),
   expanded = ref(!route.query.lesson || !compact.matches)
@@ -59,7 +71,11 @@ const outline = useQuery({
   queryFn: async () => (student ? (await api.outline()).sections : api.sections()),
 })
 const sections = computed(() => outline.data.value ?? [])
-const section = computed(() => sections.value.find((s) => s.id === route.query.section))
+const section = computed(() =>
+  !route.query.section && !route.query.lesson
+    ? sections.value[0]
+    : sections.value.find((s) => s.id === route.query.section),
+)
 const lesson = computed(() => section.value?.lessons.find((l) => l.id === route.query.lesson))
 const canOpen = computed(
   () => !!lesson.value && (!('locked' in lesson.value) || !lesson.value.locked),
@@ -150,11 +166,12 @@ const titles = {
 }
 const pending = computed(() => outline.isPending.value || (!student && course.isPending.value))
 const failure = computed(() => outline.error.value || course.error.value)
-function select(section?: string, lesson?: string) {
-  if (openedOutline.value) expanded.value = false
+function select(sectionId?: string, lesson?: string) {
+  if (!route.query.section && !route.query.lesson && !lesson && sectionId === section.value?.id)
+    return
   openedOutline.value = false
   if (lesson && compact.matches) expanded.value = false
-  return router.push({ query: { ...route.query, section, lesson }, hash: '' })
+  return router.push({ query: { ...route.query, section: sectionId, lesson }, hash: '' })
 }
 function back() {
   const { query } = route
@@ -192,11 +209,12 @@ function update(row: S['SectionOutline']) {
       ? before.map((s) => (s.id === row.id ? row : s))
       : [...before, row],
   )
-  if (row.id === route.query.section) editor.value?.revision(row.revisionId)
+  if (row.id === section.value?.id) editor.value?.revision(row.revisionId)
 }
 function open(action: NonNullable<typeof modal.value>, id = '', label = '') {
-  title.value = action === 'edit' ? section.value!.title : ''
-  description.value = action === 'edit' ? (section.value!.description ?? '') : ''
+  const editing = action === 'edit' ? sections.value.find((s) => s.id === id) : undefined
+  title.value = editing?.title ?? ''
+  description.value = editing?.description ?? ''
   target.value = id
   name.value = label
   error.value = ''
@@ -214,7 +232,10 @@ async function perform(order?: string[]) {
       modal.value = undefined
       return
     }
-    const s = section.value
+    const s =
+      (action === 'append' || action === 'edit') && target.value
+        ? sections.value.find((row) => row.id === target.value)
+        : section.value
     if (action === 'section') {
       const result = await api.create({
         title: title.value.trim(),
@@ -287,8 +308,13 @@ function retry() {
   <div class="learning">
     <header class="tools lesson-header">
       <HkButton variant="ghost" size="sm" @click="back">← К курсу</HkButton>
-      <HkButton variant="secondary" size="sm" :aria-expanded="expanded" @click="toggleOutline"
-        ><template #leading><PanelLeft :size="16" /></template>Оглавление</HkButton
+      <HkButton
+        variant="secondary"
+        size="sm"
+        aria-controls="course-outline"
+        :aria-expanded="expanded"
+        @click="toggleOutline"
+        ><template #leading><ListTree :size="16" /></template>Оглавление</HkButton
       >
       <strong>{{ course.data.value?.title || 'Материалы курса' }}</strong>
       <HkButton variant="secondary" size="sm" @click="browse()"
@@ -337,60 +363,89 @@ function retry() {
             :refresh="library.refetch"
           />
         </HkDialog>
-        <div class="lesson-layout" :class="{ expanded }">
-          <nav v-if="expanded" class="lesson-nav" aria-label="Разделы курса">
-            <h2 class="hk-section">Содержание</h2>
-            <p v-if="!sections.length">
-              {{ student ? 'Опубликованных уроков пока нет.' : 'Создайте первый раздел курса.' }}
-            </p>
-            <div v-for="s in sections" :key="s.id">
-              <HkButton
-                variant="ghost"
-                size="sm"
-                :aria-current="!lesson && s.id === section?.id ? 'true' : undefined"
-                @click="select(s.id)"
-              >
-                <strong>{{ s.title }}</strong>
-              </HkButton>
-              <div class="lesson-link" v-for="(l, i) in s.lessons" :key="l.id">
-                <HkButton
-                  variant="ghost"
-                  size="sm"
-                  :disabled="'locked' in l && !!l.locked"
-                  :aria-current="lesson?.id === l.id ? 'page' : undefined"
-                  @click="select(s.id, l.id)"
-                >
-                  <LockKeyhole v-if="'locked' in l && l.locked" :size="15" />{{ l.title }}
-                </HkButton>
-                <HkDropdownMenu
-                  v-if="!locked && section?.id === s.id"
-                  :items="[
-                    { id: 'up', label: 'Урок выше', disabled: !i },
-                    { id: 'down', label: 'Урок ниже', disabled: i === s.lessons.length - 1 },
-                    { id: 'remove', label: 'Удалить урок', danger: true, separatorBefore: true },
-                  ]"
-                  @select="lessonAction($event, i, l.id, l.title)"
-                >
-                  <HkIconButton :label="'Действия · ' + l.title" size="sm" :disabled="busy"
-                    ><Ellipsis
+        <div class="lesson-layout" :class="{ expanded }" :data-motion="motion">
+          <div id="course-outline" class="outline-clip" :inert="!expanded">
+            <nav class="lesson-nav" aria-label="Разделы курса">
+              <h2 class="hk-section">Содержание</h2>
+              <p v-if="!sections.length">
+                {{ student ? 'Опубликованных уроков пока нет.' : 'Создайте первый раздел курса.' }}
+              </p>
+              <div v-for="s in sections" :key="s.id" class="outline-section">
+                <div class="section-row">
+                  <HkButton
+                    variant="ghost"
+                    size="sm"
+                    :aria-current="!lesson && s.id === section?.id ? 'true' : undefined"
+                    @click="select(s.id)"
+                  >
+                    <strong>{{ s.title }}</strong>
+                  </HkButton>
+                  <HkIconButton
+                    v-if="!locked"
+                    class="quick-lesson"
+                    size="sm"
+                    :label="'Изменить раздел «' + s.title + '»'"
+                    title="Изменить раздел"
+                    :disabled="busy"
+                    @click="open('edit', s.id)"
+                    ><Pencil
                   /></HkIconButton>
-                </HkDropdownMenu>
+                  <HkIconButton
+                    v-if="!locked"
+                    class="quick-lesson"
+                    size="sm"
+                    :label="'Добавить урок в раздел «' + s.title + '»'"
+                    title="Добавить урок"
+                    :disabled="busy"
+                    @click="open('append', s.id, s.title)"
+                    ><Plus
+                  /></HkIconButton>
+                </div>
+                <div class="lesson-link" v-for="(l, i) in s.lessons" :key="l.id">
+                  <HkButton
+                    variant="ghost"
+                    size="sm"
+                    :disabled="'locked' in l && !!l.locked"
+                    :aria-current="lesson?.id === l.id ? 'page' : undefined"
+                    @click="select(s.id, l.id)"
+                  >
+                    <LockKeyhole v-if="'locked' in l && l.locked" :size="15" />{{ l.title }}
+                  </HkButton>
+                  <HkDropdownMenu
+                    v-if="!locked && section?.id === s.id"
+                    :items="[
+                      { id: 'up', label: 'Выше', icon: ArrowUp, disabled: !i },
+                      {
+                        id: 'down',
+                        label: 'Ниже',
+                        icon: ArrowDown,
+                        disabled: i === s.lessons.length - 1,
+                      },
+                      {
+                        id: 'remove',
+                        label: 'Удалить урок',
+                        icon: Trash2,
+                        danger: true,
+                        separatorBefore: true,
+                      },
+                    ]"
+                    @select="lessonAction($event, i, l.id, l.title)"
+                  >
+                    <HkIconButton :label="'Действия · ' + l.title" size="sm" :disabled="busy"
+                      ><Ellipsis
+                    /></HkIconButton>
+                  </HkDropdownMenu>
+                </div>
               </div>
-              <div v-if="!locked && section?.id === s.id" class="tools">
-                <HkButton variant="ghost" size="sm" @click="open('append')">＋ Урок</HkButton
-                ><HkButton variant="ghost" size="sm" @click="open('edit')"
-                  >Изменить раздел</HkButton
-                >
-              </div>
-            </div>
-            <HkButton
-              v-if="!locked && sections.length"
-              variant="secondary"
-              size="sm"
-              @click="open('section')"
-              >＋ Раздел</HkButton
-            >
-          </nav>
+              <HkButton
+                v-if="!locked && sections.length"
+                variant="secondary"
+                size="sm"
+                @click="open('section')"
+                >＋ Раздел</HkButton
+              >
+            </nav>
+          </div>
           <div class="lesson-sheet">
             <template v-if="!canOpen"
               ><h1 class="hk-title">{{ section?.title || 'Материалы курса' }}</h1>
@@ -405,12 +460,6 @@ function retry() {
               </p>
               <HkButton v-if="!locked && !sections.length" @click="open('section')"
                 >Создать раздел</HkButton
-              >
-              <HkButton
-                v-if="!expanded && sections.length"
-                variant="secondary"
-                @click="toggleOutline"
-                >Показать оглавление</HkButton
               >
               <HkButton v-if="section && !locked" @click="open('append')"
                 >Добавить урок</HkButton
@@ -481,6 +530,9 @@ function retry() {
         >
         <p v-else-if="modal === 'remove'">«{{ name }}» останется в предыдущих публикациях.</p>
         <div v-else class="grid gap-4">
+          <p v-if="modal === 'append'" class="hk-caption text-muted-ink">
+            Раздел «{{ name || section?.title }}»
+          </p>
           <HkFormField label="Название"
             ><HkInput
               v-model="title"

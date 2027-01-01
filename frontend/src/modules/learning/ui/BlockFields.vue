@@ -20,6 +20,8 @@ import {
 } from '../model/document'
 import type { S } from '../api/content'
 import BlocksEditor from './BlocksEditor.vue'
+import CodeInput from './CodeInput.vue'
+import MediaItem from './MediaItem.vue'
 import RichText from './RichText.vue'
 const props = defineProps<{ block: Block; settings?: boolean }>()
 const selected = ref('')
@@ -36,6 +38,11 @@ function newTab() {
 }
 const b = computed(() => props.block)
 const lesson = inject(context)!
+const preview = computed(() => {
+  const block = b.value
+  if (block.type !== 'image' && block.type !== 'video') return
+  return lesson.files.find((f) => f.id === block.fileVersionId && accepts(block.type, f))
+})
 function optional(e: Event) {
   return (e.target as HTMLInputElement).value || undefined
 }
@@ -49,6 +56,16 @@ function highlight(f: S['CodeFile'], e: Event) {
 </script>
 <template>
   <div class="block-fields">
+    <MediaItem
+      v-if="preview && (b.type === 'image' || b.type === 'video')"
+      :key="preview.id"
+      class="edit-preview"
+      :kind="b.type"
+      :file="preview"
+      :read="lesson.read"
+      :alt="b.type === 'image' ? b.alt || preview.name : preview.name"
+      preview
+    />
     <div class="tools field-row">
       <HkFormField v-if="settings && b.type === 'heading'" label="Уровень заголовка"
         ><HkSelect
@@ -147,20 +164,6 @@ function highlight(f: S['CodeFile'], e: Event) {
           >Выбрать в библиотеке</HkButton
         ></template
       >
-      <HkInput
-        v-if="b.type === 'image'"
-        v-model="b.alt"
-        aria-label="Описание изображения"
-        placeholder="Описание изображения"
-      />
-      <HkInput
-        v-if="
-          'fileVersionId' in b || b.type === 'gallery' || b.type === 'table' || b.type === 'embed'
-        "
-        v-model="b.caption"
-        aria-label="Подпись"
-        placeholder="Подпись"
-      />
       <template v-if="settings && (b.type === 'embed' || b.type === 'image' || b.type === 'video')">
         <HkInput
           inputmode="numeric"
@@ -200,6 +203,23 @@ function highlight(f: S['CodeFile'], e: Event) {
         @input="b.language = optional($event)"
       />
     </div>
+    <HkInput
+      size="sm"
+      v-if="b.type === 'image'"
+      v-model="b.alt"
+      aria-label="Описание изображения"
+      placeholder="Описание изображения"
+    />
+    <HkInput
+      size="sm"
+      v-if="
+        'fileVersionId' in b || b.type === 'gallery' || b.type === 'table' || b.type === 'embed'
+      "
+      class="media-caption"
+      v-model="b.caption"
+      aria-label="Подпись"
+      placeholder="Добавить подпись…"
+    />
     <hr v-if="b.type === 'divider'" />
     <BlocksEditor nested v-if="'blocks' in b" v-model="b.blocks" />
     <template v-if="b.type === 'checklist' || b.type === 'list'">
@@ -385,7 +405,7 @@ function highlight(f: S['CodeFile'], e: Event) {
             Удалить вкладку
           </HkButton>
         </div>
-        <HkTextarea v-model="f.text" :rows="6" spellcheck="false" aria-label="Код" />
+        <CodeInput v-model="f.text" :language="f.language" :file-name="f.fileName" />
       </div>
     </template>
     <HkTextarea

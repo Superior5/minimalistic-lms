@@ -5,9 +5,26 @@ for (const theme of ['paper', 'night']) {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
-    for (const id of ['reader', 'editor', 'structure', 'empty']) {
+    for (const id of ['reader', 'editor', 'structure', 'media', 'vue', 'empty']) {
       await page.goto('/iframe.html?viewMode=story&id=learning--' + id + '&globals=theme:' + theme)
       await expect(page.locator('.lesson-sheet h1')).toBeVisible()
+      if (id === 'vue') {
+        await expect(page.locator('.hljs-keyword').first()).toHaveText('import')
+        await expect(page.locator('.hljs-attribute')).toHaveText('font-weight')
+        await expect(page.locator('.listing-actions button')).toHaveCount(4)
+      }
+      if (id === 'media') {
+        await expect
+          .poll(() =>
+            page.locator('.edit-preview img').evaluate((img: HTMLImageElement) => img.naturalWidth),
+          )
+          .toBe(800)
+        const local = page.getByRole('button', { name: /Локальная копия/ })
+        await local.press('Space')
+        await expect(page.getByRole('button', { name: 'Восстановить копию' })).toBeVisible()
+        await local.press('Space')
+        await expect(page.getByRole('button', { name: 'Восстановить копию' })).toHaveCount(0)
+      }
       if (id === 'reader') await expect(page.locator('.listing').first()).toBeVisible()
       await page.evaluate(async () => {
         await document.fonts.ready
@@ -22,6 +39,10 @@ for (const theme of ['paper', 'night']) {
         [360, 800],
       ] as const) {
         await page.setViewportSize({ width, height })
+        if (process.env.LEARNING_SHOTS && id === 'vue')
+          await page.screenshot({ path: '/tmp/vue-' + theme + '-' + width + '.png' })
+        if (process.env.LEARNING_SHOTS && id === 'media')
+          await page.screenshot({ path: '/tmp/media8-' + theme + '-' + width + '.png' })
         if (process.env.LEARNING_SHOTS && id === 'editor')
           await page.screenshot({ path: '/tmp/lesson-' + theme + '-' + width + '.png' })
         expect(

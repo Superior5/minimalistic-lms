@@ -1,16 +1,22 @@
 <script setup lang="ts">
 import { HkButton } from '@/shared/ui/button'
-import { computed, ref } from 'vue'
-import hljs from 'highlight.js/lib/core'
-import js from 'highlight.js/lib/languages/javascript'
-import go from 'highlight.js/lib/languages/go'
-import sql from 'highlight.js/lib/languages/sql'
-import xml from 'highlight.js/lib/languages/xml'
-import css from 'highlight.js/lib/languages/css'
+import { computed, ref, onScopeDispose } from 'vue'
+import { HkIconButton } from '@/shared/ui/icon-button'
+import {
+  Copy,
+  WrapText,
+  ChevronUp,
+  ChevronDown,
+  Maximize2,
+  Minimize2,
+  Check,
+} from 'lucide-vue-next'
+import { highlightedLines, languageOf } from '../model/syntax'
 import type { S } from '../api/content'
-for (const [name, grammar] of Object.entries({ javascript: js, go, sql, xml, css }))
-  hljs.registerLanguage(name, grammar)
-hljs.registerAliases('vue', { languageName: 'xml' })
+const fullscreen = ref(false)
+function syncFullscreen() {
+  fullscreen.value = document.fullscreenElement === host.value
+}
 const props = defineProps<{ files: S['CodeFile'][]; diff?: S['DiffLine'][] }>()
 const tab = ref(0),
   wrap = ref(false),
@@ -20,21 +26,23 @@ const tab = ref(0),
 const file = computed(() => props.files[tab.value] ?? props.files[0]!)
 const lines = computed(() => {
   const f = file.value
-  const language = f.language?.toLowerCase()
+  const syntax = highlightedLines(f)
   return f.text.split(/\r\n?|\n/).map((text, index) => {
     const highlighted = f.highlights?.some((r) => r.from <= index + 1 && r.to >= index + 1)
-    // Only highlight.js generated markup may enter the code span. Unknown languages stay literal.
-    const html =
-      language && hljs.getLanguage(language) && text.length < 5000
-        ? hljs.highlight(text, { language, ignoreIllegals: true }).value
-        : undefined
+    const html = syntax?.[index]
     return { text, html, highlighted, diff: props.diff?.[index] }
   })
 })
+let feedback: ReturnType<typeof setTimeout> | undefined
+onScopeDispose(() => clearTimeout(feedback))
 async function copyCode() {
+  clearTimeout(feedback)
   try {
     await navigator.clipboard.writeText(file.value.text)
     message.value = 'Скопировано'
+    feedback = setTimeout(() => {
+      message.value = ''
+    }, 1800)
   } catch {
     message.value = 'Выделите код и скопируйте вручную'
   }
@@ -48,36 +56,60 @@ async function full() {
   }
 }
 function selectTab(i: number) {
+  clearTimeout(feedback)
   tab.value = i
   folded.value = false
   message.value = ''
 }
 </script>
 <template>
-  <div ref="host" class="listing">
-    <div class="tools">
-      <HkButton
-        variant="ghost"
-        size="sm"
-        v-for="(f, i) in files"
-        :id="'el-' + f.id"
-        :key="f.id"
-        :aria-pressed="tab === i"
-        @click="selectTab(i)"
-      >
-        {{ f.fileName || f.language || 'Код' }}
-      </HkButton>
+  <div ref="host" class="listing" @fullscreenchange="syncFullscreen">
+    <div class="listing-header">
+      <div class="tools">
+        <HkButton
+          variant="ghost"
+          size="sm"
+          v-for="(f, i) in files"
+          :id="'el-' + f.id"
+          :key="f.id"
+          :aria-pressed="tab === i"
+          @click="selectTab(i)"
+        >
+          {{ f.fileName || f.language || (languageOf(f) === 'vue' ? 'Vue' : 'Код') }}
+        </HkButton>
+      </div>
+      <div class="listing-actions" role="group" aria-label="Действия с кодом">
+        <HkIconButton label="Копировать" title="Копировать" size="sm" @click="copyCode"
+          ><Check v-if="message === 'Скопировано'" /><Copy v-else
+        /></HkIconButton>
+        <HkIconButton
+          label="Перенос"
+          title="Перенос строк"
+          size="sm"
+          :aria-pressed="wrap"
+          @click="wrap = !wrap"
+          ><WrapText
+        /></HkIconButton>
+        <HkIconButton
+          :label="folded ? 'Развернуть' : 'Свернуть'"
+          :title="folded ? 'Развернуть' : 'Свернуть'"
+          size="sm"
+          :aria-expanded="!folded"
+          @click="folded = !folded"
+          ><ChevronDown v-if="folded" /><ChevronUp v-else
+        /></HkIconButton>
+        <HkIconButton
+          :label="fullscreen ? 'Выйти из полноэкранного режима' : 'На весь экран'"
+          :title="fullscreen ? 'Выйти из полноэкранного режима' : 'На весь экран'"
+          size="sm"
+          @click="full"
+          ><Minimize2 v-if="fullscreen" /><Maximize2 v-else
+        /></HkIconButton>
+      </div>
     </div>
-    <div class="tools">
-      <HkButton variant="ghost" size="sm" @click="copyCode">Копировать</HkButton
-      ><HkButton variant="ghost" size="sm" :aria-pressed="wrap" @click="wrap = !wrap"
-        >Перенос</HkButton
-      ><HkButton variant="ghost" size="sm" @click="folded = !folded">{{
-        folded ? 'Развернуть' : 'Свернуть'
-      }}</HkButton
-      ><HkButton variant="ghost" size="sm" @click="full">На весь экран</HkButton
-      ><span role="status">{{ message }}</span>
-    </div>
+    <span role="status" class="hk-caption" :class="{ 'sr-only': message === 'Скопировано' }">{{
+      message
+    }}</span>
     <pre
       v-if="!folded"
       tabindex="0"

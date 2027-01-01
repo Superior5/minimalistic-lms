@@ -160,6 +160,12 @@ Forward restores route destinations. It does not replay a transient confirmation
 Typing, formatting and autosave do not add navigation steps. The lesson guard flushes
 changes before switching documents and leaves the editor open on save failure.
 
+The desktop workspace menu stores its ordinary open state in SpaceLayout. Author
+materials start with a separate closed menu state, reset when leaving or changing
+the course. The outline belongs to LearningWorkspace and stays mounted while hidden.
+Both panels become inert immediately when closed. Width, grid tracks and opacity
+follow the motion preference. The mobile workspace dialog keeps its own state.
+
 ## Learning Content
 
 [CoursesPage](../../frontend/src/pages/space/CoursesPage.vue) composes F7 slots with the
@@ -174,7 +180,11 @@ The application removes account-scoped recovery records on identity loss.
 [Editor design](F8.md#editing-model) uses recursive Vue controls with ProseMirror inline
 regions. Code, math and editing dependencies load separately. The shared reader renders
 literal user text, passes LaTeX to restricted KaTeX and renders only highlight.js output
-as highlighted HTML. YouTube and Vimeo references use restricted frames. Other valid
+as highlighted HTML. [Syntax rendering](../../frontend/src/modules/learning/model/syntax.ts)
+tokenizes the whole file to preserve Vue script and style context. The reader balances
+generated spans at line boundaries. The editor uses the same escaped output in an
+inert visual layer behind HkTextarea. The textarea remains the only input and supplies
+literal text in forced colors. YouTube and Vimeo references use restricted frames. Other valid
 HTTPS embeds keep a link. The [media worker](../../frontend/public/lesson-media.js) handles
 only temporary __lesson_media__/ paths. It asks the initiating page for a stream through
 a MessageChannel. The page performs each authenticated read, including Range. The worker

@@ -133,7 +133,12 @@ const file = (id: string) => lesson.files.find((f) => f.id === id)
       <figure
         v-else-if="'fileVersionId' in b || b.type === 'embed'"
         :style="{
-          maxWidth: 'width' in b && b.width ? b.width + 'px' : undefined,
+          maxWidth:
+            b.type === 'video' && b.height
+              ? Math.min(b.width ?? Infinity, (b.height * 16) / 9) + 'px'
+              : 'width' in b && b.width
+                ? b.width + 'px'
+                : undefined,
           marginInlineStart:
             'align' in b && (b.align === 'right' || b.align === 'center') ? 'auto' : undefined,
           marginInlineEnd: 'align' in b && b.align === 'center' ? 'auto' : undefined,

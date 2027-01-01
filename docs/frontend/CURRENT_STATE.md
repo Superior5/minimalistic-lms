@@ -16,6 +16,12 @@ Management, F6.2 Memberships and F7/F7.1 Subjects & Courses are implemented; the
 
 ## F8 A–E
 
+The desktop workspace menu collapses when entering author materials. The first
+section is selected by default and each section supports direct lesson creation.
+The sidebar control remains accessible beside the logo, with section metadata editing
+next to lesson creation. Videos use a 16∶9 frame. Recovery copies use the shared
+accordion. Vue code is highlighted in the editor and reader with themed surfaces.
+
 The article editor now starts directly in a blank paragraph and shares one picker
 between plus and slash. Course files can be inserted from the library. App dialogs,
 preview and manually opened outlines participate in contextual Back navigation.
@@ -239,6 +245,21 @@ work. Storybook warns about large iframe and axe bundles. Keep demo-only fixture
 application build. The login route shares the three approved SVGs with the catalog.
 
 ## Last local verification
+
+- 2027-01-01, workspace controls, Vue syntax highlighting and lesson video.
+  Chromium on macOS, mocked API. npm run check (198 tests), npm run build-storybook,
+  npm run test:foundations (9), npm run test:components (42) and npm run test:e2e
+  (83) passed. Reviewed workspace and Vue listing screenshots at seven widths
+  in Paper and Night. Checked 57 contrast pairs per theme and a generated
+  portrait WebM in the editor and preview. Vite still warns about chunks over 500 kB.
+
+- 2026-12-31, author workspace and media previews. Node 24.24.0, npm 11.21.3,
+  Chromium on macOS. npm run check (195 tests), npm run build-storybook,
+  npm run test:foundations (9), npm run test:components (42) and npm run test:e2e
+  (82) passed. Reviewed the editor and media story at all seven widths in Paper
+  and Night with reduced motion. Exercised panel reversal and keyboard recovery.
+  Route mocks supplied a synthetic WebM. Real uploads and Safari were not retested.
+  Vite still reports a main chunk above 500 kB.
 
 - 2026-12-31, article editor and contextual history. npm run check passed
   (50 files, 195 tests), along with 80 application, 9 foundation and 42 component
